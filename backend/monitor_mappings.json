@@ -6,6 +6,39 @@
       "wazuh_agent_id": "069",
       "wazuh_agent_name": "AUTOPEN-WIN"
     },
+    "308a5e4a467292d27ddeca0073aa9a1a": {
+      "keywords": [],
+      "rule_ids": [
+        "900501",
+        "100522"
+      ],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
+    "55678719-e76e-4df9-92aa-10655bbd1cf4": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
+    "5c4d7243564dfa30ae726953a91ff961": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
+    "5d426eb0a666aec389a212616662c66d": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
+    "b267badd4e6f3601450582cb07d9f333": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
     "f91d7dfb1e6fd4fa742f24927ca4af26": {
       "keywords": [],
       "rule_ids": [],

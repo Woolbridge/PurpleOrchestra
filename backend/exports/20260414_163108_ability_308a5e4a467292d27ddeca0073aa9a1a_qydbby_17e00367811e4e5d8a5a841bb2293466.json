@@ -1,0 +1,207 @@
+{
+  "alerts": [
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "-XzVjJ0By-gMGkoRWgYj",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T16:31:22.3539890Z\",\"eventRecordID\":\"8363\",\"processID\":\"3556\",\"threadID\":\"4396\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 16:31:22.352\\r\\nProcessGuid: {be1c9dba-6bda-69de-4f05-000000000500}\\r\\nProcessId: 5660\\r\\nImage: C:\\\\Windows\\\\SysWOW64\\\\regsvr32.exe\\r\\nFileVersion: 10.0.26100.7309 (WinBuild.160101.0800)\\r\\nDescription: Microsoft(C) Register Server\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: REGSVR32.EXE\\r\\nCommandLine: C:\\\\Windows\\\\syswow64\\\\regsvr32.exe  /s bafdf3_AllTheThingsx86.dll\\r\\nCurrentDirectory: C:\\\\Windows\\\\System32\\\\\\r\\nUser: autopen-win\\\\calde\\r\\nLogonGuid: {be1c9dba-24c4-69de-e1a9-190000000000}\\r\\nLogonId: 0x19A9E1\\r\\nTerminalSessionId: 1\\r\\nIntegrityLevel: High\\r\\nHashes: MD5=E8AC5D902B88C050319188BEC279F1F8,SHA256=E5EE93C4FE9311188DC2CD2DF20F058338881A5C314E0F291474BB0674EEEF01,IMPHASH=1F9497A69740A14D93841F62B8A4C646\\r\\nParentProcessGuid: {be1c9dba-6bda-69de-4e05-000000000500}\\r\\nParentProcessId: 6004\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nParentCommandLine: cmd.exe /C IF \\\"%PROCESSOR_ARCHITECTURE%\\\"==\\\"AMD64\\\" (C:\\\\Windows\\\\syswow64\\\\regsvr32.exe /s bafdf3_AllTheThingsx86.dll) ELSE ( C:\\\\Windows\\\\system32\\\\regsvr32.exe /s bafdf3_AllTheThingsx86.dll )\\r\\nParentUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 16:31:22.352\",\"processGuid\":\"{be1c9dba-6bda-69de-4f05-000000000500}\",\"processId\":\"5660\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\SysWOW64\\\\\\\\regsvr32.exe\",\"fileVersion\":\"10.0.26100.7309 (WinBuild.160101.0800)\",\"description\":\"Microsoft(C) Register Server\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"REGSVR32.EXE\",\"commandLine\":\"C:\\\\\\\\Windows\\\\\\\\syswow64\\\\\\\\regsvr32.exe  /s bafdf3_AllTheThingsx86.dll\",\"currentDirectory\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\\",\"user\":\"autopen-win\\\\\\\\calde\",\"logonGuid\":\"{be1c9dba-24c4-69de-e1a9-190000000000}\",\"logonId\":\"0x19a9e1\",\"terminalSessionId\":\"1\",\"integrityLevel\":\"High\",\"hashes\":\"MD5=E8AC5D902B88C050319188BEC279F1F8,SHA256=E5EE93C4FE9311188DC2CD2DF20F058338881A5C314E0F291474BB0674EEEF01,IMPHASH=1F9497A69740A14D93841F62B8A4C646\",\"parentProcessGuid\":\"{be1c9dba-6bda-69de-4e05-000000000500}\",\"parentProcessId\":\"6004\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"parentCommandLine\":\"cmd.exe /C IF \\\\\\\"%PROCESSOR_ARCHITECTURE%\\\\\\\"==\\\\\\\"AMD64\\\\\\\" (C:\\\\\\\\Windows\\\\\\\\syswow64\\\\\\\\regsvr32.exe /s bafdf3_AllTheThingsx86.dll) ELSE ( C:\\\\\\\\Windows\\\\\\\\system32\\\\\\\\regsvr32.exe /s bafdf3_AllTheThingsx86.dll )\",\"parentUser\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "[Privilege Escalation] Ex\u00e9cution suspecte de regsvr32 avec DLL externe hors r\u00e9pertoires syst\u00e8me",
+      "rule_id": "900501",
+      "rule_level": "10",
+      "timestamp": "2026-04-14T16:31:23.114Z"
+    }
+  ],
+  "job": {
+    "created_at": "2026-04-14T16:31:08Z",
+    "error": "",
+    "id": "17e00367811e4e5d8a5a841bb2293466",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 1 mapped detection(s) in the monitoring timeframe.",
+    "title": "308a5e4a467292d27ddeca0073aa9a1a",
+    "updated_at": "2026-04-14T16:36:19Z"
+  },
+  "launch_config": {
+    "ability_id": "308a5e4a467292d27ddeca0073aa9a1a",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "qydbby",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [
+      "900501",
+      "100522"
+    ],
+    "source": "basic",
+    "watch_mode": "mapped",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-04-14T16:31:08Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-04-14T16:31:08Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-04-14T16:31:08Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-04-14T16:31:09Z"
+    },
+    {
+      "message": "CALDERA submitted ability 308a5e4a467292d27ddeca0073aa9a1a.",
+      "timestamp": "2026-04-14T16:31:09Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-04-14T16:31:09Z"
+    },
+    {
+      "message": "Monitoring from 2026-04-14T16:31:09Z to 2026-04-14T16:36:09Z with a 10s refresh cadence.",
+      "timestamp": "2026-04-14T16:31:09Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-04-14T16:31:09Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-14T16:31:09Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-04-14T16:31:19Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-14T16:31:19Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-04-14T16:31:29Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-14T16:31:30Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-04-14T16:31:40Z: 1 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:31:40Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-04-14T16:31:50Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:31:50Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-04-14T16:32:00Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:01Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-04-14T16:32:11Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:11Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-04-14T16:32:21Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:21Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-04-14T16:32:31Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:32Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-04-14T16:32:42Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:42Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-04-14T16:32:52Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:32:52Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-04-14T16:33:02Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:03Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-04-14T16:33:13Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:13Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-04-14T16:33:23Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:23Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-04-14T16:33:33Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:34Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-04-14T16:33:44Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:44Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-04-14T16:33:54Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:33:54Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-04-14T16:34:04Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:05Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-04-14T16:34:15Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:15Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-04-14T16:34:25Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:25Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-04-14T16:34:35Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:36Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-04-14T16:34:46Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:46Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-04-14T16:34:56Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:34:57Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-04-14T16:35:07Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:07Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-04-14T16:35:17Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:17Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-04-14T16:35:27Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:28Z"
+    },
+    {
+      "message": "Wazuh refresh #27 at 2026-04-14T16:35:38Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:38Z"
+    },
+    {
+      "message": "Wazuh refresh #28 at 2026-04-14T16:35:48Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:48Z"
+    },
+    {
+      "message": "Wazuh refresh #29 at 2026-04-14T16:35:58Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:35:58Z"
+    },
+    {
+      "message": "Wazuh refresh #30 at 2026-04-14T16:36:08Z: 0 new mapped detection(s), 1 total.",
+      "timestamp": "2026-04-14T16:36:09Z"
+    },
+    {
+      "message": "Completed. Collected 1 mapped detection(s) in the monitoring timeframe.",
+      "timestamp": "2026-04-14T16:36:19Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}

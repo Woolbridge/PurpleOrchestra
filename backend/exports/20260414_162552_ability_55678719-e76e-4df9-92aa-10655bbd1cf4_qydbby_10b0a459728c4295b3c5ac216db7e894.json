@@ -1,0 +1,284 @@
+{
+  "alerts": [
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "k3vQjJ0By-gMGkoRauSs",
+      "full_log": "",
+      "rule_description": "Executable file dropped in folder commonly used by malware",
+      "rule_id": "92213",
+      "rule_level": "15",
+      "timestamp": "2026-04-14T16:26:00.503Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "lXvQjJ0By-gMGkoRauSs",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T16:25:59.7497373Z\",\"eventRecordID\":\"8333\",\"processID\":\"3556\",\"threadID\":\"4396\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 16:25:59.748\\r\\nProcessGuid: {be1c9dba-6a97-69de-3905-000000000500}\\r\\nProcessId: 360\\r\\nImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nFileVersion: 10.0.26100.5074 (WinBuild.160101.0800)\\r\\nDescription: Windows PowerShell\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: PowerShell.EXE\\r\\nCommandLine: powershell.exe -ExecutionPolicy Bypass -C \\\"cmd.exe /c \\\\\\\"net user\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"whoami /priv\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"netstat -ano\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;\\\"\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: autopen-win\\\\calde\\r\\nLogonGuid: {be1c9dba-24c4-69de-e1a9-190000000000}\\r\\nLogonId: 0x19A9E1\\r\\nTerminalSessionId: 1\\r\\nIntegrityLevel: High\\r\\nHashes: MD5=A97E6573B97B44C96122BFA543A82EA1,SHA256=0FF6F2C94BC7E2833A5F7E16DE1622E5DBA70396F31C7D5F56381870317E8C46,IMPHASH=AFACF6DC9041114B198160AAB4D0AE77\\r\\nParentProcessGuid: {00000000-0000-0000-0000-000000000000}\\r\\nParentProcessId: 10420\\r\\nParentImage: -\\r\\nParentCommandLine: -\\r\\nParentUser: -\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 16:25:59.748\",\"processGuid\":\"{be1c9dba-6a97-69de-3905-000000000500}\",\"processId\":\"360\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"fileVersion\":\"10.0.26100.5074 (WinBuild.160101.0800)\",\"description\":\"Windows PowerShell\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"PowerShell.EXE\",\"commandLine\":\"powershell.exe -ExecutionPolicy Bypass -C \\\\\\\"cmd.exe /c \\\\\\\\\\\\\\\"net user\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"whoami /priv\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"netstat -ano\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"autopen-win\\\\\\\\calde\",\"logonGuid\":\"{be1c9dba-24c4-69de-e1a9-190000000000}\",\"logonId\":\"0x19a9e1\",\"terminalSessionId\":\"1\",\"integrityLevel\":\"High\",\"hashes\":\"MD5=A97E6573B97B44C96122BFA543A82EA1,SHA256=0FF6F2C94BC7E2833A5F7E16DE1622E5DBA70396F31C7D5F56381870317E8C46,IMPHASH=AFACF6DC9041114B198160AAB4D0AE77\",\"parentProcessGuid\":\"{00000000-0000-0000-0000-000000000000}\",\"parentProcessId\":\"10420\"}}}",
+      "rule_description": "password changes via command line.",
+      "rule_id": "100302",
+      "rule_level": "8",
+      "timestamp": "2026-04-14T16:26:00.503Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "lHvQjJ0By-gMGkoRauSs",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T16:25:59.9766926Z\",\"eventRecordID\":\"8335\",\"processID\":\"3556\",\"threadID\":\"4396\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 16:25:59.974\\r\\nProcessGuid: {be1c9dba-6a97-69de-3a05-000000000500}\\r\\nProcessId: 11148\\r\\nImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nFileVersion: 10.0.26100.7920 (WinBuild.160101.0800)\\r\\nDescription: Windows Command Processor\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: Cmd.Exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"net user\\\"\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: autopen-win\\\\calde\\r\\nLogonGuid: {be1c9dba-24c4-69de-e1a9-190000000000}\\r\\nLogonId: 0x19A9E1\\r\\nTerminalSessionId: 1\\r\\nIntegrityLevel: High\\r\\nHashes: MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\\r\\nParentProcessGuid: {be1c9dba-6a97-69de-3905-000000000500}\\r\\nParentProcessId: 360\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe -ExecutionPolicy Bypass -C \\\"cmd.exe /c \\\\\\\"net user\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"whoami /priv\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"netstat -ano\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;\\\"\\r\\nParentUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 16:25:59.974\",\"processGuid\":\"{be1c9dba-6a97-69de-3a05-000000000500}\",\"processId\":\"11148\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"fileVersion\":\"10.0.26100.7920 (WinBuild.160101.0800)\",\"description\":\"Windows Command Processor\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"Cmd.Exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\cmd.exe\\\\\\\" /c \\\\\\\"net user\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"autopen-win\\\\\\\\calde\",\"logonGuid\":\"{be1c9dba-24c4-69de-e1a9-190000000000}\",\"logonId\":\"0x19a9e1\",\"terminalSessionId\":\"1\",\"integrityLevel\":\"High\",\"hashes\":\"MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\",\"parentProcessGuid\":\"{be1c9dba-6a97-69de-3905-000000000500}\",\"parentProcessId\":\"360\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe -ExecutionPolicy Bypass -C \\\\\\\"cmd.exe /c \\\\\\\\\\\\\\\"net user\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"whoami /priv\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"netstat -ano\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;\\\\\\\"\",\"parentUser\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "File Integrity Ex\u00e9cution d'un binaire depuis Downloads,Temp ou USB",
+      "rule_id": "100522",
+      "rule_level": "8",
+      "timestamp": "2026-04-14T16:26:00.504Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "lnvQjJ0By-gMGkoRauSs",
+      "full_log": "",
+      "rule_description": "Discovery activity executed",
+      "rule_id": "92031",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T16:26:00.545Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "l3vQjJ0By-gMGkoRauSs",
+      "full_log": "",
+      "rule_description": "A C:\\\\Windows\\\\System32\\\\net.exe binary was started by a Windows cmd shell",
+      "rule_id": "92036",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T16:26:00.545Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "mHvQjJ0By-gMGkoRauSs",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T16:26:00.0682912Z\",\"eventRecordID\":\"8340\",\"processID\":\"3556\",\"threadID\":\"4396\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 16:26:00.067\\r\\nProcessGuid: {be1c9dba-6a98-69de-3f05-000000000500}\\r\\nProcessId: 4696\\r\\nImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nFileVersion: 10.0.26100.7920 (WinBuild.160101.0800)\\r\\nDescription: Windows Command Processor\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: Cmd.Exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"netstat -ano\\\"\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: autopen-win\\\\calde\\r\\nLogonGuid: {be1c9dba-24c4-69de-e1a9-190000000000}\\r\\nLogonId: 0x19A9E1\\r\\nTerminalSessionId: 1\\r\\nIntegrityLevel: High\\r\\nHashes: MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\\r\\nParentProcessGuid: {be1c9dba-6a97-69de-3905-000000000500}\\r\\nParentProcessId: 360\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe -ExecutionPolicy Bypass -C \\\"cmd.exe /c \\\\\\\"net user\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"whoami /priv\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"netstat -ano\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;\\\"\\r\\nParentUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 16:26:00.067\",\"processGuid\":\"{be1c9dba-6a98-69de-3f05-000000000500}\",\"processId\":\"4696\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"fileVersion\":\"10.0.26100.7920 (WinBuild.160101.0800)\",\"description\":\"Windows Command Processor\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"Cmd.Exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\cmd.exe\\\\\\\" /c \\\\\\\"netstat -ano\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"autopen-win\\\\\\\\calde\",\"logonGuid\":\"{be1c9dba-24c4-69de-e1a9-190000000000}\",\"logonId\":\"0x19a9e1\",\"terminalSessionId\":\"1\",\"integrityLevel\":\"High\",\"hashes\":\"MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\",\"parentProcessGuid\":\"{be1c9dba-6a97-69de-3905-000000000500}\",\"parentProcessId\":\"360\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe -ExecutionPolicy Bypass -C \\\\\\\"cmd.exe /c \\\\\\\\\\\\\\\"net user\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"whoami /priv\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"netstat -ano\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;\\\\\\\"\",\"parentUser\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "File Integrity Ex\u00e9cution d'un binaire depuis Downloads,Temp ou USB",
+      "rule_id": "100522",
+      "rule_level": "8",
+      "timestamp": "2026-04-14T16:26:00.576Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "mXvQjJ0By-gMGkoRauSs",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"1\",\"version\":\"5\",\"level\":\"4\",\"task\":\"1\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T16:26:00.0278236Z\",\"eventRecordID\":\"8338\",\"processID\":\"3556\",\"threadID\":\"4396\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Process Create:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 16:26:00.026\\r\\nProcessGuid: {be1c9dba-6a98-69de-3d05-000000000500}\\r\\nProcessId: 8676\\r\\nImage: C:\\\\Windows\\\\System32\\\\cmd.exe\\r\\nFileVersion: 10.0.26100.7920 (WinBuild.160101.0800)\\r\\nDescription: Windows Command Processor\\r\\nProduct: Microsoft\u00ae Windows\u00ae Operating System\\r\\nCompany: Microsoft Corporation\\r\\nOriginalFileName: Cmd.Exe\\r\\nCommandLine: \\\"C:\\\\WINDOWS\\\\system32\\\\cmd.exe\\\" /c \\\"whoami /priv\\\"\\r\\nCurrentDirectory: C:\\\\WINDOWS\\\\system32\\\\\\r\\nUser: autopen-win\\\\calde\\r\\nLogonGuid: {be1c9dba-24c4-69de-e1a9-190000000000}\\r\\nLogonId: 0x19A9E1\\r\\nTerminalSessionId: 1\\r\\nIntegrityLevel: High\\r\\nHashes: MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\\r\\nParentProcessGuid: {be1c9dba-6a97-69de-3905-000000000500}\\r\\nParentProcessId: 360\\r\\nParentImage: C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\r\\nParentCommandLine: powershell.exe -ExecutionPolicy Bypass -C \\\"cmd.exe /c \\\\\\\"net user\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"whoami /priv\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;cmd.exe /c \\\\\\\"netstat -ano\\\\\\\" >> C:\\\\Windows\\\\temp\\\\history.log;\\\"\\r\\nParentUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 16:26:00.026\",\"processGuid\":\"{be1c9dba-6a98-69de-3d05-000000000500}\",\"processId\":\"8676\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\cmd.exe\",\"fileVersion\":\"10.0.26100.7920 (WinBuild.160101.0800)\",\"description\":\"Windows Command Processor\",\"product\":\"Microsoft\u00ae Windows\u00ae Operating System\",\"company\":\"Microsoft Corporation\",\"originalFileName\":\"Cmd.Exe\",\"commandLine\":\"\\\\\\\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\cmd.exe\\\\\\\" /c \\\\\\\"whoami /priv\\\\\\\"\",\"currentDirectory\":\"C:\\\\\\\\WINDOWS\\\\\\\\system32\\\\\\\\\",\"user\":\"autopen-win\\\\\\\\calde\",\"logonGuid\":\"{be1c9dba-24c4-69de-e1a9-190000000000}\",\"logonId\":\"0x19a9e1\",\"terminalSessionId\":\"1\",\"integrityLevel\":\"High\",\"hashes\":\"MD5=629A9DE29FCD99366A66C651A535A5A6,SHA256=F682AADDA9DEB654885AE17909380A25F7CB1A43AC0934AC425EE8DE4924C7F3,IMPHASH=B0F049C014592B156EB1FA857E99CEB9\",\"parentProcessGuid\":\"{be1c9dba-6a97-69de-3905-000000000500}\",\"parentProcessId\":\"360\",\"parentImage\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\WindowsPowerShell\\\\\\\\v1.0\\\\\\\\powershell.exe\",\"parentCommandLine\":\"powershell.exe -ExecutionPolicy Bypass -C \\\\\\\"cmd.exe /c \\\\\\\\\\\\\\\"net user\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"whoami /priv\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;cmd.exe /c \\\\\\\\\\\\\\\"netstat -ano\\\\\\\\\\\\\\\" &gt;&gt; C:\\\\\\\\Windows\\\\\\\\temp\\\\\\\\history.log;\\\\\\\"\",\"parentUser\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "File Integrity Ex\u00e9cution d'un binaire depuis Downloads,Temp ou USB",
+      "rule_id": "100522",
+      "rule_level": "8",
+      "timestamp": "2026-04-14T16:26:00.576Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "mnvQjJ0By-gMGkoRauSs",
+      "full_log": "",
+      "rule_description": "Suspicious Windows cmd shell execution",
+      "rule_id": "92032",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T16:26:00.576Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "m3vQjJ0By-gMGkoRauSs",
+      "full_log": "",
+      "rule_description": "Suspicious Windows cmd shell execution",
+      "rule_id": "92032",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T16:26:00.625Z"
+    }
+  ],
+  "job": {
+    "created_at": "2026-04-14T16:25:52Z",
+    "error": "",
+    "id": "10b0a459728c4295b3c5ac216db7e894",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 9 alert(s) in the monitoring timeframe.",
+    "title": "55678719-e76e-4df9-92aa-10655bbd1cf4",
+    "updated_at": "2026-04-14T16:31:03Z"
+  },
+  "launch_config": {
+    "ability_id": "55678719-e76e-4df9-92aa-10655bbd1cf4",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "qydbby",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [],
+    "source": "basic",
+    "watch_mode": "all",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-04-14T16:25:52Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-04-14T16:25:52Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-04-14T16:25:52Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-04-14T16:25:53Z"
+    },
+    {
+      "message": "CALDERA submitted ability 55678719-e76e-4df9-92aa-10655bbd1cf4.",
+      "timestamp": "2026-04-14T16:25:53Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-04-14T16:25:53Z"
+    },
+    {
+      "message": "Monitoring from 2026-04-14T16:25:53Z to 2026-04-14T16:30:53Z with a 10s refresh cadence.",
+      "timestamp": "2026-04-14T16:25:53Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-04-14T16:25:53Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T16:25:53Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-04-14T16:26:03Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T16:26:03Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-04-14T16:26:14Z: 9 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:26:14Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-04-14T16:26:24Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:26:24Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-04-14T16:26:34Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:26:34Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-04-14T16:26:44Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:26:45Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-04-14T16:26:55Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:26:55Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-04-14T16:27:05Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:05Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-04-14T16:27:15Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:16Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-04-14T16:27:26Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:26Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-04-14T16:27:36Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:36Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-04-14T16:27:46Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:47Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-04-14T16:27:57Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:27:57Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-04-14T16:28:07Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:28:07Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-04-14T16:28:26Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:28:26Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-04-14T16:28:36Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:28:37Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-04-14T16:28:47Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:28:47Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-04-14T16:28:57Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:28:57Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-04-14T16:29:07Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:29:08Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-04-14T16:29:18Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:29:18Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-04-14T16:29:28Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:29:29Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-04-14T16:29:39Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:29:39Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-04-14T16:29:49Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:29:49Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-04-14T16:29:59Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:00Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-04-14T16:30:10Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:10Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-04-14T16:30:20Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:20Z"
+    },
+    {
+      "message": "Wazuh refresh #27 at 2026-04-14T16:30:30Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:31Z"
+    },
+    {
+      "message": "Wazuh refresh #28 at 2026-04-14T16:30:41Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:41Z"
+    },
+    {
+      "message": "Wazuh refresh #29 at 2026-04-14T16:30:51Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:30:51Z"
+    },
+    {
+      "message": "Wazuh refresh #30 at 2026-04-14T16:30:53Z: 0 new alert(s), 9 total.",
+      "timestamp": "2026-04-14T16:31:02Z"
+    },
+    {
+      "message": "Completed. Collected 9 alert(s) in the monitoring timeframe.",
+      "timestamp": "2026-04-14T16:31:03Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}
