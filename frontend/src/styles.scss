@@ -1,0 +1,154 @@
+@use '@angular/material' as mat;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// Angular Material dark theme
+@include mat.core();
+
+$purple-team-primary: mat.define-palette(mat.$purple-palette, 400, 200, 700);
+$purple-team-accent: mat.define-palette(mat.$cyan-palette, 400);
+$purple-team-warn: mat.define-palette(mat.$red-palette);
+
+$purple-team-dark-theme: mat.define-dark-theme((
+  color: (
+    primary: $purple-team-primary,
+    accent: $purple-team-accent,
+    warn: $purple-team-warn
+  ),
+  typography: mat.define-typography-config(),
+  density: 0
+));
+
+@include mat.all-component-themes($purple-team-dark-theme);
+
+// Global styles
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: #111827; // gray-900
+  color: #f3f4f6; // gray-100
+}
+
+// Custom scrollbar
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4b5563;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
+
+// Override Angular Material for dark theme
+.mat-mdc-table {
+  background: #1f2937 !important;
+  color: #f3f4f6 !important;
+}
+
+.mat-mdc-header-row {
+  background: #111827 !important;
+}
+
+.mat-mdc-row {
+  background: #1f2937 !important;
+  &:hover {
+    background: #374151 !important;
+  }
+}
+
+.mat-mdc-cell, .mat-mdc-header-cell {
+  color: #f3f4f6 !important;
+  border-bottom-color: #374151 !important;
+}
+
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: #1f2937;
+  color: #f3f4f6 !important;
+}
+
+.mat-mdc-form-field {
+  .mat-mdc-text-field-wrapper {
+    background: #374151 !important;
+  }
+  .mdc-floating-label {
+    color: #9ca3af !important;
+  }
+  .mat-mdc-input-element {
+    color: #f3f4f6 !important;
+  }
+}
+
+.mat-mdc-select-panel {
+  background: #1f2937 !important;
+}
+
+.mat-mdc-option {
+  color: #f3f4f6 !important;
+  &:hover, &.mat-mdc-option-active {
+    background: #374151 !important;
+  }
+}
+
+.mat-mdc-chip {
+  &.status-detected { background-color: #166534 !important; color: #bbf7d0 !important; }
+  &.status-missed { background-color: #991b1b !important; color: #fecaca !important; }
+  &.status-partial { background-color: #92400e !important; color: #fde68a !important; }
+  &.status-running { background-color: #1e40af !important; color: #bfdbfe !important; }
+  &.status-pending { background-color: #374151 !important; color: #d1d5db !important; }
+  &.status-failed { background-color: #7f1d1d !important; color: #fca5a5 !important; }
+}
+
+// Card styles
+.dark-card {
+  @apply bg-gray-800 rounded-lg border border-gray-700 p-4;
+}
+
+// KPI threshold colors
+.kpi-green { color: #4ade80; }
+.kpi-amber { color: #fbbf24; }
+.kpi-red { color: #f87171; }
+
+// Coverage matrix
+.coverage-cell {
+  @apply w-12 h-8 rounded text-xs font-medium flex items-center justify-center cursor-pointer transition-opacity;
+  &.detected { background-color: #166534; color: #bbf7d0; }
+  &.partial { background-color: #92400e; color: #fde68a; }
+  &.missed { background-color: #991b1b; color: #fecaca; }
+  &.untested { background-color: #374151; color: #9ca3af; }
+  &:hover { opacity: 0.8; }
+}
+
+// Sidebar
+.nav-link {
+  @apply flex items-center gap-3 px-4 py-3 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors cursor-pointer text-sm font-medium;
+  &.active {
+    @apply text-white bg-purple-800 bg-opacity-60;
+  }
+}
+
+// Badge
+.badge {
+  @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+  &.badge-green { @apply bg-green-900 text-green-300; }
+  &.badge-red { @apply bg-red-900 text-red-300; }
+  &.badge-amber { @apply bg-amber-900 text-amber-300; }
+  &.badge-blue { @apply bg-blue-900 text-blue-300; }
+  &.badge-purple { @apply bg-purple-900 text-purple-300; }
+  &.badge-gray { @apply bg-gray-700 text-gray-300; }
+  &.badge-cyan { @apply bg-cyan-900 text-cyan-300; }
+}

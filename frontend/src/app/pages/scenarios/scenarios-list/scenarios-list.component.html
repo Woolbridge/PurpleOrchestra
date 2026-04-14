@@ -1,0 +1,75 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Scenarios</h1>
+      <p class="text-gray-400 text-sm mt-1">ATT&CK-mapped attack simulation scenarios</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-3">
+    <div class="relative flex-1 min-w-48">
+      <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search scenarios..."
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm"
+      />
+    </div>
+    <select
+      [(ngModel)]="filterTactic"
+      class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+    >
+      <option value="">All Tactics</option>
+      <option *ngFor="let tactic of tactics" [value]="tactic">{{ tactic }}</option>
+    </select>
+    <select
+      [(ngModel)]="filterPlatform"
+      class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+    >
+      <option value="">All Platforms</option>
+      <option *ngFor="let platform of platforms" [value]="platform">{{ platform }}</option>
+    </select>
+  </div>
+
+  <ng-container *ngIf="scenarios$ | async as scenarios; else loadingTpl">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+      <ng-container *ngFor="let scenario of scenarios">
+        <a
+          *ngIf="matchesFilter(scenario)"
+          [routerLink]="['/scenarios', scenario.id]"
+          class="bg-gray-800 rounded-lg border border-gray-700 p-4 hover:border-purple-500 transition-colors block"
+        >
+          <div class="flex items-start justify-between mb-2">
+            <span class="text-gray-500 text-xs font-mono">{{ scenario.scenario_code }}</span>
+            <span [class]="!scenario.enabled ? 'bg-gray-700 text-gray-500' : 'bg-green-900 text-green-300'" class="text-xs px-2 py-0.5 rounded-full">
+              {{ scenario.enabled ? 'Enabled' : 'Disabled' }}
+            </span>
+          </div>
+          <h3 class="text-white font-semibold text-sm mb-2 line-clamp-2">{{ scenario.name }}</h3>
+          <p class="text-gray-400 text-xs mb-3 line-clamp-2">{{ scenario.description }}</p>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="bg-orange-900 text-orange-300 text-xs px-2 py-0.5 rounded-full font-mono">{{ scenario.technique_id }}</span>
+            <span [class]="getTacticBadge(scenario.tactic)" class="text-xs px-2 py-0.5 rounded-full capitalize">{{ scenario.tactic }}</span>
+            <span class="bg-gray-700 text-gray-300 text-xs px-2 py-0.5 rounded-full capitalize">{{ scenario.platform }}</span>
+            <span [class]="getExecutorBadge(scenario.executor_type)" class="text-xs px-2 py-0.5 rounded-full capitalize">{{ scenario.executor_type }}</span>
+          </div>
+        </a>
+      </ng-container>
+    </div>
+
+    <div *ngIf="!scenarios.length" class="text-center py-12 text-gray-500">
+      <span class="material-icons text-4xl block mb-2">science</span>
+      No scenarios found.
+    </div>
+  </ng-container>
+
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center h-32 text-gray-400">
+      <span class="material-icons animate-spin mr-2">refresh</span>
+      Loading scenarios...
+    </div>
+  </ng-template>
+</div>

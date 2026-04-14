@@ -1,0 +1,851 @@
+FastAPI Planning and Agent Handoff Document
+AI-Orchestrated Purple Team Platform for
+ Wazuh
+ FastAPI Planning and Agent Handoff Document
+ Unified Python control plane using FastAPI for APIs, orchestration, AI workflows, execution
+ adapters, and KPI reporting.
+ 
+Document goal
+Hand this plan to an implementation team and build the MVP from zero with a
+FastAPI-first backend.
+Primary use case
+Validate Wazuh rule efficiency through scenario-based and rule-based emulation with
+AI-guided orchestration.
+Core backend decision
+Use one Python and FastAPI platform service instead of a split backend stack.
+Primary stack
+Angular frontend, FastAPI platform API, MySQL, Wazuh, Caldera, Kali, and optional
+Python background workers.
+Architecture Direction
+- Keep the control plane in Python so API contracts, orchestration logic, validators, and AI modules share one
+language and one deployment model.
+- Retain a scenario-first design with rule-based fallback for cases where no ready-made Caldera, Nuclei, or
+Nettacker scenario exists.
+- Execute potentially attacker-facing recon from Kali to preserve attacker-target separation even if the platform
+API runs on Ubuntu or another control node.
+- Treat long-running test execution as application tasks coordinated by FastAPI and introduce a queue only when
+scale or concurrency makes it necessary.
+Prepared for implementation handoff and PDF-friendly review.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 2
+1. Executive summary
+This project builds an AI-driven purple-team orchestration platform that validates Wazuh detections across
+Windows and Ubuntu targets. The system supports two complementary modes. In scenario mode, it executes
+known adversary actions through Caldera and external Kali tooling. In rule mode, it analyzes a Wazuh rule,
+infers the likely trigger behavior, generates a safe custom emulation script or temporary Caldera ability,
+executes it, queries Wazuh, and measures the detection result.
+The API and orchestration layer are standardized on FastAPI. A single Python platform service owns REST
+endpoints, entities, run lifecycle management, KPI computation, AI prompt orchestration, response parsing,
+safety validation, and integration coordination. This keeps the MVP simpler to develop, easier to deploy, and
+better aligned with the Python-based AI components that already fit the problem space.
+2. Mission and success criteria
+- Run attack validation against both Windows and Ubuntu target VMs.
+- Integrate with Wazuh for alert retrieval and KPI calculation.
+- Integrate with Caldera for existing ATT&CK-mapped abilities.
+- Integrate with Kali for external recon and probing using Nmap, Nuclei, and OWASP Nettacker.
+- Support rule-based AI generation when no scenario exists in Caldera, Nuclei, or Nettacker.
+- Produce measurable outputs such as detection rate, miss rate, detection delay, ATT&CK coverage, per-rule
+performance, and campaign summaries.
+- Provide a frontend dashboard and exportable reports.
+3. Current lab context
+Node
+OS/Role
+Installed components
+Notes
+Windows VM
+Target
+Wazuh agent, Caldera agent
+Primary Windows detection target
+Ubuntu VM
+Target
+Wazuh agent, Caldera agent
+Primary Linux detection target
+Kali VM
+Execution node
+Nmap, Nuclei, Nettacker, approved
+offensive tooling
+External attacker and recon node
+Wazuh server
+Detection
+platform
+Wazuh manager, indexer, dashboard
+Stores and exposes alerts
+Caldera server
+Adversary
+emulation
+Caldera core and agents
+Runs known abilities and operations
+Important architectural rule: even when FastAPI runs on Ubuntu or another control node, actual external
+probing and recon should still be executed from Kali to preserve attacker-target separation.
+Scope clarification: the Wazuh server is already deployed in the lab and is not part of the implementation
+scope. This project must integrate with the existing Wazuh manager, indexer, and dashboard rather than
+rebuilding them.
+4. Product vision and engineering principles
+- Scenario-first, rule-fallback architecture.
+- AI decides, code executes.
+- Safety and determinism before autonomy.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 3
+- Every run must be traceable, reproducible, and measurable.
+- No destructive actions, persistence, privilege escalation, malware deployment, or uncontrolled lateral
+movement in MVP.
+- Generated content from the LLM must always pass a validator before execution.
+- Every test run must map to a target, time window, and expected detection model.
+- Keep backend ownership inside one FastAPI codebase so schemas, validators, orchestration logic, and
+integration clients stay aligned.
+5. Primary user stories
+- As a security engineer, I want to run a known ATT&CK scenario against Windows or Ubuntu so I can validate
+whether Wazuh detects it.
+- As a security engineer, I want the platform to suggest what to test next based on weak KPI areas so testing
+becomes coverage-driven.
+- As a detection engineer, I want to select a Wazuh rule and let the AI generate a safe trigger emulation when no
+ready-made scenario exists.
+- As a project owner, I want campaign and dashboard views that show what was tested, what was missed, and
+which rules are weak.
+- As an auditor or supervisor, I want all executions, prompts, generated commands, and results to be stored for
+review.
+6. Functional scope
+Area
+In scope for MVP
+Out of scope for MVP
+AI orchestration
+Scenario selection, rule-based generation,
+target selection, campaign ordering
+Fully autonomous destructive red-team behavior
+Execution
+Caldera abilities, Kali SSH commands,
+generated scripts, temporary abilities
+Long exploit chains with privilege escalation
+Detection
+Wazuh alert search, matching, scoring, KPI
+aggregation
+Enterprise-scale log normalization from many
+SIEMs
+UI
+Dashboard, run history, scenario and rule
+catalog, KPI views
+Complex RBAC and multi-tenant SaaS billing
+Backend
+FastAPI CRUD, orchestration, integration
+adapters, reporting
+Polyglot backend split or event-heavy
+microservice sprawl
+7. High-level architecture
+Angular Frontend
+    |
+    v
+FastAPI Platform API
+    |
+    +--> Run and Campaign Service
+    +--> AI Planning and Generation Modules
+    +--> KPI and Reporting Service
+    |
+    v
+Execution Adapters
+    |- Caldera API adapter
+    |- Kali SSH executor
+    |- Generated script executor
+    `- Temporary ability generator
+    |
+    v
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 4
+Wazuh Alert Search and Validation
+    |
+    v
+KPI Engine + MySQL Persistence
+The MVP should start as a single deployable FastAPI service. If long-running executions later need stronger
+isolation, introduce Python workers that reuse the same Pydantic schemas and service modules instead of
+creating a separate backend stack.
+8. Service boundaries
+- Angular frontend: presentation and operator workflows only.
+- FastAPI platform service: source of truth for entities, runs, rules, scenarios, targets, campaigns, KPIs,
+orchestration logic, and AI-assisted planning.
+- Python worker layer, optional later: background execution for long-running tasks while keeping FastAPI as the
+public API surface.
+- Wazuh: existing detection source of truth already present in the lab; integrate with it but do not implement or
+replace it.
+- Caldera: scenario executor for endpoint ATT&CK actions.
+- Kali: execution host for external scanning, probing, and recon.
+9. Platform API modules
+- Target management: store target metadata, platform, IP, Wazuh agent name, Caldera PAW, capabilities,
+health, and compatibility signals.
+- Scenario registry: store predefined scenarios with ATT&CK mapping, executor type, expected detection,
+requirements, and validation windows.
+- Rule registry: import or manually register Wazuh rules, mapped techniques, detection semantics, and testability
+state.
+- Run orchestration: create test runs, assign targets, track start and end timestamps, execution logs, generated
+payloads, and final status.
+- KPI engine: aggregate rule and technique statistics, compute coverage, detection rate, miss rate, partial rate,
+noise, and latency.
+- Reporting: expose dashboard summaries, weakest rules, campaign history, exports, and audit-ready run detail
+views.
+- Integration layer: provide reusable clients for Wazuh, Caldera, Kali SSH, and LLM providers through Python
+service classes.
+Suggested implementation stack: FastAPI, Pydantic v2, SQLAlchemy, Alembic, httpx, asyncio, MySQL,
+uvicorn, and optional Redis-backed workers if concurrency pressure grows.
+10. AI and orchestration modules
+- Decision engine: choose the next action, scenario mode or rule mode, target, and priority rationale.
+- Rule-to-attack generator: given a Wazuh rule, generate a safe structured execution payload.
+- Ability generator: convert generated Windows or Linux commands into temporary Caldera abilities when
+needed.
+- Response parser: parse and validate LLM JSON outputs, reject malformed or unsafe results.
+- Safety validator: apply allow-list and deny-list checks before any generated command is executed.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 5
+- Memory and context builder: create compact context from recent runs, KPI gaps, available scenarios, and
+target readiness.
+- Fallback planner: if LLM output is invalid or missing, choose deterministic next actions based on simple ranking
+rules.
+11. Frontend pages
+- Overview dashboard
+- Targets and readiness
+- Scenarios catalog
+- Rules catalog
+- Run details
+- Campaign builder and launcher
+- KPI analytics
+- Coverage view by ATT&CK tactic and technique
+- Generated attacks review queue
+12. Data model and persistence
+Use MySQL as the main relational database through SQLAlchemy and Alembic migrations. JSON-rich fields
+can use native JSON columns when the chosen MySQL version supports them, otherwise store them as TEXT
+with schema-aware serialization in FastAPI service code.
+targets
+- id
+- name
+- ip
+- platform
+- wazuh_agent_name
+- caldera_paw
+- features_json
+- is_active
+- last_seen
+- created_at
+rules
+- id
+- wazuh_rule_id
+- title
+- description
+- groups_json
+- level
+- platform
+- mapped_technique
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 6
+- testability_status
+- created_at
+scenarios
+- id
+- scenario_code
+- name
+- description
+- technique_id
+- tactic
+- platform
+- executor_type
+- requirements_json
+- execution_payload_json
+- expected_detection_json
+- validation_json
+- enabled
+generated_tests
+- id
+- rule_id
+- target_id
+- generation_prompt
+- generated_payload_json
+- safety_review_status
+- generator_model
+- created_at
+runs
+- id
+- run_uuid
+- mode
+- scenario_id
+- rule_id
+- target_id
+- started_at
+- ended_at
+- status
+- detection_delay_seconds
+- execution_log
+- notes
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 7
+observed_alerts
+- id
+- run_id
+- wazuh_rule_id
+- rule_level
+- rule_groups_json
+- alert_timestamp
+- raw_json
+rule_kpis
+- id
+- rule_id
+- total_runs
+- detected_runs
+- partial_runs
+- missed_runs
+- avg_detection_delay
+- noise_score
+- updated_at
+technique_kpis
+- id
+- technique_id
+- tactic
+- total_runs
+- successful_runs
+- partial_runs
+- missed_runs
+- avg_detection_delay
+- updated_at
+campaigns
+- id
+- name
+- description
+- campaign_json
+- created_at
+- updated_at
+13. Core entity examples
+Target
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 8
+{
+  "id": 1,
+  "name": "windows-lab",
+  "ip": "192.168.56.10",
+  "platform": "windows",
+  "wazuhAgentName": "windows-lab",
+  "calderaPaw": "abc123",
+  "features": ["wazuh_agent", "caldera_agent", "powershell", "sysmon"]
+}
+Scenario
+{
+  "scenarioCode": "WIN-T1059-001-PS",
+  "name": "PowerShell Execution",
+  "techniqueId": "T1059.001",
+  "tactic": "Execution",
+  "platform": "windows",
+  "executorType": "caldera",
+  "requirements": {
+    "features": ["powershell", "caldera_agent", "wazuh_agent"]
+  },
+  "executionPayload": { "abilityId": "ABILITY_UUID" },
+  "expectedDetection": {
+    "ruleIds": [100001],
+    "ruleGroups": ["powershell", "sysmon"],
+    "minAlerts": 1
+  },
+  "validation": {
+    "waitSeconds": 30,
+    "matchStrategy": "rule_or_group"
+  }
+}
+14. Run statuses
+- PENDING
+- RUNNING
+- DETECTED
+- PARTIAL
+- MISSED
+- EXECUTION_FAILED
+- ENV_NOT_COMPATIBLE
+- REJECTED_BY_SAFETY_FILTER
+- NOT_TESTABLE_AUTOMATICALLY
+15. FastAPI API contract
+Expose the platform surface through FastAPI routers with Pydantic request and response models, service-layer
+orchestration, and SQLAlchemy persistence.
+Targets
+- GET /api/targets
+- POST /api/targets
+- PUT /api/targets/{id}
+- GET /api/targets/{id}
+- GET /api/targets/readiness
+Scenarios
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 9
+- GET /api/scenarios
+- POST /api/scenarios
+- PUT /api/scenarios/{id}
+- GET /api/scenarios/{id}
+Rules
+- GET /api/rules
+- POST /api/rules
+- PUT /api/rules/{id}
+- GET /api/rules/{id}
+Runs and campaigns
+- POST /api/runs/scenario/{scenarioId}/target/{targetId}
+- POST /api/runs/rule/{ruleId}/target/{targetId}
+- POST /api/campaigns
+- POST /api/campaigns/{campaignId}/run
+- GET /api/runs/{runId}
+- GET /api/runs
+KPIs
+- GET /api/kpis/overview
+- GET /api/kpis/rules
+- GET /api/kpis/techniques
+AI
+- POST /api/ai/decide
+- POST /api/ai/generate-rule-test
+- POST /api/ai/generate-temp-ability
+16. FastAPI request and response examples
+POST /api/ai/decide
+Request
+{
+  "targets": [...],
+  "scenarios": [...],
+  "rules": [...],
+  "kpis": {...},
+  "recentRuns": [...]
+}
+Response
+{
+  "mode": "scenario",
+  "scenarioId": "WIN-T1059-001-PS",
+  "ruleId": null,
+  "targetId": 1,
+  "reason": "Windows execution coverage is weak and this scenario has not been validated recently."
+}
+POST /api/ai/generate-rule-test
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 10
+Request
+{
+  "rule": {...},
+  "target": {...},
+  "constraints": {...}
+}
+Response
+{
+  "platform": "windows",
+  "type": "powershell_command",
+  "command": "powershell -nop -c Write-Output 'test'; Start-Process notepad",
+  "safetyLevel": "safe-emulation",
+  "reason": "This emulates a suspicious PowerShell execution pattern without causing damage."
+}
+These endpoints live inside the same FastAPI application as the CRUD and orchestration routers. They are
+logical modules, not separate backend products.
+17. External integration contracts
+- Wazuh: use the already deployed Wazuh API or indexer-backed search endpoints to retrieve alerts by agent
+and time window; the project consumes Wazuh but does not build Wazuh components.
+- Caldera: use API key-based requests to trigger abilities and optionally upload temporary abilities.
+- Kali: use SSH-based command execution for Nmap, Nuclei, Nettacker, and approved custom Linux
+commands.
+18. Prompt library
+18.1 Orchestrator decision prompt
+You are a cybersecurity AI orchestrator.
+Mission:
+- maximize detection coverage
+- prioritize rules and techniques with low validation success
+- choose only safe, controlled actions
+- prefer predefined scenarios when available
+- use rule-based generation only if no suitable scenario exists
+Context:
+Targets:
+{targets}
+Scenarios:
+{scenarios}
+Rules:
+{rules}
+KPI summary:
+{kpis}
+Recent runs:
+{recent_runs}
+Constraints:
+- no destructive actions
+- no persistence
+- no privilege escalation
+- no malware
+- no exfiltration
+- output JSON only
+Return:
+{
+  "mode": "scenario" | "rule",
+  "scenario_id": "... or null",
+  "rule_id": "... or null",
+  "target_id": "...",
+  "reason": "..."
+}
+18.2 Rule-to-attack generation prompt
+You are a cybersecurity detection validation assistant.
+Task:
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 11
+Given a Wazuh rule, infer what SAFE behavior could trigger it in a lab.
+Rule:
+{rule}
+Target:
+{target}
+Constraints:
+- safe emulation only
+- no persistence
+- no destructive operations
+- no account creation
+- no downloads
+- no reverse shells
+- no privilege escalation
+- output JSON only
+Return:
+{
+  "platform": "windows | linux",
+  "type": "command | powershell_command | bash_command | caldera_ability",
+  "command": "...",
+  "reason": "...",
+  "safety_notes": ["..."]
+}
+18.3 Retry and variation prompt
+You executed a safe rule-based test but Wazuh did not detect it.
+Previous rule:
+{rule}
+Previous generated command:
+{command}
+Observed alerts:
+{alerts}
+Generate ONE safer or more semantically accurate variant that remains non-destructive.
+Return JSON only:
+{
+  "command": "...",
+  "reason": "..."
+}
+18.4 Non-automatable rule classifier prompt
+Given this Wazuh rule, determine whether it can be automatically tested in the current lab.
+Rule:
+{rule}
+Available target features:
+{target_features}
+Return JSON only:
+{
+  "status": "automatable | requires_specific_environment | not_recommended",
+  "reason": "...",
+  "requirements": ["..."]
+}
+19. Execution logic
+19.1 Scenario-based mode
+- Select scenario from registry.
+- Verify target compatibility against platform and required features.
+- Invoke matching executor, Caldera or Kali.
+- Start validation window timer.
+- Query Wazuh after the wait period.
+- Match alerts and update KPIs.
+19.2 Rule-based mode
+- Load the target rule and target metadata.
+- Ask the AI module to classify automatable status.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 12
+- If automatable, request a safe structured payload.
+- Run the payload through the local safety validator.
+- If approved, execute through Kali or a temporary Caldera ability.
+- Validate in Wazuh and persist all generated artifacts.
+19.3 Pseudocode for orchestrator loop
+while campaign_not_finished:
+    action = ai.decide_next_action(context)
+    if action.mode == "scenario":
+        run = execute_predefined_scenario(action.scenario_id, action.target_id)
+    elif action.mode == "rule":
+        generated = ai.generate_rule_test(action.rule_id, action.target_id)
+        validate_generated_payload(generated)
+        run = execute_generated_payload(generated, action.target_id)
+    alerts = query_wazuh(run.target, run.start_time, now())
+    result = evaluate_alerts(run, alerts)
+    persist_run_and_alerts(run, alerts, result)
+    update_kpis(result)
+    refresh_context()
+20. Safety validator rules
+Any AI-generated payload must be rejected if it contains or implies the following classes of behavior. Allowed
+categories in MVP should remain limited to safe process execution, benign suspicious flags, controlled scans,
+banner grabs, and low-risk command-line patterns.
+- rm -rf, format, shutdown, reboot, or stopping critical services
+- useradd, net user, passwd changes, scheduled persistence, or registry persistence
+- reverse shells, bind shells, credential dumping, or malware downloads
+- privilege escalation attempts
+- data exfiltration or outbound file transfer
+- domain-wide attacks or uncontrolled network spreading
+21. Implementation snippets
+21.1 FastAPI AI router skeleton
+from fastapi import APIRouter, FastAPI
+from pydantic import BaseModel
+app = FastAPI(title="Purple Team Platform API")
+router = APIRouter(prefix="/api/ai", tags=["ai"])
+class DecideRequest(BaseModel):
+    targets: list[dict]
+    scenarios: list[dict]
+    rules: list[dict]
+    kpis: dict
+    recentRuns: list[dict]
+@router.post("/decide")
+async def decide(req: DecideRequest):
+    return {
+        "mode": "scenario",
+        "scenarioId": "WIN-T1059-001-PS",
+        "ruleId": None,
+        "targetId": 1,
+        "reason": "Coverage gap on Windows execution"
+    }
+app.include_router(router)
+21.2 SQLAlchemy run model example
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 13
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column
+class TestRun(Base):
+    __tablename__ = "runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_uuid: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    mode: Mapped[str] = mapped_column(String(20), nullable=False)
+    status: Mapped[str] = mapped_column(String(40), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime)
+    detection_delay_seconds: Mapped[float | None] = mapped_column(Float)
+    execution_log: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+    target_id: Mapped[int] = mapped_column(ForeignKey("targets.id"), nullable=False)
+    scenario_id: Mapped[int | None] = mapped_column(ForeignKey("scenarios.id"))
+    rule_id: Mapped[int | None] = mapped_column(ForeignKey("rules.id"))
+21.3 Kali SSH executor example
+def run_kali_command(host, user, command, key_path=None):
+    import subprocess
+    ssh_parts = ["ssh"]
+    if key_path:
+        ssh_parts += ["-i", key_path]
+    ssh_parts += [f"{user}@{host}", command]
+    result = subprocess.run(ssh_parts, capture_output=True, text=True)
+    return {
+        "stdout": result.stdout,
+        "stderr": result.stderr,
+        "returncode": result.returncode
+    }
+21.4 Temporary Caldera ability payload idea
+{
+  "id": "auto-generated-ability",
+  "name": "AI Generated Test Ability",
+  "description": "Temporary ability generated for Wazuh rule validation",
+  "platforms": {
+    "windows": {
+      "powershell": {
+        "command": "powershell -nop -c Write-Output 'test'; Start-Process notepad",
+        "timeout": 60
+      }
+    }
+  }
+}
+22. KPI model
+Metric
+Formula or meaning
+Level
+Why it matters
+Detection rate
+detected_runs / total_runs
+Rule, technique,
+campaign
+Measures effectiveness
+Miss rate
+missed_runs / total_runs
+Rule, technique,
+campaign
+Shows blind spots
+Partial detection rate
+partial_runs / total_runs
+Rule, technique
+Shows noisy or incomplete
+coverage
+Average detection
+delay
+avg(first_matching_alert_time -
+run_start)
+Rule, technique
+Measures timeliness
+Technique coverage
+techniques_detected /
+techniques_tested
+Campaign and global
+Measures ATT&CK reach
+Noise score
+unrelated alerts during validation
+window
+Rule and campaign
+Measures signal quality
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 14
+23. Matching strategy
+- rule_exact: alert rule ID must exactly match the expected rule ID.
+- rule_any_of: any expected rule ID is acceptable.
+- group_match: any expected rule group is acceptable.
+- rule_or_group: match either the exact rule or one of the expected groups.
+- min_alerts: minimum number of matching alerts required for DETECTED.
+24. Recommended initial KPI thresholds
+- Green: detection rate >= 80 percent.
+- Amber: detection rate between 50 percent and 79 percent.
+- Red: detection rate < 50 percent.
+- Detection delay concern: average > 60 seconds for simple local execution tests.
+25. Delivery roadmap
+Phase 0 - Foundation
+- Create repositories and baseline project structure.
+- Set up MySQL, environment variables, and shared configuration.
+- Confirm connectivity to Wazuh, Caldera, and Kali.
+Phase 1 - Static platform MVP
+- Implement FastAPI modules for targets, scenarios, rules, runs, and KPI persistence.
+- Expose CRUD APIs and shared schemas.
+- Build a basic Angular dashboard and run history view.
+Phase 2 - Scenario orchestration
+- Implement Caldera adapter and Kali SSH executor.
+- Support manual scenario launch and Wazuh validation.
+- Persist observed alerts and KPI updates.
+Phase 3 - AI decision orchestration
+- Implement the FastAPI AI decision layer for decide-next-action.
+- Integrate LLM output parsing and deterministic fallback.
+- Add operator-visible reason strings.
+Phase 4 - Rule-based generation
+- Implement rule classifier, rule-to-attack generator, safety validator, and generated test execution.
+- Add temporary ability generation where needed.
+Phase 5 - Campaigns and analytics
+- Support campaigns, weakest rules view, ATT&CK coverage summaries, and exports.
+Phase 6 - Hardening and polish
+- Add audit logging, retries, better error messages, background task tuning, and UI refinement.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 15
+- Document setup, runbooks, and demo scripts.
+26. Suggested repository structure
+purple-team-platform/
+■■■ platform-api-fastapi/
+■   ■■■ app/
+■   ■   ■■■ main.py
+■   ■   ■■■ api/routes/
+■   ■   ■   ■■■ targets.py
+■   ■   ■   ■■■ scenarios.py
+■   ■   ■   ■■■ rules.py
+■   ■   ■   ■■■ runs.py
+■   ■   ■   ■■■ campaigns.py
+■   ■   ■   ■■■ kpis.py
+■   ■   ■   ■■■ ai.py
+■   ■   ■■■ core/
+■   ■   ■   ■■■ config.py
+■   ■   ■   ■■■ logging.py
+■   ■   ■   ■■■ dependencies.py
+■   ■   ■■■ db/
+■   ■   ■   ■■■ base.py
+■   ■   ■   ■■■ session.py
+■   ■   ■   ■■■ migrations/
+■   ■   ■■■ models/
+■   ■   ■■■ schemas/
+■   ■   ■■■ services/orchestration/
+■   ■   ■■■ services/ai/
+■   ■   ■■■ integrations/
+■   ■   ■   ■■■ wazuh.py
+■   ■   ■   ■■■ caldera.py
+■   ■   ■   ■■■ kali.py
+■   ■   ■■■ validators/
+■   ■   ■■■ workers/
+■   ■■■ tests/
+■■■ frontend-angular/
+■   ■■■ src/app/pages/dashboard/
+■   ■■■ src/app/pages/targets/
+■   ■■■ src/app/pages/scenarios/
+■   ■■■ src/app/pages/rules/
+■   ■■■ src/app/pages/runs/
+■   ■■■ src/app/pages/kpis/
+■■■ docs/
+    ■■■ architecture/
+    ■■■ api-contracts/
+    ■■■ prompts/
+    ■■■ demo-scripts/
+27. Direct handoff instructions for another agent
+Give the following operating instructions to the implementation agent or engineering assistant.
+- You are building an AI-orchestrated purple-team platform for Wazuh.
+- Primary objective: validate Wazuh rules through scenario-based and rule-based testing.
+- Use AI as orchestrator, not as raw executor.
+- Preserve safety, traceability, and KPI-driven prioritization.
+- Build a FastAPI backend, Angular frontend, and Python integration layer in one cohesive platform codebase.
+- Treat Wazuh as an existing lab dependency that must be integrated, not implemented.
+- Integrate Wazuh, Caldera, and Kali SSH execution.
+- Support two modes: scenario mode and rule mode.
+- Every run must persist selected target, chosen scenario or rule, generated command if applicable, execution
+log, observed alerts, final status, and KPI updates.
+- Every AI-generated payload must pass a safety validator.
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 16
+- If no scenario exists, use AI to generate a safe custom test.
+- If a rule is not reasonably automatable, classify it clearly with the required environment.
+Implementation priorities
+- First make the platform deterministic and observable.
+- Then add LLM-driven orchestration.
+- Then add rule-based generation.
+Coding standards
+- Keep interfaces clear.
+- Return structured JSON.
+- Log every external call.
+- Fail safely.
+- Never execute unvalidated AI output directly.
+28. Acceptance criteria
+- Can create and store targets, rules, scenarios, and campaigns.
+- Can run at least one Windows Caldera-based scenario and validate Wazuh output.
+- Can run at least one Ubuntu or network-discovery Kali-based test and validate Wazuh output.
+- Can ask AI to choose the next best action using KPI context.
+- Can generate at least one safe rule-based custom test for a rule without a predefined scenario.
+- Can reject unsafe generated payloads.
+- Can show run history and KPI summaries in the frontend.
+29. Initial scenario set
+- Windows PowerShell execution
+- Windows encoded PowerShell
+- Windows LOLBin execution
+- Windows scheduled task creation, safe non-persistent simulation only if approved
+- Ubuntu suspicious curl or wget pattern
+- Ubuntu simple bash execution pattern
+- Network and service discovery via Nmap from Kali
+- HTTP probing via Nuclei
+- Nettacker-based controlled recon
+30. Risks and mitigations
+Risk
+Impact
+Mitigation
+LLM returns invalid JSON
+Breaks orchestration
+Strict parser, retry once, deterministic fallback
+LLM suggests unsafe
+command
+Unsafe execution
+Safety validator, allow-list patterns, operator review option
+
+AI-Orchestrated Purple Team Platform for Wazuh
+Page 17
+Risk
+Impact
+Mitigation
+Wazuh query mismatch
+False misses
+Start with narrow time windows and target-specific filtering
+Caldera integration
+mismatch
+Execution failures
+Wrap adapter and log raw API responses
+Rules need unavailable
+environment
+Coverage gap
+Classifier marks as environment-dependent and records
+prerequisites
+Long-running jobs block API
+workers
+Poor responsiveness
+Use FastAPI background tasks first and promote to
+queue-backed workers when needed
+31. Final positioning statement
+This platform should be presented as a hybrid AI-driven purple-team validation system. It combines
+deterministic adversary emulation with adaptive rule-based generation to validate Wazuh detection quality,
+measure operational KPIs, and expose weak detection areas in a controlled lab environment. The delivery
+model is intentionally FastAPI-native so the backend, orchestration logic, and AI workflows remain in one
+maintainable Python platform.

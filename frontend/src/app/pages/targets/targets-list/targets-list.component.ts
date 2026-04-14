@@ -1,0 +1,52 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Observable, of, combineLatest } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { TargetsService } from '../../../core/services/targets.service';
+import { Target, TargetReadiness } from '../../../core/models/target.model';
+
+@Component({
+  selector: 'app-targets-list',
+  standalone: true,
+  imports: [CommonModule, RouterModule, FormsModule],
+  templateUrl: './targets-list.component.html'
+})
+export class TargetsListComponent implements OnInit {
+  private targetsService = inject(TargetsService);
+
+  targets$!: Observable<Target[]>;
+  readiness$!: Observable<TargetReadiness[]>;
+  searchTerm = '';
+  loading = true;
+  error = '';
+
+  ngOnInit(): void {
+    this.targets$ = this.targetsService.getAll().pipe(
+      catchError(() => {
+        this.error = 'Failed to load targets';
+        return of([]);
+      })
+    );
+    this.readiness$ = this.targetsService.getReadiness().pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  getPlatformBadge(platform: string): string {
+    return platform === 'windows'
+      ? 'bg-blue-900 text-blue-300'
+      : 'bg-green-900 text-green-300';
+  }
+
+  getStatusBadge(isActive: boolean): string {
+    return isActive
+      ? 'bg-green-900 text-green-300'
+      : 'bg-gray-700 text-gray-400';
+  }
+
+  getReadinessCount(readiness: TargetReadiness[], targetId: number): number {
+    return readiness.find(r => r.target_id === targetId)?.compatible_scenarios ?? 0;
+  }
+}

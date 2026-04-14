@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/core/services/targets.service.ts"],
+  "sourcesContent": ["import { Injectable, inject } from '@angular/core';\nimport { Observable } from 'rxjs';\nimport { ApiService } from './api.service';\nimport { Target, TargetReadiness } from '../models/target.model';\n\n@Injectable({ providedIn: 'root' })\nexport class TargetsService {\n  private api = inject(ApiService);\n\n  getAll(): Observable<Target[]> {\n    return this.api.get<Target[]>('/api/targets');\n  }\n\n  getById(id: number): Observable<Target> {\n    return this.api.get<Target>(`/api/targets/${id}`);\n  }\n\n  create(target: Partial<Target>): Observable<Target> {\n    return this.api.post<Target>('/api/targets', target);\n  }\n\n  update(id: number, target: Partial<Target>): Observable<Target> {\n    return this.api.put<Target>(`/api/targets/${id}`, target);\n  }\n\n  getReadiness(): Observable<TargetReadiness[]> {\n    return this.api.get<TargetReadiness[]>('/api/targets/readiness');\n  }\n}\n"],
+  "mappings": ";;;;;;;;;AAMM,IAAO,iBAAP,MAAO,gBAAc;EAD3B,cAAA;AAEU,SAAA,MAAM,OAAO,UAAU;;EAE/B,SAAM;AACJ,WAAO,KAAK,IAAI,IAAc,cAAc;EAC9C;EAEA,QAAQ,IAAU;AAChB,WAAO,KAAK,IAAI,IAAY,gBAAgB,EAAE,EAAE;EAClD;EAEA,OAAO,QAAuB;AAC5B,WAAO,KAAK,IAAI,KAAa,gBAAgB,MAAM;EACrD;EAEA,OAAO,IAAY,QAAuB;AACxC,WAAO,KAAK,IAAI,IAAY,gBAAgB,EAAE,IAAI,MAAM;EAC1D;EAEA,eAAY;AACV,WAAO,KAAK,IAAI,IAAuB,wBAAwB;EACjE;;;uBArBW,iBAAc;IAAA;EAAA;;4EAAd,iBAAc,SAAd,gBAAc,WAAA,YADD,OAAM,CAAA;EAAA;;",
+  "names": []
+}

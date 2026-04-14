@@ -1,0 +1,97 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">ATT&CK Coverage Matrix</h1>
+      <p class="text-gray-400 text-sm mt-1">Detection coverage by MITRE ATT&CK tactics and techniques</p>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="flex items-center gap-6 text-sm">
+    <div class="flex items-center gap-2">
+      <div class="w-4 h-4 bg-green-900 border border-green-600 rounded"></div>
+      <span class="text-gray-400">&ge;80% Detected</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-4 h-4 bg-amber-900 border border-amber-600 rounded"></div>
+      <span class="text-gray-400">50–79% Partial</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-4 h-4 bg-red-900 border border-red-600 rounded"></div>
+      <span class="text-gray-400">&lt;50% Missed</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="w-4 h-4 bg-gray-700 border border-gray-600 rounded"></div>
+      <span class="text-gray-400">Untested</span>
+    </div>
+  </div>
+
+  <!-- Summary Stats -->
+  <div *ngIf="!loading" class="grid grid-cols-3 gap-4">
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+      <div class="text-2xl font-bold text-white">{{ totalTechniques }}</div>
+      <div class="text-gray-400 text-sm mt-1">Techniques in Matrix</div>
+    </div>
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+      <div class="text-2xl font-bold text-blue-400">{{ testedTechniques }}</div>
+      <div class="text-gray-400 text-sm mt-1">Tested</div>
+    </div>
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+      <div class="text-2xl font-bold text-green-400">{{ wellDetectedTechniques }}</div>
+      <div class="text-gray-400 text-sm mt-1">Well Detected (&ge;80%)</div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="flex items-center justify-center h-32 text-gray-400">
+    <span class="material-icons animate-spin mr-2">refresh</span>Loading coverage data...
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <div *ngIf="techniques.length > 0; else emptyTpl" class="overflow-auto">
+      <table class="text-xs border-collapse w-full" style="min-width: 900px;">
+        <!-- Tactic Headers -->
+        <thead>
+          <tr>
+            <th class="text-left text-gray-400 font-medium py-2 pr-4 sticky left-0 bg-gray-900 z-10 min-w-24">Technique</th>
+            <th
+              *ngFor="let tactic of tactics"
+              class="text-center text-gray-400 font-medium py-2 px-1"
+              style="min-width: 80px;"
+            >
+              <div class="writing-vertical">{{ tacticLabels[tactic] || tactic }}</div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let technique of techniques" class="border-t border-gray-800">
+            <td class="pr-4 py-1 sticky left-0 bg-gray-900 z-10">
+              <span class="font-mono text-orange-300">{{ technique }}</span>
+            </td>
+            <td *ngFor="let tactic of tactics" class="px-0.5 py-0.5 text-center">
+              <div
+                [class]="getCellClass(getCell(technique, tactic))"
+                class="w-full h-7 rounded text-xs flex items-center justify-center font-medium transition-colors"
+                [title]="getCell(technique, tactic) ? technique + ' / ' + tactic + ': ' + getCellLabel(getCell(technique, tactic)) : 'Untested'"
+              >
+                {{ getCellLabel(getCell(technique, tactic)) }}
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ng-template #emptyTpl>
+      <div class="text-center py-16 text-gray-500">
+        <span class="material-icons text-5xl block mb-3">grid_view</span>
+        <p class="text-lg mb-1">No coverage data yet</p>
+        <p class="text-sm">Run scenarios and rules to populate the ATT&CK coverage matrix.</p>
+        <a routerLink="/runs" class="mt-4 inline-flex items-center gap-2 bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+          <span class="material-icons text-sm">play_circle</span>
+          Start Testing
+        </a>
+      </div>
+    </ng-template>
+  </ng-container>
+</div>

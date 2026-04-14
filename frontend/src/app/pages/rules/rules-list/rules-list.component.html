@@ -1,0 +1,92 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Rules</h1>
+      <p class="text-gray-400 text-sm mt-1">Wazuh detection rules with ATT&CK mapping</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="flex flex-wrap gap-3">
+    <div class="relative flex-1 min-w-48">
+      <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
+      <input
+        type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search by title, rule ID, or technique..."
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm"
+      />
+    </div>
+    <select
+      [(ngModel)]="filterStatus"
+      class="bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+    >
+      <option value="">All Testability</option>
+      <option value="automatable">Automatable</option>
+      <option value="requires_specific_environment">Requires Specific Env</option>
+      <option value="not_recommended">Not Recommended</option>
+      <option value="unknown">Unknown</option>
+    </select>
+  </div>
+
+  <ng-container *ngIf="rules$ | async as rules; else loadingTpl">
+    <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-700">
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Rule ID</th>
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Title</th>
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Level</th>
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Platform</th>
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Technique</th>
+            <th class="text-left text-gray-400 font-medium px-4 py-3">Testability</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let rule of rules">
+            <tr
+              *ngIf="matchesFilter(rule)"
+              class="border-b border-gray-700 hover:bg-gray-750 cursor-pointer transition-colors"
+              [routerLink]="['/rules', rule.id]"
+            >
+              <td class="px-4 py-3 font-mono text-purple-300 text-xs">{{ rule.wazuh_rule_id }}</td>
+              <td class="px-4 py-3">
+                <div class="text-white font-medium">{{ rule.title }}</div>
+                <div class="text-gray-500 text-xs mt-0.5 truncate max-w-xs">{{ rule.description }}</div>
+              </td>
+              <td class="px-4 py-3">
+                <span [class]="getLevelBadgeColor(rule.level)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                  {{ rule.level }}
+                </span>
+              </td>
+              <td class="px-4 py-3 text-gray-300 capitalize">{{ rule.platform || '—' }}</td>
+              <td class="px-4 py-3">
+                <span *ngIf="rule.mapped_technique" class="bg-orange-900 text-orange-300 text-xs px-2 py-0.5 rounded-full font-mono">
+                  {{ rule.mapped_technique }}
+                </span>
+                <span *ngIf="!rule.mapped_technique" class="text-gray-500">—</span>
+              </td>
+              <td class="px-4 py-3">
+                <span [class]="getTestabilityBadge(rule.testability_status)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize">
+                  {{ rule.testability_status }}
+                </span>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+      <div *ngIf="!rules.length" class="text-center py-12 text-gray-500">
+        <span class="material-icons text-4xl block mb-2">rule</span>
+        No rules found.
+      </div>
+    </div>
+  </ng-container>
+
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center h-32 text-gray-400">
+      <span class="material-icons animate-spin mr-2">refresh</span>
+      Loading rules...
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c ':*)",
+      "Bash(python:*)",
+      "Bash(npm install:*)",
+      "Bash(npx ng:*)",
+      "Bash(node -e \"const m = require\\('ng2-charts'\\); console.log\\(Object.keys\\(m\\)\\)\")"
+    ]
+  }
+}

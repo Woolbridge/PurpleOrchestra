@@ -1,0 +1,55 @@
+import { Component, OnInit, inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Observable, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { RulesService } from '../../../core/services/rules.service';
+import { Rule, TestabilityStatus } from '../../../core/models/rule.model';
+
+@Component({
+  selector: 'app-rules-list',
+  standalone: true,
+  imports: [CommonModule, RouterModule, FormsModule],
+  templateUrl: './rules-list.component.html'
+})
+export class RulesListComponent implements OnInit {
+  private rulesService = inject(RulesService);
+
+  rules$!: Observable<Rule[]>;
+  searchTerm = '';
+  filterStatus: TestabilityStatus | '' = '';
+
+  ngOnInit(): void {
+    this.rules$ = this.rulesService.getAll().pipe(
+      catchError(() => of([]))
+    );
+  }
+
+  getLevelBadgeColor(level: number): string {
+    if (level >= 12) return 'bg-red-900 text-red-300';
+    if (level >= 8) return 'bg-orange-900 text-orange-300';
+    if (level >= 4) return 'bg-amber-900 text-amber-300';
+    return 'bg-gray-700 text-gray-300';
+  }
+
+  getTestabilityBadge(status: TestabilityStatus): string {
+    const map: Record<TestabilityStatus, string> = {
+      automatable: 'bg-green-900 text-green-300',
+      requires_specific_environment: 'bg-amber-900 text-amber-300',
+      not_recommended: 'bg-red-900 text-red-300',
+      unknown: 'bg-gray-700 text-gray-400',
+    };
+    return map[status] ?? 'bg-gray-700 text-gray-400';
+  }
+
+  matchesFilter(rule: Rule): boolean {
+    const term = this.searchTerm.toLowerCase();
+    const matchSearch = !term ||
+      rule.title.toLowerCase().includes(term) ||
+      rule.wazuh_rule_id.includes(term) ||
+      (rule.mapped_technique || '').toLowerCase().includes(term);
+    const matchStatus = !this.filterStatus || rule.testability_status === this.filterStatus;
+    return matchSearch && matchStatus;
+  }
+}

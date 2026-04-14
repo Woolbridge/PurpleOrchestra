@@ -1,0 +1,143 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Review Queue</h1>
+      <p class="text-gray-400 text-sm mt-1">AI-generated tests pending safety review</p>
+    </div>
+    <button
+      (click)="loadTests()"
+      class="flex items-center gap-2 text-gray-400 hover:text-white border border-gray-700 px-3 py-2 rounded-lg text-sm transition-colors"
+    >
+      <span class="material-icons text-sm">refresh</span>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Notifications -->
+  <div *ngIf="success" class="bg-green-900 bg-opacity-30 border border-green-700 rounded-lg p-3 text-green-300 text-sm flex items-center gap-2">
+    <span class="material-icons text-sm">check_circle</span>{{ success }}
+  </div>
+  <div *ngIf="error" class="bg-red-900 bg-opacity-30 border border-red-700 rounded-lg p-3 text-red-300 text-sm flex items-center gap-2">
+    <span class="material-icons text-sm">error</span>{{ error }}
+  </div>
+
+  <div *ngIf="loading" class="flex items-center justify-center h-32 text-gray-400">
+    <span class="material-icons animate-spin mr-2">refresh</span>Loading pending reviews...
+  </div>
+
+  <ng-container *ngIf="!loading">
+    <!-- Badge count -->
+    <div class="flex items-center gap-2">
+      <span class="bg-amber-900 text-amber-300 text-xs px-2.5 py-1 rounded-full font-medium">
+        {{ tests.length }} pending
+      </span>
+    </div>
+
+    <!-- Test Cards -->
+    <div *ngIf="tests.length > 0" class="space-y-4">
+      <div
+        *ngFor="let test of tests"
+        class="bg-gray-800 rounded-lg border border-gray-700 p-5 space-y-4"
+      >
+        <!-- Header -->
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-gray-500 text-xs font-mono">Test #{{ test.id }}</span>
+              <span class="bg-amber-900 text-amber-300 text-xs px-2 py-0.5 rounded-full">Pending Review</span>
+            </div>
+            <div class="text-gray-300 text-sm">
+              <span *ngIf="test.rule_title">Rule: <span class="text-purple-300">{{ test.rule_title }}</span></span>
+              <span *ngIf="!test.rule_title">Rule #{{ test.rule_id }}</span>
+              <span class="mx-2 text-gray-600">|</span>
+              <span *ngIf="test.target_name">Target: <span class="text-blue-300">{{ test.target_name }}</span></span>
+              <span *ngIf="!test.target_name">Target #{{ test.target_id }}</span>
+            </div>
+          </div>
+          <span class="text-gray-500 text-xs">{{ test.created_at | date:'medium' }}</span>
+        </div>
+
+        <!-- Generated Command -->
+        <div>
+          <div class="text-gray-400 text-xs uppercase tracking-wide mb-2 flex items-center gap-1">
+            <span class="material-icons text-sm">terminal</span>
+            Generated Command
+          </div>
+          <div class="bg-gray-950 rounded-lg p-3 font-mono text-xs text-green-300 overflow-auto max-h-32">
+            {{ test.generated_command }}
+          </div>
+        </div>
+
+        <!-- Safety Notes -->
+        <div>
+          <div class="text-gray-400 text-xs uppercase tracking-wide mb-2 flex items-center gap-1">
+            <span class="material-icons text-sm">shield</span>
+            Safety Analysis
+          </div>
+          <div class="bg-gray-900 rounded-lg p-3 text-sm border border-gray-700">
+            <p [class]="getSafetyClass(test.safety_notes)">{{ test.safety_notes || 'No safety notes provided.' }}</p>
+          </div>
+        </div>
+
+        <!-- Reject Input (shown when rejecting) -->
+        <div *ngIf="rejectingId === test.id" class="border border-red-700 rounded-lg p-3 space-y-3">
+          <label class="block text-gray-300 text-sm font-medium">Rejection Reason</label>
+          <input
+            type="text"
+            [(ngModel)]="rejectReason"
+            placeholder="Explain why this test is being rejected..."
+            class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-red-500 text-sm"
+          />
+          <div class="flex items-center gap-2">
+            <button
+              (click)="confirmReject(test)"
+              [disabled]="processingId === test.id"
+              class="flex items-center gap-1 bg-red-700 hover:bg-red-600 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium"
+            >
+              <span class="material-icons text-sm" [class.animate-spin]="processingId === test.id">
+                {{ processingId === test.id ? 'refresh' : 'cancel' }}
+              </span>
+              Confirm Reject
+            </button>
+            <button (click)="cancelReject()" class="text-gray-400 hover:text-white text-sm px-3 py-2">
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div *ngIf="rejectingId !== test.id" class="flex items-center gap-3 pt-1">
+          <button
+            (click)="approve(test)"
+            [disabled]="processingId === test.id"
+            class="flex items-center gap-2 bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            <span class="material-icons text-sm" [class.animate-spin]="processingId === test.id">
+              {{ processingId === test.id ? 'refresh' : 'check_circle' }}
+            </span>
+            Approve
+          </button>
+          <button
+            (click)="startReject(test.id)"
+            [disabled]="processingId === test.id"
+            class="flex items-center gap-2 bg-red-900 hover:bg-red-800 disabled:opacity-50 text-red-300 border border-red-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+          >
+            <span class="material-icons text-sm">cancel</span>
+            Reject
+          </button>
+          <a [routerLink]="['/rules', test.rule_id]" class="text-purple-400 hover:text-purple-300 text-sm">
+            View Rule
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="tests.length === 0" class="text-center py-16 text-gray-500">
+      <span class="material-icons text-5xl block mb-3">rate_review</span>
+      <p class="text-lg mb-1">Queue is empty</p>
+      <p class="text-sm">All AI-generated tests have been reviewed. Generate new tests using the AI tools.</p>
+    </div>
+  </ng-container>
+</div>

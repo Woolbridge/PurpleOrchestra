@@ -1,0 +1,157 @@
+<div class="p-6 max-w-3xl space-y-6">
+  <!-- Header -->
+  <div class="flex items-center gap-3">
+    <a routerLink="/campaigns" class="text-gray-400 hover:text-white transition-colors">
+      <span class="material-icons">arrow_back</span>
+    </a>
+    <div>
+      <h1 class="text-2xl font-bold text-white">{{ isEdit ? 'Campaign Detail' : 'New Campaign' }}</h1>
+      <p class="text-gray-400 text-sm">{{ isEdit ? 'View and manage campaign' : 'Build a new orchestrated campaign' }}</p>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div *ngIf="success" class="bg-green-900 bg-opacity-30 border border-green-700 rounded-lg p-3 text-green-300 text-sm">{{ success }}</div>
+  <div *ngIf="error" class="bg-red-900 bg-opacity-30 border border-red-700 rounded-lg p-3 text-red-300 text-sm">{{ error }}</div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-5">
+    <!-- Name -->
+    <div>
+      <label class="block text-gray-300 text-sm font-medium mb-1.5">Campaign Name *</label>
+      <input
+        formControlName="name"
+        type="text"
+        placeholder="e.g. Q2 2024 Red Team Exercise"
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm"
+      />
+    </div>
+
+    <!-- Description -->
+    <div>
+      <label class="block text-gray-300 text-sm font-medium mb-1.5">Description</label>
+      <textarea
+        formControlName="description"
+        rows="3"
+        placeholder="Describe the campaign objective..."
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Items -->
+    <div>
+      <h3 class="text-gray-300 text-sm font-semibold mb-3">Campaign Items ({{ items.length }})</h3>
+
+      <!-- Existing Items -->
+      <div class="space-y-2 mb-4" *ngIf="items.length > 0">
+        <div
+          *ngFor="let item of items.controls; let i = index"
+          class="flex items-center justify-between bg-gray-750 border border-gray-700 rounded-lg px-4 py-2.5"
+        >
+          <div class="text-sm text-gray-300">
+            <span *ngIf="item.get('scenario_id')?.value" class="text-blue-300">Scenario #{{ item.get('scenario_id')?.value }}</span>
+            <span *ngIf="item.get('rule_id')?.value" class="text-purple-300">Rule #{{ item.get('rule_id')?.value }}</span>
+            <span class="text-gray-500 ml-2">→ Target #{{ item.get('target_id')?.value }}</span>
+          </div>
+          <button type="button" (click)="removeItem(i)" class="text-red-400 hover:text-red-300">
+            <span class="material-icons text-lg">delete</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Item -->
+      <div class="bg-gray-750 border border-gray-600 rounded-lg p-4 space-y-3">
+        <h4 class="text-gray-400 text-xs font-medium uppercase tracking-wide">Add Item</h4>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="addItemType = 'scenario'"
+            [class.bg-purple-700]="addItemType === 'scenario'"
+            [class.bg-gray-700]="addItemType !== 'scenario'"
+            class="px-3 py-1.5 rounded text-sm text-white"
+          >Scenario</button>
+          <button
+            type="button"
+            (click)="addItemType = 'rule'"
+            [class.bg-purple-700]="addItemType === 'rule'"
+            [class.bg-gray-700]="addItemType !== 'rule'"
+            class="px-3 py-1.5 rounded text-sm text-white"
+          >Rule</button>
+        </div>
+
+        <ng-container *ngIf="scenarios$ | async as scenarios">
+          <ng-container *ngIf="rules$ | async as rules">
+            <ng-container *ngIf="targets$ | async as targets">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-gray-400 text-xs mb-1">{{ addItemType === 'scenario' ? 'Scenario' : 'Rule' }}</label>
+                  <select
+                    *ngIf="addItemType === 'scenario'"
+                    [(ngModel)]="addScenarioId"
+                    [ngModelOptions]="{standalone: true}"
+                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+                  >
+                    <option [ngValue]="null">-- Select Scenario --</option>
+                    <option *ngFor="let s of scenarios" [ngValue]="s.id">{{ s.name }}</option>
+                  </select>
+                  <select
+                    *ngIf="addItemType === 'rule'"
+                    [(ngModel)]="addRuleId"
+                    [ngModelOptions]="{standalone: true}"
+                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+                  >
+                    <option [ngValue]="null">-- Select Rule --</option>
+                    <option *ngFor="let r of rules" [ngValue]="r.id">{{ r.title }}</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-gray-400 text-xs mb-1">Target</label>
+                  <select
+                    [(ngModel)]="addTargetId"
+                    [ngModelOptions]="{standalone: true}"
+                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
+                  >
+                    <option [ngValue]="null">-- Select Target --</option>
+                    <option *ngFor="let t of targets" [ngValue]="t.id">{{ t.name }}</option>
+                  </select>
+                </div>
+              </div>
+              <button
+                type="button"
+                (click)="addItem()"
+                class="flex items-center gap-1 text-purple-400 hover:text-purple-300 text-sm mt-1"
+              >
+                <span class="material-icons text-sm">add_circle</span>
+                Add to Campaign
+              </button>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <div class="flex items-center gap-3 pt-2">
+      <button
+        *ngIf="!isEdit"
+        type="submit"
+        [disabled]="form.invalid || loading || items.length === 0"
+        class="flex items-center gap-2 bg-purple-700 hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors"
+      >
+        Create Campaign
+      </button>
+
+      <button
+        *ngIf="isEdit && campaign?.status === 'draft'"
+        type="button"
+        (click)="launchCampaign()"
+        [disabled]="launching"
+        class="flex items-center gap-2 bg-green-700 hover:bg-green-600 disabled:opacity-50 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition-colors"
+      >
+        <span class="material-icons text-sm" [class.animate-spin]="launching">{{ launching ? 'refresh' : 'rocket_launch' }}</span>
+        Launch Campaign
+      </button>
+
+      <a routerLink="/campaigns" class="text-gray-400 hover:text-white text-sm font-medium">Cancel</a>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,100 @@
+<div class="p-6 space-y-6">
+  <div class="flex items-center gap-3">
+    <a routerLink="/scenarios" class="text-gray-400 hover:text-white transition-colors">
+      <span class="material-icons">arrow_back</span>
+    </a>
+    <h1 class="text-2xl font-bold text-white">Scenario Detail</h1>
+  </div>
+
+  <ng-container *ngIf="scenario$ | async as scenario; else loadingTpl">
+    <ng-container *ngIf="scenario; else notFoundTpl">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Info -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <span class="text-gray-500 text-xs font-mono">{{ scenario.scenario_code }}</span>
+                <h2 class="text-white text-xl font-bold mt-1">{{ scenario.name }}</h2>
+              </div>
+              <span [class]="!scenario.enabled ? 'bg-gray-700 text-gray-500' : 'bg-green-900 text-green-300'" class="text-xs px-2.5 py-1 rounded-full">
+                {{ scenario.enabled ? 'Enabled' : 'Disabled' }}
+              </span>
+            </div>
+            <p class="text-gray-300 text-sm">{{ scenario.description }}</p>
+
+            <div class="flex flex-wrap gap-2 mt-4">
+              <span class="bg-orange-900 text-orange-300 text-xs px-2.5 py-1 rounded-full font-mono">{{ scenario.technique_id }}</span>
+              <span class="bg-blue-900 text-blue-300 text-xs px-2.5 py-1 rounded-full capitalize">{{ scenario.tactic }}</span>
+              <span class="bg-gray-700 text-gray-300 text-xs px-2.5 py-1 rounded-full capitalize">{{ scenario.platform }}</span>
+              <span [class]="getExecutorBadge(scenario.executor_type)" class="text-xs px-2.5 py-1 rounded-full capitalize">{{ scenario.executor_type }}</span>
+            </div>
+          </div>
+
+          <!-- Technical Details -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+              <h3 class="text-gray-300 text-sm font-semibold mb-3">Requirements</h3>
+              <pre class="text-gray-400 text-xs overflow-auto max-h-40">{{ scenario.requirements | json }}</pre>
+            </div>
+            <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+              <h3 class="text-gray-300 text-sm font-semibold mb-3">Expected Detection</h3>
+              <pre class="text-gray-400 text-xs overflow-auto max-h-40">{{ scenario.expected_detection | json }}</pre>
+            </div>
+            <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+              <h3 class="text-gray-300 text-sm font-semibold mb-3">Execution Payload</h3>
+              <pre class="text-gray-400 text-xs overflow-auto max-h-40">{{ scenario.execution_payload | json }}</pre>
+            </div>
+            <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+              <h3 class="text-gray-300 text-sm font-semibold mb-3">Validation</h3>
+              <pre class="text-gray-400 text-xs overflow-auto max-h-40">{{ scenario.validation | json }}</pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- Launch Panel -->
+        <div class="space-y-4">
+          <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+            <h3 class="text-white font-semibold mb-4">Launch Run</h3>
+
+            <div *ngIf="launchResult" class="mb-3 bg-green-900 bg-opacity-30 border border-green-700 rounded p-3 text-green-300 text-sm">
+              {{ launchResult }}
+            </div>
+            <div *ngIf="launchError" class="mb-3 bg-red-900 bg-opacity-30 border border-red-700 rounded p-3 text-red-300 text-sm">
+              {{ launchError }}
+            </div>
+
+            <ng-container *ngIf="targets$ | async as targets">
+              <label class="block text-gray-400 text-sm mb-1.5">Select Target</label>
+              <select
+                [(ngModel)]="selectedTargetId"
+                class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm mb-4"
+              >
+                <option [ngValue]="null">-- Choose target --</option>
+                <option *ngFor="let t of targets" [ngValue]="t.id">{{ t.name }} ({{ t.platform }})</option>
+              </select>
+            </ng-container>
+
+            <button
+              (click)="launchRun(scenario.id)"
+              [disabled]="!selectedTargetId || launching"
+              class="w-full flex items-center justify-center gap-2 bg-purple-700 hover:bg-purple-600 disabled:opacity-50 disabled:cursor-not-allowed text-white py-2.5 rounded-lg text-sm font-medium transition-colors"
+            >
+              <span class="material-icons text-sm" [class.animate-spin]="launching">{{ launching ? 'refresh' : 'play_circle' }}</span>
+              {{ launching ? 'Launching...' : 'Launch Run' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center h-32 text-gray-400">
+      <span class="material-icons animate-spin mr-2">refresh</span>Loading...
+    </div>
+  </ng-template>
+  <ng-template #notFoundTpl>
+    <div class="text-center py-12 text-gray-500">Scenario not found.</div>
+  </ng-template>
+</div>

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/core/services/kpis.service.ts"],
+  "sourcesContent": ["import { Injectable, inject } from '@angular/core';\nimport { Observable } from 'rxjs';\nimport { ApiService } from './api.service';\nimport { KpiOverview, RuleKpi, TechniqueKpi } from '../models/kpi.model';\n\n@Injectable({ providedIn: 'root' })\nexport class KpisService {\n  private api = inject(ApiService);\n\n  getOverview(): Observable<KpiOverview> {\n    return this.api.get<KpiOverview>('/api/kpis/overview');\n  }\n\n  getRuleKpis(): Observable<RuleKpi[]> {\n    return this.api.get<RuleKpi[]>('/api/kpis/rules');\n  }\n\n  getTechniqueKpis(): Observable<TechniqueKpi[]> {\n    return this.api.get<TechniqueKpi[]>('/api/kpis/techniques');\n  }\n}\n"],
+  "mappings": ";;;;;;;;;AAMM,IAAO,cAAP,MAAO,aAAW;EADxB,cAAA;AAEU,SAAA,MAAM,OAAO,UAAU;;EAE/B,cAAW;AACT,WAAO,KAAK,IAAI,IAAiB,oBAAoB;EACvD;EAEA,cAAW;AACT,WAAO,KAAK,IAAI,IAAe,iBAAiB;EAClD;EAEA,mBAAgB;AACd,WAAO,KAAK,IAAI,IAAoB,sBAAsB;EAC5D;;;uBAbW,cAAW;IAAA;EAAA;;4EAAX,cAAW,SAAX,aAAW,WAAA,YADE,OAAM,CAAA;EAAA;;",
+  "names": []
+}

@@ -1,0 +1,141 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Dashboard</h1>
+      <p class="text-gray-400 text-sm mt-1">AI-Orchestrated Purple Team Overview</p>
+    </div>
+    <a routerLink="/runs" class="flex items-center gap-2 bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+      <span class="material-icons text-sm">play_circle</span>
+      View All Runs
+    </a>
+  </div>
+
+  <ng-container *ngIf="overview$ | async as overview; else loadingTpl">
+    <ng-container *ngIf="overview; else errorTpl">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <app-kpi-card
+          label="Detection Rate"
+          [value]="overview.detection_rate ?? getDetectionRate(overview)"
+          suffix="%"
+          icon="check_circle"
+          subtitle="Runs detected / total runs"
+          [threshold]="true"
+        ></app-kpi-card>
+        <app-kpi-card
+          label="Miss Rate"
+          [value]="overview.miss_rate ?? getMissRate(overview)"
+          suffix="%"
+          icon="cancel"
+          subtitle="Runs missed / total runs"
+        ></app-kpi-card>
+        <app-kpi-card
+          label="Technique Coverage"
+          [value]="overview.technique_coverage ?? 0"
+          suffix="%"
+          icon="grid_view"
+          subtitle="Techniques tested"
+          [threshold]="true"
+        ></app-kpi-card>
+        <app-kpi-card
+          label="Total Runs"
+          [value]="overview.total_runs"
+          icon="play_circle"
+          subtitle="All time executions"
+        ></app-kpi-card>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Recent Runs -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-white font-semibold">Recent Runs</h2>
+            <a routerLink="/runs" class="text-purple-400 text-sm hover:text-purple-300">View all</a>
+          </div>
+          <div class="space-y-2" *ngIf="overview.recent_runs?.length; else noRuns">
+            <div
+              *ngFor="let run of overview.recent_runs | slice:0:8"
+              class="flex items-center justify-between py-2 border-b border-gray-700 last:border-0"
+            >
+              <div class="flex items-center gap-3">
+                <span class="text-gray-500 text-xs font-mono">#{{ run.id }}</span>
+                <span class="text-gray-300 text-sm capitalize">{{ run.mode }}</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-gray-500 text-xs">{{ run.started_at | date:'short' }}</span>
+                <app-status-badge [status]="run.status"></app-status-badge>
+              </div>
+            </div>
+          </div>
+          <ng-template #noRuns>
+            <p class="text-gray-500 text-sm text-center py-4">No runs yet</p>
+          </ng-template>
+        </div>
+
+        <!-- Weakest Rules -->
+        <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-white font-semibold">Weakest Rules</h2>
+            <a routerLink="/kpis" class="text-purple-400 text-sm hover:text-purple-300">Details</a>
+          </div>
+          <div class="space-y-3" *ngIf="overview.weakest_rules?.length; else noWeakRules">
+            <div *ngFor="let rule of overview.weakest_rules | slice:0:6" class="space-y-1">
+              <div class="flex justify-between text-sm">
+                <span class="text-gray-300 truncate max-w-xs">{{ rule.rule_title || 'Rule #' + rule.rule_id }}</span>
+                <span [class]="getRuleDetectionRate(rule) >= 50 ? 'text-amber-400' : 'text-red-400'" class="font-medium ml-2">
+                  {{ getRuleDetectionRate(rule) | number:'1.0-0' }}%
+                </span>
+              </div>
+              <div class="w-full bg-gray-700 rounded-full h-1.5">
+                <div
+                  [class]="getRuleBarColor(getRuleDetectionRate(rule))"
+                  class="h-1.5 rounded-full transition-all"
+                  [style.width.%]="getRuleDetectionRate(rule)"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <ng-template #noWeakRules>
+            <p class="text-gray-500 text-sm text-center py-4">No rule KPI data yet</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+          <div class="text-2xl font-bold text-green-400">{{ overview.detected_runs }}</div>
+          <div class="text-gray-400 text-sm mt-1">Detected</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+          <div class="text-2xl font-bold text-amber-400">{{ overview.partial_runs }}</div>
+          <div class="text-gray-400 text-sm mt-1">Partial</div>
+        </div>
+        <div class="bg-gray-800 rounded-lg border border-gray-700 p-4 text-center">
+          <div class="text-2xl font-bold text-red-400">{{ overview.missed_runs }}</div>
+          <div class="text-gray-400 text-sm mt-1">Missed</div>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center h-48">
+      <div class="text-gray-400 flex items-center gap-2">
+        <span class="material-icons animate-spin">refresh</span>
+        Loading dashboard data...
+      </div>
+    </div>
+  </ng-template>
+
+  <ng-template #errorTpl>
+    <div class="bg-red-900 bg-opacity-30 border border-red-700 rounded-lg p-4 text-red-300">
+      <div class="flex items-center gap-2">
+        <span class="material-icons">error</span>
+        Failed to load dashboard data. Make sure the backend is running at localhost:8000.
+      </div>
+    </div>
+  </ng-template>
+</div>

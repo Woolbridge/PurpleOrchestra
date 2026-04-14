@@ -1,0 +1,96 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Targets</h1>
+      <p class="text-gray-400 text-sm mt-1">Manage your test target machines</p>
+    </div>
+    <a routerLink="/targets/new" class="flex items-center gap-2 bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+      <span class="material-icons text-sm">add</span>
+      Add Target
+    </a>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-900 bg-opacity-30 border border-red-700 rounded-lg p-4 text-red-300">
+    {{ error }}
+  </div>
+
+  <!-- Search -->
+  <div class="relative">
+    <span class="material-icons absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-lg">search</span>
+    <input
+      type="text"
+      [(ngModel)]="searchTerm"
+      placeholder="Search targets..."
+      class="w-full bg-gray-800 border border-gray-700 rounded-lg pl-10 pr-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm"
+    />
+  </div>
+
+  <ng-container *ngIf="targets$ | async as targets; else loadingTpl">
+    <ng-container *ngIf="readiness$ | async as readiness">
+      <div class="bg-gray-800 rounded-lg border border-gray-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-700">
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Name</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">IP Address</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Platform</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Wazuh Agent</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Status</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Readiness</th>
+              <th class="text-left text-gray-400 font-medium px-4 py-3">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let target of targets">
+              <tr
+                *ngIf="!searchTerm || target.name.toLowerCase().includes(searchTerm.toLowerCase()) || target.ip.includes(searchTerm)"
+                class="border-b border-gray-700 hover:bg-gray-750 transition-colors"
+              >
+                <td class="px-4 py-3">
+                  <div class="text-white font-medium">{{ target.name }}</div>
+                  <div class="text-gray-500 text-xs mt-0.5">PAW: {{ target.caldera_paw || '—' }}</div>
+                </td>
+                <td class="px-4 py-3 text-gray-300 font-mono">{{ target.ip }}</td>
+                <td class="px-4 py-3">
+                  <span [class]="getPlatformBadge(target.platform)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize">
+                    {{ target.platform }}
+                  </span>
+                </td>
+                <td class="px-4 py-3 text-gray-300">{{ target.wazuh_agent_name || '—' }}</td>
+                <td class="px-4 py-3">
+                  <span [class]="getStatusBadge(target.is_active)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                    {{ target.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center gap-2">
+                    <span class="text-white font-medium">{{ getReadinessCount(readiness, target.id) }}</span>
+                    <span class="text-gray-500 text-xs">scenarios</span>
+                  </div>
+                </td>
+                <td class="px-4 py-3">
+                  <a [routerLink]="['/targets', target.id, 'edit']" class="text-purple-400 hover:text-purple-300 text-xs font-medium">
+                    Edit
+                  </a>
+                </td>
+              </tr>
+            </ng-container>
+          </tbody>
+        </table>
+        <div *ngIf="!targets.length" class="text-center py-12 text-gray-500">
+          <span class="material-icons text-4xl block mb-2">computer</span>
+          No targets yet. Add your first target to get started.
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center h-32 text-gray-400">
+      <span class="material-icons animate-spin mr-2">refresh</span>
+      Loading targets...
+    </div>
+  </ng-template>
+</div>
