@@ -1,0 +1,388 @@
+{
+  "alerts": [
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "BXX1i50By-gMGkoRa4Hu",
+      "full_log": "ossec: Agent disconnected: 'AUTOPEN-WIN-any'.",
+      "rule_description": "Wazuh agent disconnected.",
+      "rule_id": "504",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T12:26:48.206Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "7XX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "License activation (slui.exe) failed.",
+      "rule_id": "60646",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:40.533Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "7nX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "License activation (slui.exe) failed.",
+      "rule_id": "60646",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:40.545Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "73X3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "Software protection service scheduled successfully.",
+      "rule_id": "60642",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T12:28:40.624Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "8HX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "License activation (slui.exe) failed.",
+      "rule_id": "60646",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:40.624Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "8XX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "License activation (slui.exe) failed.",
+      "rule_id": "60646",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:40.625Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "8nX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "License activation (slui.exe) failed.",
+      "rule_id": "60646",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:40.627Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "83X3i50By-gMGkoRIo-V",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:12:44.8972561Z\",\"eventRecordID\":\"7997\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:12:44.888\\r\\nProcessGuid: {be1c9dba-ca79-69dc-2100-000000000500}\\r\\nProcessId: 1688\\r\\nQueryName: www.msftconnecttest.com\\r\\nQueryStatus: 1460\\r\\nQueryResults: -\\r\\nImage: C:\\\\Windows\\\\System32\\\\svchost.exe\\r\\nUser: NT AUTHORITY\\\\NETWORK SERVICE\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:12:44.888\",\"processGuid\":\"{be1c9dba-ca79-69dc-2100-000000000500}\",\"processId\":\"1688\",\"queryName\":\"www.msftconnecttest.com\",\"queryStatus\":\"1460\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\svchost.exe\",\"user\":\"NT AUTHORITY\\\\\\\\NETWORK SERVICE\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:41.224Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "9HX3i50By-gMGkoRIo-V",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:12:46.9220703Z\",\"eventRecordID\":\"7999\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:12:45.954\\r\\nProcessGuid: {be1c9dba-24cc-69de-5401-000000000500}\\r\\nProcessId: 7792\\r\\nQueryName: wpad\\r\\nQueryStatus: 123\\r\\nQueryResults: -\\r\\nImage: C:\\\\Program Files (x86)\\\\Microsoft\\\\EdgeWebView\\\\Application\\\\147.0.3912.60\\\\msedgewebview2.exe\\r\\nUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:12:45.954\",\"processGuid\":\"{be1c9dba-24cc-69de-5401-000000000500}\",\"processId\":\"7792\",\"queryName\":\"wpad\",\"queryStatus\":\"123\",\"image\":\"C:\\\\\\\\Program Files (x86)\\\\\\\\Microsoft\\\\\\\\EdgeWebView\\\\\\\\Application\\\\\\\\147.0.3912.60\\\\\\\\msedgewebview2.exe\",\"user\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:41.253Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "9XX3i50By-gMGkoRIo-V",
+      "full_log": "",
+      "rule_description": "Application Compatibility Database launched",
+      "rule_id": "92058",
+      "rule_level": "12",
+      "timestamp": "2026-04-14T12:28:41.281Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "SHX3i50By-gMGkoRJpBp",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:27:21.7389412Z\",\"eventRecordID\":\"8024\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:21.043\\r\\nProcessGuid: {be1c9dba-32a6-69de-db03-000000000500}\\r\\nProcessId: 6740\\r\\nQueryName: wpad\\r\\nQueryStatus: 123\\r\\nQueryResults: -\\r\\nImage: C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\\r\\nUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:21.043\",\"processGuid\":\"{be1c9dba-32a6-69de-db03-000000000500}\",\"processId\":\"6740\",\"queryName\":\"wpad\",\"queryStatus\":\"123\",\"image\":\"C:\\\\\\\\Program Files (x86)\\\\\\\\Microsoft\\\\\\\\Edge\\\\\\\\Application\\\\\\\\msedge.exe\",\"user\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:41.613Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "SXX3i50By-gMGkoRJpBp",
+      "full_log": "",
+      "rule_description": "Windows command prompt started by an abnormal process",
+      "rule_id": "92052",
+      "rule_level": "4",
+      "timestamp": "2026-04-14T12:28:41.793Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "SnX3i50By-gMGkoRJpBp",
+      "full_log": "",
+      "rule_description": "Suspicious Windows cmd shell execution",
+      "rule_id": "92032",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T12:28:41.815Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "S3X3i50By-gMGkoRJpBp",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:28:35.8482179Z\",\"eventRecordID\":\"8044\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:39.353\\r\\nProcessGuid: {be1c9dba-ca7a-69dc-3a00-000000000500}\\r\\nProcessId: 2832\\r\\nQueryName: AUTOPEN-WIN\\r\\nQueryStatus: 0\\r\\nQueryResults: 169.254.105.81;\\r\\nImage: C:\\\\Windows\\\\System32\\\\spoolsv.exe\\r\\nUser: NT AUTHORITY\\\\SYSTEM\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:39.353\",\"processGuid\":\"{be1c9dba-ca7a-69dc-3a00-000000000500}\",\"processId\":\"2832\",\"queryName\":\"AUTOPEN-WIN\",\"queryStatus\":\"0\",\"queryResults\":\"169.254.105.81;\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\spoolsv.exe\",\"user\":\"NT AUTHORITY\\\\\\\\SYSTEM\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:41.933Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "THX3i50By-gMGkoRJpBp",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:28:35.8482575Z\",\"eventRecordID\":\"8045\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:39.353\\r\\nProcessGuid: {be1c9dba-ca7a-69dc-3a00-000000000500}\\r\\nProcessId: 2832\\r\\nQueryName: AUTOPEN-WIN\\r\\nQueryStatus: 0\\r\\nQueryResults: fe80::e9bb:1e7b:c093:abc;fe80::7374:6b9e:fe25:65d2;\\r\\nImage: C:\\\\Windows\\\\System32\\\\spoolsv.exe\\r\\nUser: NT AUTHORITY\\\\SYSTEM\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:39.353\",\"processGuid\":\"{be1c9dba-ca7a-69dc-3a00-000000000500}\",\"processId\":\"2832\",\"queryName\":\"AUTOPEN-WIN\",\"queryStatus\":\"0\",\"queryResults\":\"fe80::e9bb:1e7b:c093:abc;fe80::7374:6b9e:fe25:65d2;\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\spoolsv.exe\",\"user\":\"NT AUTHORITY\\\\\\\\SYSTEM\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:41.934Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "TXX3i50By-gMGkoRJpBp",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:28:36.8620270Z\",\"eventRecordID\":\"8048\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:40.467\\r\\nProcessGuid: {be1c9dba-ca7a-69dc-3a00-000000000500}\\r\\nProcessId: 2832\\r\\nQueryName: AUTOPEN-WIN\\r\\nQueryStatus: 0\\r\\nQueryResults: 192.168.181.132;169.254.105.81;\\r\\nImage: C:\\\\Windows\\\\System32\\\\spoolsv.exe\\r\\nUser: NT AUTHORITY\\\\SYSTEM\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:40.467\",\"processGuid\":\"{be1c9dba-ca7a-69dc-3a00-000000000500}\",\"processId\":\"2832\",\"queryName\":\"AUTOPEN-WIN\",\"queryStatus\":\"0\",\"queryResults\":\"192.168.181.132;169.254.105.81;\",\"image\":\"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\spoolsv.exe\",\"user\":\"NT AUTHORITY\\\\\\\\SYSTEM\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:42.013Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "hHX3i50By-gMGkoRKpBB",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:28:40.8856014Z\",\"eventRecordID\":\"8056\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:44.859\\r\\nProcessGuid: {be1c9dba-32a6-69de-db03-000000000500}\\r\\nProcessId: 6740\\r\\nQueryName: wpad\\r\\nQueryStatus: 9003\\r\\nQueryResults: -\\r\\nImage: C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe\\r\\nUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:44.859\",\"processGuid\":\"{be1c9dba-32a6-69de-db03-000000000500}\",\"processId\":\"6740\",\"queryName\":\"wpad\",\"queryStatus\":\"9003\",\"image\":\"C:\\\\\\\\Program Files (x86)\\\\\\\\Microsoft\\\\\\\\Edge\\\\\\\\Application\\\\\\\\msedge.exe\",\"user\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:42.203Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "hXX3i50By-gMGkoRKpBB",
+      "full_log": "",
+      "rule_description": "Service startup type was changed",
+      "rule_id": "61104",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T12:28:42.293Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "F3X3i50By-gMGkoRMpFQ",
+      "full_log": "",
+      "rule_description": "System time changed",
+      "rule_id": "60132",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:45.104Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "4nX3i50By-gMGkoRSZF1",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-04-14T12:28:48.9406889Z\",\"eventRecordID\":\"8061\",\"processID\":\"3556\",\"threadID\":\"4444\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-04-14 12:27:52.638\\r\\nProcessGuid: {be1c9dba-24de-69de-2802-000000000500}\\r\\nProcessId: 8608\\r\\nQueryName: onedriveclucprodbn20014.blob.core.windows.net\\r\\nQueryStatus: 0\\r\\nQueryResults: type: 5 blob.lvl08prdstr08c.store.core.windows.net;::ffff:20.209.69.193;\\r\\nImage: C:\\\\Users\\\\calde\\\\AppData\\\\Local\\\\Microsoft\\\\OneDrive\\\\OneDrive.exe\\r\\nUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-04-14 12:27:52.638\",\"processGuid\":\"{be1c9dba-24de-69de-2802-000000000500}\",\"processId\":\"8608\",\"queryName\":\"onedriveclucprodbn20014.blob.core.windows.net\",\"queryStatus\":\"0\",\"queryResults\":\"type: 5 blob.lvl08prdstr08c.store.core.windows.net;::ffff:20.209.69.193;\",\"image\":\"C:\\\\\\\\Users\\\\\\\\calde\\\\\\\\AppData\\\\\\\\Local\\\\\\\\Microsoft\\\\\\\\OneDrive\\\\\\\\OneDrive.exe\",\"user\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "5",
+      "timestamp": "2026-04-14T12:28:49.833Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "N3X3i50By-gMGkoRl5XI",
+      "full_log": "",
+      "rule_description": "Software protection service scheduled successfully.",
+      "rule_id": "60642",
+      "rule_level": "3",
+      "timestamp": "2026-04-14T12:29:10.663Z"
+    }
+  ],
+  "job": {
+    "created_at": "2026-04-14T12:25:33Z",
+    "error": "",
+    "id": "feffd7a7bba243eaa6db49a769386204",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 21 alert(s) in the monitoring timeframe.",
+    "title": "02e52d5a90c23e35b321e471c78c7823",
+    "updated_at": "2026-04-14T12:30:44Z"
+  },
+  "launch_config": {
+    "ability_id": "02e52d5a90c23e35b321e471c78c7823",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "yaecqx",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [],
+    "source": "basic",
+    "watch_mode": "all",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-04-14T12:25:33Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-04-14T12:25:33Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-04-14T12:25:33Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-04-14T12:25:34Z"
+    },
+    {
+      "message": "CALDERA submitted ability 02e52d5a90c23e35b321e471c78c7823.",
+      "timestamp": "2026-04-14T12:25:34Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-04-14T12:25:34Z"
+    },
+    {
+      "message": "Monitoring from 2026-04-14T12:25:34Z to 2026-04-14T12:30:34Z with a 10s refresh cadence.",
+      "timestamp": "2026-04-14T12:25:34Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-04-14T12:25:34Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:25:34Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-04-14T12:25:44Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:25:44Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-04-14T12:25:54Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:25:55Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-04-14T12:26:05Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:26:05Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-04-14T12:26:15Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:26:16Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-04-14T12:26:26Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:26:26Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-04-14T12:26:36Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:26:36Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-04-14T12:26:46Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-04-14T12:26:47Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-04-14T12:26:57Z: 1 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:26:57Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-04-14T12:27:07Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:27:08Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-04-14T12:27:18Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:27:18Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-04-14T12:27:28Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:27:29Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-04-14T12:27:39Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:27:39Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-04-14T12:27:49Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:27:49Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-04-14T12:28:12Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:28:13Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-04-14T12:28:28Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:28:28Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-04-14T12:28:38Z: 0 new alert(s), 1 total.",
+      "timestamp": "2026-04-14T12:28:38Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-04-14T12:28:55Z: 19 new alert(s), 20 total.",
+      "timestamp": "2026-04-14T12:28:56Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-04-14T12:29:12Z: 0 new alert(s), 20 total.",
+      "timestamp": "2026-04-14T12:29:13Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-04-14T12:29:22Z: 1 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:29:23Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-04-14T12:29:33Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:29:33Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-04-14T12:29:43Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:29:44Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-04-14T12:29:54Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:29:54Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-04-14T12:30:04Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:30:04Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-04-14T12:30:14Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:30:15Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-04-14T12:30:34Z: 0 new alert(s), 21 total.",
+      "timestamp": "2026-04-14T12:30:37Z"
+    },
+    {
+      "message": "Completed. Collected 21 alert(s) in the monitoring timeframe.",
+      "timestamp": "2026-04-14T12:30:44Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}

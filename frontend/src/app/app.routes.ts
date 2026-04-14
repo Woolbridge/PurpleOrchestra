@@ -63,6 +63,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/coverage/coverage.component').then(m => m.CoverageComponent)
   },
   {
+    path: 'monitor',
+    loadComponent: () => import('./pages/monitor/monitor.component').then(m => m.MonitorComponent)
+  },
+  {
     path: 'review-queue',
     loadComponent: () => import('./pages/review-queue/review-queue.component').then(m => m.ReviewQueueComponent)
   },

@@ -3,7 +3,7 @@ import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import targets, scenarios, rules, runs, campaigns, kpis, ai
+from app.routers import targets, scenarios, rules, runs, campaigns, kpis, ai, monitor
 
 logging.basicConfig(
     level=logging.INFO,
@@ -39,6 +39,7 @@ app.include_router(runs.router)
 app.include_router(campaigns.router)
 app.include_router(kpis.router)
 app.include_router(ai.router)
+app.include_router(monitor.router)
 
 
 @app.on_event("startup")

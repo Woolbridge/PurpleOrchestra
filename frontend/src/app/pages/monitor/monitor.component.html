@@ -1,0 +1,322 @@
+<div class="p-6 space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-white">Live Monitor</h1>
+      <p class="text-gray-400 text-sm mt-1">Launch CALDERA actions and monitor Wazuh alerts in real time</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <button (click)="testConnections()"
+        class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+        <span class="material-icons text-sm">link</span>
+        Test Links
+      </button>
+      <button (click)="refreshCatalog()"
+        class="flex items-center gap-2 bg-purple-700 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+        <span class="material-icons text-sm">refresh</span>
+        Refresh CALDERA
+      </button>
+    </div>
+  </div>
+
+  <!-- Status Banner -->
+  <div class="rounded-lg px-4 py-2.5 text-sm font-medium flex items-center gap-2"
+    [class]="statusIsError ? 'bg-red-900/40 border border-red-700 text-red-300' : 'bg-gray-800 border border-gray-700 text-gray-300'">
+    <span class="material-icons text-sm">{{ statusIsError ? 'error' : 'info' }}</span>
+    {{ statusMessage }}
+  </div>
+
+  <!-- Connection Summary -->
+  <div class="grid grid-cols-3 gap-4">
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+      <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Caldera</div>
+      <div class="text-white font-mono text-sm truncate">{{ calderaUrl || '—' }}</div>
+    </div>
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+      <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Wazuh</div>
+      <div class="text-white font-mono text-sm truncate">{{ wazuhUrl || '—' }}</div>
+    </div>
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-4">
+      <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Alert Index</div>
+      <div class="text-white font-mono text-sm truncate">{{ indexPattern }}</div>
+    </div>
+  </div>
+
+  <!-- Two-Column: Launch Target + Detection Mapping -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Launch Target Card -->
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+      <h2 class="text-white font-semibold mb-1">Launch Target</h2>
+      <p class="text-gray-500 text-xs mb-4">Pick the execution shape, then narrow to the agent and object to validate.</p>
+
+      <div class="space-y-4">
+        <!-- Mode -->
+        <div>
+          <label class="text-gray-400 text-xs uppercase tracking-wide block mb-2">Mode</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+              <input type="radio" name="mode" value="ability" [(ngModel)]="mode" (ngModelChange)="onModeChange()"
+                class="accent-purple-500"> Ability
+            </label>
+            <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+              <input type="radio" name="mode" value="adversary" [(ngModel)]="mode" (ngModelChange)="onModeChange()"
+                class="accent-purple-500"> Adversary
+            </label>
+            <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+              <input type="radio" name="mode" value="manual" [(ngModel)]="mode" (ngModelChange)="onModeChange()"
+                class="accent-purple-500"> Manual
+            </label>
+          </div>
+        </div>
+
+        <!-- CALDERA fields (hidden in manual mode) -->
+        <ng-container *ngIf="mode !== 'manual'">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent</label>
+              <select [(ngModel)]="selectedAgent" (ngModelChange)="onAgentSelect()"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+                <option value="">Refresh CALDERA first</option>
+                <option *ngFor="let a of agents" [value]="a.paw">{{ a.display }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent PAW</label>
+              <input [(ngModel)]="agentPaw" placeholder="e.g. yougxk"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Agent Group (adversary only) -->
+          <div *ngIf="mode === 'adversary'">
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent Group</label>
+            <input [(ngModel)]="agentGroup" placeholder="e.g. red"
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+
+          <!-- Ability select (ability mode) -->
+          <div *ngIf="mode === 'ability'" class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Ability</label>
+              <select [(ngModel)]="selectedAbility" (ngModelChange)="onAbilitySelect()"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+                <option value="">Refresh CALDERA first</option>
+                <option *ngFor="let a of abilities" [value]="a.ability_id">{{ a.display }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Ability ID</label>
+              <input [(ngModel)]="abilityId" placeholder="Ability GUID" (blur)="loadMapping()"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Adversary select (adversary mode) -->
+          <div *ngIf="mode === 'adversary'" class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Adversary</label>
+              <select [(ngModel)]="selectedAdversary" (ngModelChange)="onAdversarySelect()"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+                <option value="">Refresh CALDERA first</option>
+                <option *ngFor="let a of adversaries" [value]="a.adversary_id">{{ a.display }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Adversary ID</label>
+              <input [(ngModel)]="adversaryId" placeholder="Adversary GUID" (blur)="loadMapping()"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Execution params -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Obfuscator</label>
+              <input [(ngModel)]="obfuscator"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+            <div *ngIf="mode === 'adversary'">
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Planner</label>
+              <input [(ngModel)]="planner"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div *ngIf="mode === 'adversary'" class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Source</label>
+              <input [(ngModel)]="source"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Jitter</label>
+              <input [(ngModel)]="jitter"
+                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Facts JSON (ability only) -->
+          <div *ngIf="mode === 'ability'">
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Facts JSON</label>
+            <textarea [(ngModel)]="factsJson" rows="3"
+              placeholder='{"facts":[...]} or whatever your ability needs'
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none font-mono"></textarea>
+          </div>
+        </ng-container>
+
+        <!-- Manual mode note -->
+        <div *ngIf="mode === 'manual'" class="bg-gray-900 rounded-lg p-3 border border-gray-700">
+          <p class="text-gray-400 text-sm">Manual mode skips CALDERA entirely and monitors Wazuh only for a 1-minute window. Use either the Wazuh agent name or the Wazuh agent ID.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detection Mapping Card -->
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+      <h2 class="text-white font-semibold mb-1">Detection Mapping</h2>
+      <p class="text-gray-500 text-xs mb-4">Choose whether to watch all logs or only mapped rule IDs.</p>
+
+      <div class="space-y-4">
+        <!-- Watch Mode -->
+        <div>
+          <label class="text-gray-400 text-xs uppercase tracking-wide block mb-2">Watch Mode</label>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+              <input type="radio" name="watchMode" value="all" [(ngModel)]="watchMode" class="accent-purple-500"> All Logs
+            </label>
+            <label class="flex items-center gap-2 text-gray-300 text-sm cursor-pointer">
+              <input type="radio" name="watchMode" value="mapped" [(ngModel)]="watchMode" class="accent-purple-500"> Mapped Rule IDs
+            </label>
+          </div>
+          <p class="text-gray-500 text-xs mt-1">{{ watchModeNote }}</p>
+        </div>
+
+        <!-- Wazuh agent targeting -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Wazuh Agent Name</label>
+            <input [(ngModel)]="wazuhAgentName" placeholder="Endpoint name in alerts" (blur)="lookupWazuhAgent()"
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Wazuh Agent ID</label>
+            <input [(ngModel)]="wazuhAgentId" placeholder="e.g. 067 or paste URL"
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Index Pattern</label>
+          <input [(ngModel)]="indexPattern"
+            class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none font-mono">
+        </div>
+
+        <!-- Rule IDs & Keywords -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Expected Rule IDs</label>
+            <input [(ngModel)]="ruleIds" placeholder="Comma-separated IDs"
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Description Keywords</label>
+            <input [(ngModel)]="keywords" placeholder="Comma-separated keywords"
+              class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Monitoring profile (read-only) -->
+        <div class="grid grid-cols-3 gap-4">
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Detection Window</label>
+            <input [value]="windowSeconds + 's'" readonly
+              class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+          </div>
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Refresh Every</label>
+            <input [value]="pollSeconds + 's'" readonly
+              class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+          </div>
+          <div>
+            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Final Sweep</label>
+            <input [value]="graceSeconds + 's'" readonly
+              class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-500 cursor-not-allowed">
+          </div>
+        </div>
+        <p class="text-gray-500 text-xs">{{ monitoringNote }}</p>
+
+        <!-- Errors -->
+        <ul *ngIf="formErrors.length" class="bg-red-900/30 border border-red-700 rounded-lg p-3 space-y-1">
+          <li *ngFor="let e of formErrors" class="text-red-300 text-sm">{{ e }}</li>
+        </ul>
+
+        <!-- Action buttons -->
+        <div class="flex gap-3">
+          <button *ngIf="mode !== 'manual'" (click)="saveMapping()"
+            class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            <span class="material-icons text-sm">save</span>
+            Save Mapping
+          </button>
+          <button (click)="launchMonitor()" [disabled]="isRunning"
+            class="flex items-center gap-2 bg-green-700 hover:bg-green-600 disabled:bg-gray-700 disabled:text-gray-500 text-white px-5 py-2 rounded-lg text-sm font-medium transition-colors">
+            <span class="material-icons text-sm">{{ isRunning ? 'hourglass_top' : 'rocket_launch' }}</span>
+            {{ isRunning ? 'Running...' : 'Launch & Monitor' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two-Column: Live Log + Alerts -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Live Log -->
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+      <h2 class="text-white font-semibold mb-1">Live Log</h2>
+      <p class="text-gray-500 text-xs mb-3">Every step in the launch, preflight, and Wazuh polling loop lands here.</p>
+      <pre
+        class="bg-gray-950 border border-gray-700 rounded-lg p-4 text-xs text-gray-400 font-mono overflow-auto max-h-80 whitespace-pre-wrap">{{ logsText }}</pre>
+    </div>
+
+    <!-- Timeframe Alerts -->
+    <div class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-white font-semibold mb-1">Timeframe Alerts</h2>
+          <p class="text-gray-500 text-xs">Wazuh alerts captured during the monitoring window.</p>
+        </div>
+        <a *ngIf="exportUrl" [href]="exportUrl" download
+          class="flex items-center gap-2 bg-purple-700 hover:bg-purple-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
+          <span class="material-icons text-sm">download</span>
+          Export
+        </a>
+      </div>
+      <div class="overflow-auto max-h-80">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="text-gray-500 text-xs uppercase border-b border-gray-700">
+              <th class="pb-2 pr-3">&#64;timestamp</th>
+              <th class="pb-2 pr-3">Rule ID</th>
+              <th class="pb-2 pr-3">Level</th>
+              <th class="pb-2 pr-3">Agent</th>
+              <th class="pb-2">Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="!alerts.length">
+              <td colspan="5" class="py-4 text-gray-500 text-center">No alerts yet.</td>
+            </tr>
+            <tr *ngFor="let alert of alerts" class="border-b border-gray-700/50 hover:bg-gray-700/30">
+              <td class="py-2 pr-3 text-gray-400 text-xs font-mono whitespace-nowrap">{{ alert.timestamp }}</td>
+              <td class="py-2 pr-3 text-purple-400 font-mono">{{ alert.rule_id }}</td>
+              <td class="py-2 pr-3 text-gray-300">{{ alert.rule_level }}</td>
+              <td class="py-2 pr-3 text-gray-300 truncate max-w-[120px]">{{ alert.agent_name || alert.agent_id }}</td>
+              <td class="py-2 text-gray-400 text-xs truncate max-w-[200px]">{{ alert.rule_description }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

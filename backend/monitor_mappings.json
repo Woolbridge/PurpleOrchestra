@@ -1,0 +1,17 @@
+{
+  "ability": {
+    "02e52d5a90c23e35b321e471c78c7823": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "069",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    },
+    "f91d7dfb1e6fd4fa742f24927ca4af26": {
+      "keywords": [],
+      "rule_ids": [],
+      "wazuh_agent_id": "",
+      "wazuh_agent_name": "AUTOPEN-WIN"
+    }
+  },
+  "adversary": {}
+}

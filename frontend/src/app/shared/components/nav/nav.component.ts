@@ -26,6 +26,7 @@ export class NavComponent {
     { label: 'Campaigns', route: '/campaigns', icon: 'campaign' },
     { label: 'KPI Analytics', route: '/kpis', icon: 'bar_chart' },
     { label: 'ATT&CK Coverage', route: '/coverage', icon: 'grid_view' },
+    { label: 'Live Monitor', route: '/monitor', icon: 'monitor_heart' },
     { label: 'Review Queue', route: '/review-queue', icon: 'rate_review' },
   ];
 

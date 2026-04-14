@@ -5,7 +5,9 @@
       "Bash(python:*)",
       "Bash(npm install:*)",
       "Bash(npx ng:*)",
-      "Bash(node -e \"const m = require\\('ng2-charts'\\); console.log\\(Object.keys\\(m\\)\\)\")"
+      "Bash(node -e \"const m = require\\('ng2-charts'\\); console.log\\(Object.keys\\(m\\)\\)\")",
+      "Bash(ls -la D:/PFE-FULL/edivops/*.json)",
+      "Bash(find D:/PFE-FULL/edivops/plugins D:/PFE-FULL/edivops/scripts D:/PFE-FULL/edivops/skills -type f -name *.py -o -name *.md)"
     ]
   }
 }

@@ -1,0 +1,130 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { ApiService } from './api.service';
+
+export interface MonitorSettings {
+  caldera_url: string;
+  wazuh_url: string;
+  index_pattern: string;
+  monitoring_profiles: Record<string, { window_seconds: number; poll_seconds: number; grace_seconds: number }>;
+  defaults: Record<string, any>;
+}
+
+export interface CatalogResponse {
+  agents: { paw: string; host: string; group: string; display: string }[];
+  abilities: { ability_id: string; name: string; display: string }[];
+  adversaries: { adversary_id: string; name: string; display: string }[];
+  selected_paw: string;
+}
+
+export interface TestConnectionsResponse {
+  ok: boolean;
+  caldera_url: string;
+  wazuh_url: string;
+  wazuh_backend: string;
+  wazuh_search_path: string;
+  message: string;
+  error?: string;
+}
+
+export interface AgentLookupResponse {
+  agent_name: string;
+  agent_id: string;
+}
+
+export interface MonitorAlert {
+  doc_id: string;
+  timestamp: string;
+  rule_id: string;
+  rule_level: string;
+  rule_description: string;
+  agent_name: string;
+  agent_id: string;
+  full_log: string;
+}
+
+export interface MonitorLogEntry {
+  timestamp: string;
+  message: string;
+}
+
+export interface JobStatus {
+  id: string;
+  mode: string;
+  title: string;
+  state: string;
+  created_at: string;
+  updated_at: string;
+  logs: MonitorLogEntry[];
+  alerts: MonitorAlert[];
+  error: string;
+  summary: string;
+  export_name: string;
+  export_url: string;
+}
+
+export interface LaunchRequest {
+  mode: string;
+  watch_mode: string;
+  agent_paw: string;
+  agent_group: string;
+  ability_id: string;
+  adversary_id: string;
+  obfuscator: string;
+  planner: string;
+  source: string;
+  jitter: string;
+  facts_json: string;
+  wazuh_agent_name: string;
+  wazuh_agent_id: string;
+  rule_ids: string;
+  keywords: string;
+  index_pattern: string;
+}
+
+export interface MappingData {
+  rule_ids?: string[];
+  keywords?: string[];
+  wazuh_agent_name?: string;
+  wazuh_agent_id?: string;
+}
+
+@Injectable({ providedIn: 'root' })
+export class MonitorService {
+  private api = inject(ApiService);
+
+  getSettings(): Observable<MonitorSettings> {
+    return this.api.get<MonitorSettings>('/api/monitor/settings');
+  }
+
+  getCatalog(agentPaw: string = ''): Observable<CatalogResponse> {
+    return this.api.post<CatalogResponse>('/api/monitor/catalog', { agent_paw: agentPaw });
+  }
+
+  testConnections(): Observable<TestConnectionsResponse> {
+    return this.api.post<TestConnectionsResponse>('/api/monitor/test-connections', {});
+  }
+
+  lookupAgent(agentName: string): Observable<AgentLookupResponse> {
+    return this.api.post<AgentLookupResponse>('/api/monitor/wazuh-agent-lookup', { agent_name: agentName });
+  }
+
+  getMapping(mode: string, objectId: string): Observable<MappingData> {
+    return this.api.get<MappingData>('/api/monitor/mapping', { mode, object_id: objectId });
+  }
+
+  saveMapping(mode: string, objectId: string, ruleIds: string, keywords: string, agentName: string, agentId: string): Observable<any> {
+    return this.api.post('/api/monitor/mapping', {
+      mode, object_id: objectId, rule_ids: ruleIds,
+      keywords, wazuh_agent_name: agentName, wazuh_agent_id: agentId,
+    });
+  }
+
+  launch(body: LaunchRequest): Observable<{ job_id: string }> {
+    return this.api.post<{ job_id: string }>('/api/monitor/launch', body);
+  }
+
+  getJobStatus(jobId: string): Observable<JobStatus> {
+    return this.api.get<JobStatus>(`/api/monitor/jobs/${jobId}`);
+  }
+}

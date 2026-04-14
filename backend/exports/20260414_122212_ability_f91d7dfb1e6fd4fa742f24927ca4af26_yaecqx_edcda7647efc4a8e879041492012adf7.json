@@ -1,0 +1,57 @@
+{
+  "alerts": [],
+  "job": {
+    "created_at": "2026-04-14T12:22:12Z",
+    "error": "Cannot reach Wazuh at https://wazuh.eyacom.com:9200 \u2014 tried direct indexer and dashboard proxy.",
+    "id": "edcda7647efc4a8e879041492012adf7",
+    "mode": "ability",
+    "state": "failed",
+    "summary": "Cannot reach Wazuh at https://wazuh.eyacom.com:9200 \u2014 tried direct indexer and dashboard proxy.",
+    "title": "f91d7dfb1e6fd4fa742f24927ca4af26",
+    "updated_at": "2026-04-14T12:22:52Z"
+  },
+  "launch_config": {
+    "ability_id": "f91d7dfb1e6fd4fa742f24927ca4af26",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "yaecqx",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [],
+    "source": "basic",
+    "watch_mode": "all",
+    "wazuh_agent_id": "",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-04-14T12:22:12Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:9200 index=wazuh-alerts-*",
+      "timestamp": "2026-04-14T12:22:12Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-04-14T12:22:12Z"
+    },
+    {
+      "message": "Run failed: Cannot reach Wazuh at https://wazuh.eyacom.com:9200 \u2014 tried direct indexer and dashboard proxy.",
+      "timestamp": "2026-04-14T12:22:52Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:9200"
+  }
+}

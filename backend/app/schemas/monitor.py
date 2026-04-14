@@ -1,0 +1,87 @@
+"""Pydantic schemas for the Live Monitor feature."""
+from pydantic import BaseModel, Field
+
+
+class CatalogRequest(BaseModel):
+    agent_paw: str = ""
+
+
+class CatalogResponse(BaseModel):
+    agents: list[dict] = []
+    abilities: list[dict] = []
+    adversaries: list[dict] = []
+    selected_paw: str = ""
+
+
+class TestConnectionsResponse(BaseModel):
+    ok: bool
+    caldera_url: str = ""
+    wazuh_url: str = ""
+    wazuh_backend: str = ""
+    wazuh_search_path: str = ""
+    message: str = ""
+    error: str = ""
+
+
+class AgentLookupRequest(BaseModel):
+    agent_name: str
+
+
+class AgentLookupResponse(BaseModel):
+    agent_name: str = ""
+    agent_id: str = ""
+
+
+class MappingSaveRequest(BaseModel):
+    mode: str
+    object_id: str
+    rule_ids: str = ""
+    keywords: str = ""
+    wazuh_agent_name: str = ""
+    wazuh_agent_id: str = ""
+
+
+class LaunchRequest(BaseModel):
+    mode: str = Field(..., pattern="^(ability|adversary|manual)$")
+    watch_mode: str = "all"
+    agent_paw: str = ""
+    agent_group: str = ""
+    ability_id: str = ""
+    adversary_id: str = ""
+    obfuscator: str = "plain-text"
+    planner: str = "batch"
+    source: str = "basic"
+    jitter: str = "2/8"
+    facts_json: str = ""
+    wazuh_agent_name: str = ""
+    wazuh_agent_id: str = ""
+    rule_ids: str = ""
+    keywords: str = ""
+    index_pattern: str = "wazuh-alerts-*"
+
+
+class LaunchResponse(BaseModel):
+    job_id: str
+
+
+class JobStatusResponse(BaseModel):
+    id: str
+    mode: str
+    title: str
+    state: str
+    created_at: str
+    updated_at: str
+    logs: list[dict]
+    alerts: list[dict]
+    error: str
+    summary: str
+    export_name: str
+    export_url: str
+
+
+class MonitorSettingsResponse(BaseModel):
+    caldera_url: str
+    wazuh_url: str
+    index_pattern: str
+    monitoring_profiles: dict
+    defaults: dict
