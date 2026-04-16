@@ -1,9 +1,13 @@
 """
 AI endpoints: orchestrator decision, rule test generation, temp Caldera ability.
 """
+import json
 import uuid
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
+from app.database import get_db
 from app.schemas.ai import (
     DecideRequest,
     DecideResponse,
@@ -15,8 +19,18 @@ from app.schemas.ai import (
 from app.ai.decision_engine import decide_next_action
 from app.ai.rule_generator import generate_rule_test
 from app.ai.safety_validator import validate_payload
+from app.services import generated_test as generated_test_service
+from app.services.rule import get_rule_by_id
+from app.services.target import get_target_by_id
 
 router = APIRouter(prefix="/api/ai", tags=["AI"])
+
+
+def _parse_id(value: object) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
 
 
 @router.post("/decide", response_model=DecideResponse)
@@ -39,11 +53,29 @@ async def ai_decide(request: DecideRequest):
 
 
 @router.post("/generate-rule-test", response_model=GenerateRuleTestResponse)
-async def ai_generate_rule_test(request: GenerateRuleTestRequest):
+async def ai_generate_rule_test(
+    request: GenerateRuleTestRequest,
+    db: AsyncSession = Depends(get_db),
+):
     """
-    Generate a safe emulation payload for a Wazuh rule using AI.
-    The response payload is safety-validated before being returned.
+    Generate a safe emulation payload for a Wazuh rule and queue it for review.
     """
+    rule_id = request.rule_id or _parse_id(request.rule.get("id"))
+    target_id = request.target_id or _parse_id(request.target.get("id"))
+    if not rule_id or not target_id:
+        raise HTTPException(
+            status_code=422,
+            detail="rule_id and target_id are required to queue a generated test.",
+        )
+
+    rule = await get_rule_by_id(rule_id, db)
+    if not rule:
+        raise HTTPException(status_code=404, detail=f"Rule {rule_id} not found.")
+
+    target = await get_target_by_id(target_id, db)
+    if not target:
+        raise HTTPException(status_code=404, detail=f"Target {target_id} not found.")
+
     try:
         payload = await generate_rule_test(
             rule=request.rule,
@@ -54,13 +86,37 @@ async def ai_generate_rule_test(request: GenerateRuleTestRequest):
         raise HTTPException(status_code=502, detail=str(exc))
 
     is_safe, reason = validate_payload(payload)
+    payload = generated_test_service.with_safety_note(
+        payload,
+        generated_test_service.get_safety_note(is_safe, reason),
+    )
     if not is_safe:
         raise HTTPException(
             status_code=422,
             detail=f"Generated payload failed safety validation: {reason}",
         )
 
-    return payload
+    generation_prompt = json.dumps(
+        {
+            "rule": request.rule,
+            "target": request.target,
+            "constraints": request.constraints,
+        },
+        default=str,
+        indent=2,
+    )
+    queued_test = await generated_test_service.create_generated_test(
+        rule_id=rule_id,
+        target_id=target_id,
+        generation_prompt=generation_prompt,
+        generated_payload_json=payload,
+        safety_review_status="pending",
+        generator_model=settings.ANTHROPIC_MODEL,
+        db=db,
+    )
+    queued_test["rule_title"] = rule.title
+    queued_test["target_name"] = target.name
+    return GenerateRuleTestResponse(**queued_test)
 
 
 @router.post("/generate-temp-ability", response_model=GenerateTempAbilityResponse)

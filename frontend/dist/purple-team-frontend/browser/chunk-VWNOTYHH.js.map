@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/services/rules.service.ts"],
-  "sourcesContent": ["import { Injectable, inject } from '@angular/core';\nimport { Observable } from 'rxjs';\nimport { ApiService } from './api.service';\nimport { Rule } from '../models/rule.model';\n\n@Injectable({ providedIn: 'root' })\nexport class RulesService {\n  private api = inject(ApiService);\n\n  getAll(): Observable<Rule[]> {\n    return this.api.get<Rule[]>('/api/rules');\n  }\n\n  getById(id: number): Observable<Rule> {\n    return this.api.get<Rule>(`/api/rules/${id}`);\n  }\n\n  create(rule: Partial<Rule>): Observable<Rule> {\n    return this.api.post<Rule>('/api/rules', rule);\n  }\n\n  update(id: number, rule: Partial<Rule>): Observable<Rule> {\n    return this.api.put<Rule>(`/api/rules/${id}`, rule);\n  }\n}\n"],
-  "mappings": ";;;;;;;;;AAMM,IAAO,eAAP,MAAO,cAAY;EADzB,cAAA;AAEU,SAAA,MAAM,OAAO,UAAU;;EAE/B,SAAM;AACJ,WAAO,KAAK,IAAI,IAAY,YAAY;EAC1C;EAEA,QAAQ,IAAU;AAChB,WAAO,KAAK,IAAI,IAAU,cAAc,EAAE,EAAE;EAC9C;EAEA,OAAO,MAAmB;AACxB,WAAO,KAAK,IAAI,KAAW,cAAc,IAAI;EAC/C;EAEA,OAAO,IAAY,MAAmB;AACpC,WAAO,KAAK,IAAI,IAAU,cAAc,EAAE,IAAI,IAAI;EACpD;;;uBAjBW,eAAY;IAAA;EAAA;;4EAAZ,eAAY,SAAZ,cAAY,WAAA,YADC,OAAM,CAAA;EAAA;;",
-  "names": []
-}

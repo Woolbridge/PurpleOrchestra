@@ -107,9 +107,12 @@ export class MonitorComponent implements OnInit, OnDestroy {
   }
 
   get monitoringNote(): string {
-    if (this.mode === 'adversary') return 'Adversary mode monitors for 10 minutes and refreshes every 10 seconds.';
-    if (this.mode === 'manual') return 'Manual mode monitors Wazuh only for 1 minute and refreshes every 10 seconds.';
-    return 'Ability mode monitors for 5 minutes and refreshes every 10 seconds.';
+    const modeLabel = this.mode === 'adversary'
+      ? 'Adversary'
+      : this.mode === 'manual'
+        ? 'Manual'
+        : 'Ability';
+    return `${modeLabel} mode is set to watch for ${this.windowSeconds}s, refresh every ${this.pollSeconds}s, and keep a ${this.graceSeconds}s final sweep.`;
   }
 
   get watchModeNote(): string {
@@ -256,11 +259,14 @@ export class MonitorComponent implements OnInit, OnDestroy {
       rule_ids: this.ruleIds,
       keywords: this.keywords,
       index_pattern: this.indexPattern,
+      window_seconds: this.windowSeconds,
+      poll_seconds: this.pollSeconds,
+      grace_seconds: this.graceSeconds,
     }).subscribe({
       next: (data) => {
         this.currentJobId = data.job_id;
         this.appendLocalLog(`Started job ${data.job_id}.`);
-        this.setStatus('Launch submitted. Refreshing telemetry every 10 seconds.');
+        this.setStatus(`Launch submitted. Refreshing telemetry every ${this.pollSeconds} seconds.`);
         this.pollJob();
       },
       error: (err) => {
@@ -321,5 +327,9 @@ export class MonitorComponent implements OnInit, OnDestroy {
 
   get isRunning(): boolean {
     return this.jobState === 'running' || this.jobState === 'queued';
+  }
+
+  get timingHelpText(): string {
+    return 'You can override the default timing profile for this run. Detection Window controls how long we watch for alerts, Refresh Every controls polling cadence, and Final Sweep adds extra time after the main window for late-arriving alerts.';
   }
 }

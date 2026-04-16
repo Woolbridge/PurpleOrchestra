@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.kpi import RuleKPI, TechniqueKPI
 from app.models.run import Run
 from app.models.rule import Rule
+from app.models.scenario import Scenario
 from app.models.campaign import Campaign
 
 logger = logging.getLogger(__name__)
@@ -18,6 +19,12 @@ logger = logging.getLogger(__name__)
 # Detection rate thresholds
 GREEN_THRESHOLD = 0.80
 AMBER_THRESHOLD = 0.50
+
+
+def _as_percent(value: float | None) -> float | None:
+    if value is None:
+        return None
+    return round(value * 100, 2)
 
 
 async def update_rule_kpi(
@@ -96,10 +103,14 @@ async def update_technique_kpi(
 
 async def get_all_rule_kpis(db: AsyncSession) -> list[dict[str, Any]]:
     """Return all rule KPIs enriched with detection_rate."""
-    result = await db.execute(select(RuleKPI).order_by(RuleKPI.rule_id))
-    kpis = result.scalars().all()
+    result = await db.execute(
+        select(RuleKPI, Rule.title, Rule.wazuh_rule_id)
+        .outerjoin(Rule, Rule.id == RuleKPI.rule_id)
+        .order_by(RuleKPI.rule_id)
+    )
+    rows = result.all()
     output = []
-    for k in kpis:
+    for k, rule_title, wazuh_rule_id in rows:
         total = k.total_runs or 0
         detected = k.detected_runs or 0
         rate = detected / total if total > 0 else None
@@ -107,13 +118,15 @@ async def get_all_rule_kpis(db: AsyncSession) -> list[dict[str, Any]]:
             {
                 "id": k.id,
                 "rule_id": k.rule_id,
+                "rule_title": rule_title,
+                "wazuh_rule_id": wazuh_rule_id,
                 "total_runs": total,
                 "detected_runs": detected,
                 "partial_runs": k.partial_runs or 0,
                 "missed_runs": k.missed_runs or 0,
                 "avg_detection_delay": k.avg_detection_delay,
                 "noise_score": k.noise_score,
-                "detection_rate": round(rate, 4) if rate is not None else None,
+                "detection_rate": _as_percent(rate),
                 "updated_at": k.updated_at.isoformat() if k.updated_at else None,
             }
         )
@@ -139,7 +152,7 @@ async def get_all_technique_kpis(db: AsyncSession) -> list[dict[str, Any]]:
                 "partial_runs": k.partial_runs or 0,
                 "missed_runs": k.missed_runs or 0,
                 "avg_detection_delay": k.avg_detection_delay,
-                "detection_rate": round(rate, 4) if rate is not None else None,
+                "detection_rate": _as_percent(rate),
                 "updated_at": k.updated_at.isoformat() if k.updated_at else None,
             }
         )
@@ -172,22 +185,43 @@ async def get_overview_kpis(db: AsyncSession) -> dict[str, Any]:
     detection_rate = detected_runs / total_runs if total_runs > 0 else 0.0
     miss_rate = missed_runs / total_runs if total_runs > 0 else 0.0
 
-    # Technique coverage: how many distinct techniques have been tested vs total in DB
-    distinct_tested_q = await db.execute(
-        select(func.count(func.distinct(TechniqueKPI.technique_id)))
+    tested_techniques_result = await db.execute(
+        select(TechniqueKPI.technique_id).where(TechniqueKPI.total_runs > 0)
     )
-    techniques_tested = int(distinct_tested_q.scalar() or 0)
+    techniques_tested = len(
+        {
+            technique_id
+            for technique_id in tested_techniques_result.scalars().all()
+            if technique_id
+        }
+    )
 
-    distinct_rules_q = await db.execute(select(func.count(Rule.id)))
-    rules_total = int(distinct_rules_q.scalar() or 0)
+    rule_techniques_result = await db.execute(
+        select(Rule.mapped_technique).where(Rule.mapped_technique.is_not(None))
+    )
+    scenario_techniques_result = await db.execute(
+        select(Scenario.technique_id).where(Scenario.technique_id.is_not(None))
+    )
+    known_techniques = {
+        technique_id
+        for technique_id in (
+            list(rule_techniques_result.scalars().all())
+            + list(scenario_techniques_result.scalars().all())
+        )
+        if technique_id
+    }
+    techniques_total = len(known_techniques)
 
     rules_tested_q = await db.execute(
         select(func.count(func.distinct(RuleKPI.rule_id)))
     )
     rules_tested = int(rules_tested_q.scalar() or 0)
 
+    rules_total_q = await db.execute(select(func.count(Rule.id)))
+    rules_total = int(rules_total_q.scalar() or 0)
+
     technique_coverage = (
-        techniques_tested / rules_total if rules_total > 0 else 0.0
+        techniques_tested / techniques_total if techniques_total > 0 else 0.0
     )
 
     # Health status
@@ -210,16 +244,46 @@ async def get_overview_kpis(db: AsyncSession) -> dict[str, Any]:
         for c in campaigns
     ]
 
+    recent_runs_q = await db.execute(
+        select(Run).order_by(Run.started_at.desc(), Run.id.desc()).limit(8)
+    )
+    recent_runs = [
+        {
+            "id": run.id,
+            "status": run.status,
+            "mode": run.mode,
+            "started_at": run.started_at.isoformat() if run.started_at else None,
+        }
+        for run in recent_runs_q.scalars().all()
+    ]
+
+    weakest_rules = [
+        item
+        for item in await get_all_rule_kpis(db)
+        if (item.get("total_runs") or 0) > 0
+    ]
+    weakest_rules.sort(
+        key=lambda item: (
+            item.get("detection_rate")
+            if item.get("detection_rate") is not None
+            else float("inf")
+        )
+    )
+
     return {
         "total_runs": total_runs,
         "detected_runs": detected_runs,
         "partial_runs": partial_runs,
         "missed_runs": missed_runs,
-        "detection_rate": round(detection_rate, 4),
-        "miss_rate": round(miss_rate, 4),
-        "technique_coverage": round(technique_coverage, 4),
+        "detection_rate": _as_percent(detection_rate) or 0.0,
+        "miss_rate": _as_percent(miss_rate) or 0.0,
+        "technique_coverage": _as_percent(technique_coverage) or 0.0,
         "rules_tested": rules_tested,
         "rules_total": rules_total,
+        "techniques_tested": techniques_tested,
+        "techniques_total": techniques_total,
         "health_status": health_status,
         "campaign_summaries": campaign_summaries,
+        "recent_runs": recent_runs,
+        "weakest_rules": weakest_rules[:6],
     }

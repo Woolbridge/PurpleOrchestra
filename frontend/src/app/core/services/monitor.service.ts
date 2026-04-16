@@ -80,6 +80,9 @@ export interface LaunchRequest {
   rule_ids: string;
   keywords: string;
   index_pattern: string;
+  window_seconds?: number;
+  poll_seconds?: number;
+  grace_seconds?: number;
 }
 
 export interface MappingData {

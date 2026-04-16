@@ -26,7 +26,8 @@ export class RulesListComponent implements OnInit {
     );
   }
 
-  getLevelBadgeColor(level: number): string {
+  getLevelBadgeColor(level: number | null): string {
+    if (level == null) return 'bg-gray-700 text-gray-300';
     if (level >= 12) return 'bg-red-900 text-red-300';
     if (level >= 8) return 'bg-orange-900 text-orange-300';
     if (level >= 4) return 'bg-amber-900 text-amber-300';
@@ -35,10 +36,10 @@ export class RulesListComponent implements OnInit {
 
   getTestabilityBadge(status: TestabilityStatus): string {
     const map: Record<TestabilityStatus, string> = {
+      pending: 'bg-gray-700 text-gray-300',
       automatable: 'bg-green-900 text-green-300',
-      requires_specific_environment: 'bg-amber-900 text-amber-300',
-      not_recommended: 'bg-red-900 text-red-300',
-      unknown: 'bg-gray-700 text-gray-400',
+      partially_automatable: 'bg-amber-900 text-amber-300',
+      not_automatable: 'bg-red-900 text-red-300',
     };
     return map[status] ?? 'bg-gray-700 text-gray-400';
   }

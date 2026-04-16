@@ -1,4 +1,5 @@
 from typing import Any
+from datetime import datetime
 from pydantic import BaseModel, Field
 
 
@@ -19,17 +20,25 @@ class DecideResponse(BaseModel):
 
 
 class GenerateRuleTestRequest(BaseModel):
+    rule_id: int | None = None
+    target_id: int | None = None
     rule: dict[str, Any]
     target: dict[str, Any]
     constraints: dict[str, Any] = Field(default_factory=dict)
 
 
 class GenerateRuleTestResponse(BaseModel):
-    platform: str
-    type: str  # command | powershell_command | bash_command | caldera_ability
-    command: str
-    reason: str
-    safety_notes: list[str] = Field(default_factory=list)
+    id: int
+    rule_id: int
+    target_id: int
+    generated_command: str
+    safety_notes: str
+    safety_review_status: str
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
+    created_at: datetime
+    rule_title: str | None = None
+    target_name: str | None = None
 
 
 class GenerateTempAbilityRequest(BaseModel):

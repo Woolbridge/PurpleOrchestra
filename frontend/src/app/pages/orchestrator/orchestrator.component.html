@@ -1,0 +1,339 @@
+<div class="flex h-screen flex-col bg-gray-950 text-gray-100 lg:flex-row">
+  <aside class="flex max-h-[38vh] shrink-0 flex-col border-b border-gray-800 bg-gray-900 lg:max-h-none lg:w-80 lg:border-b-0 lg:border-r xl:w-96">
+    <div class="flex items-center justify-between border-b border-gray-800 px-4 py-4">
+      <div>
+        <p class="text-sm font-semibold text-white">Saved Chats</p>
+        <p class="text-xs text-gray-500">Resume any orchestration thread</p>
+      </div>
+      <button
+        (click)="createNewChat()"
+        [disabled]="isLoadingSession || isBootstrapping"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-purple-700 text-white transition-colors hover:bg-purple-600 disabled:cursor-not-allowed disabled:opacity-40"
+        title="New chat"
+      >
+        <span class="material-icons text-lg">add</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3">
+      <div *ngIf="sessions.length === 0 && !isBootstrapping" class="rounded-2xl border border-dashed border-gray-700 bg-gray-950/60 px-4 py-6 text-center text-sm text-gray-500">
+        No saved chats yet. Start a new orchestration thread and it will appear here.
+      </div>
+
+      <button
+        *ngFor="let session of sessions"
+        (click)="openSession(session.id)"
+        class="mb-2 w-full rounded-2xl border px-4 py-3 text-left transition-colors"
+        [ngClass]="session.id === currentSessionId ? 'border-purple-700 bg-purple-950/50' : 'border-gray-800 bg-gray-950/60 hover:border-gray-700 hover:bg-gray-900'"
+      >
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="truncate text-sm font-medium text-white">{{ session.title }}</p>
+            <p class="mt-1 text-xs text-gray-500">{{ formatSessionTimestamp(session.updated_at) }}</p>
+          </div>
+          <span class="rounded-full bg-gray-800 px-2 py-0.5 text-[11px] text-gray-400">
+            {{ session.message_count }}
+          </span>
+        </div>
+      </button>
+    </div>
+  </aside>
+
+  <div class="flex min-h-0 flex-1 flex-col">
+    <div class="shrink-0 border-b border-gray-800 bg-gray-900 px-6 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-700">
+            <span class="material-icons text-xl text-white">smart_toy</span>
+          </div>
+          <div>
+            <h1 class="text-base font-semibold leading-tight text-white">AI Orchestrator</h1>
+            <p class="text-xs text-gray-400">{{ activeProviderLabel }} · {{ settingsSummary?.model || 'No model configured' }}</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 text-xs text-gray-400">
+            <span class="h-2 w-2 rounded-full" [class]="statusColor"></span>
+            {{ statusLabel }}
+          </div>
+
+          <button
+            (click)="openSettings()"
+            class="inline-flex items-center gap-2 rounded-lg border border-gray-700 px-3 py-2 text-sm text-gray-200 transition-colors hover:border-gray-600 hover:bg-gray-800"
+          >
+            <span class="material-icons text-base">settings</span>
+            Settings
+          </button>
+
+          <button
+            *ngIf="connectionStatus === 'disconnected' || connectionStatus === 'error'"
+            (click)="reconnect()"
+            class="rounded-lg bg-purple-700 px-3 py-2 text-sm text-white transition-colors hover:bg-purple-600"
+          >
+            Reconnect
+          </button>
+
+          <div class="hidden items-center gap-3 border-l border-gray-700 pl-4 text-xs text-gray-500 lg:flex">
+            <span class="flex items-center gap-1"><span class="material-icons text-sm text-purple-400">bolt</span>Caldera</span>
+            <span class="flex items-center gap-1"><span class="material-icons text-sm text-green-400">terminal</span>Kali</span>
+            <span class="flex items-center gap-1"><span class="material-icons text-sm text-blue-400">manage_search</span>Wazuh</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-3 text-xs text-gray-500">
+        <span class="rounded-full border border-gray-800 bg-gray-950/70 px-3 py-1">{{ currentSessionTitle }}</span>
+        <span *ngIf="settingsSummary?.masked_api_key" class="rounded-full border border-gray-800 bg-gray-950/70 px-3 py-1">
+          Key: {{ settingsSummary?.masked_api_key }}
+        </span>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-4 py-6">
+      <div *ngIf="isBootstrapping" class="flex h-full items-center justify-center text-sm text-gray-500">
+        Loading orchestrator workspace...
+      </div>
+
+      <div *ngIf="!isBootstrapping && messages.length === 0" class="flex h-full flex-col items-center justify-center gap-4 text-center text-gray-600">
+        <span class="material-icons text-6xl text-gray-700">smart_toy</span>
+        <div>
+          <p class="font-medium text-gray-300">Purple Team Orchestrator</p>
+          <p class="mt-1 text-sm text-gray-500">Ask me to run Caldera operations, execute Kali recon, or check Wazuh alerts.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          <button
+            (click)="inputText = 'List all connected Caldera agents'; send()"
+            class="rounded-lg bg-gray-800 px-4 py-2 text-left text-gray-300 transition-colors hover:bg-gray-700"
+          >
+            List Caldera agents
+          </button>
+          <button
+            (click)="inputText = 'Check Caldera and Kali connectivity'; send()"
+            class="rounded-lg bg-gray-800 px-4 py-2 text-left text-gray-300 transition-colors hover:bg-gray-700"
+          >
+            Health check all tools
+          </button>
+          <button
+            (click)="inputText = 'Show available discovery abilities in Caldera'; send()"
+            class="rounded-lg bg-gray-800 px-4 py-2 text-left text-gray-300 transition-colors hover:bg-gray-700"
+          >
+            List discovery abilities
+          </button>
+          <button
+            (click)="inputText = 'Check Wazuh for alerts in the last 10 minutes'; send()"
+            class="rounded-lg bg-gray-800 px-4 py-2 text-left text-gray-300 transition-colors hover:bg-gray-700"
+          >
+            Recent Wazuh alerts
+          </button>
+        </div>
+      </div>
+
+      <ng-container *ngFor="let msg of messages">
+        <div *ngIf="msg.role === 'system'" class="mb-4 flex justify-center">
+          <div class="max-w-lg rounded-full bg-gray-800 px-4 py-1.5 text-center text-xs text-gray-500">
+            {{ msg.content }}
+          </div>
+        </div>
+
+        <div *ngIf="msg.role === 'error'" class="mb-4 flex justify-center">
+          <div class="flex max-w-lg items-center gap-2 rounded-lg border border-red-800 bg-red-950 px-4 py-2 text-xs text-red-300">
+            <span class="material-icons text-sm">error_outline</span>
+            {{ msg.content }}
+          </div>
+        </div>
+
+        <div *ngIf="msg.role === 'user'" class="mb-4 flex justify-end">
+          <div class="max-w-[80%] rounded-2xl rounded-br-sm bg-purple-700 px-4 py-3 text-sm leading-relaxed text-white shadow-lg">
+            {{ msg.content }}
+            <div class="mt-1 text-right text-xs text-purple-300">{{ msg.timestamp | date:'HH:mm' }}</div>
+          </div>
+        </div>
+
+        <div *ngIf="msg.role === 'assistant'" class="mb-4 flex justify-start gap-3">
+          <div class="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-purple-700 bg-purple-900">
+            <span class="material-icons text-sm text-purple-300">smart_toy</span>
+          </div>
+
+          <div class="flex max-w-[85%] flex-col gap-2">
+            <ng-container *ngIf="msg.toolCalls && msg.toolCalls.length > 0">
+              <div
+                *ngFor="let tc of msg.toolCalls"
+                class="overflow-hidden rounded-xl border text-xs"
+                [ngClass]="{
+                  'border-gray-700 bg-gray-900': tc.status === 'calling' || tc.status === 'done',
+                  'border-red-800 bg-red-950': tc.status === 'error'
+                }"
+              >
+                <button
+                  (click)="toggleToolCall(tc)"
+                  class="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-gray-800"
+                >
+                  <span
+                    class="material-icons text-sm"
+                    [ngClass]="{
+                      'text-purple-400': toolIcon(tc.name) === 'bolt',
+                      'text-green-400': toolIcon(tc.name) === 'terminal',
+                      'text-blue-400': toolIcon(tc.name) === 'manage_search',
+                      'text-gray-400': toolIcon(tc.name) === 'build'
+                    }"
+                  >{{ toolIcon(tc.name) }}</span>
+
+                  <span class="flex-1 font-mono text-gray-300">{{ toolLabel(tc.name) }}</span>
+
+                  <span *ngIf="tc.status === 'calling'" class="flex items-center gap-1 text-yellow-400">
+                    <span class="h-1.5 w-1.5 rounded-full bg-yellow-400 animate-pulse"></span>running
+                  </span>
+                  <span *ngIf="tc.status === 'done'" class="flex items-center gap-1 text-green-400">
+                    <span class="material-icons text-sm">check_circle</span>done
+                  </span>
+                  <span *ngIf="tc.status === 'error'" class="flex items-center gap-1 text-red-400">
+                    <span class="material-icons text-sm">cancel</span>failed
+                  </span>
+
+                  <span class="material-icons ml-1 text-sm text-gray-600">
+                    {{ tc.expanded ? 'expand_less' : 'expand_more' }}
+                  </span>
+                </button>
+
+                <div *ngIf="tc.expanded" class="border-t border-gray-800">
+                  <div class="px-3 py-2">
+                    <div class="mb-1 text-xs uppercase tracking-wide text-gray-500">Input</div>
+                    <pre class="overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs text-green-300">{{ formatJson(tc.args) }}</pre>
+                  </div>
+                  <div *ngIf="tc.result !== undefined" class="border-t border-gray-800 px-3 py-2">
+                    <div class="mb-1 text-xs uppercase tracking-wide text-gray-500">Output</div>
+                    <pre
+                      class="max-h-64 overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs"
+                      [ngClass]="tc.success ? 'text-gray-300' : 'text-red-300'"
+                    >{{ formatJson(tc.result) }}</pre>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <div *ngIf="msg.content" class="rounded-2xl rounded-bl-sm bg-gray-800 px-4 py-3 text-sm leading-relaxed text-gray-100 shadow whitespace-pre-wrap">
+              {{ msg.content }}
+              <div class="mt-1 text-xs text-gray-500">{{ msg.timestamp | date:'HH:mm' }}</div>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+
+      <div *ngIf="isThinking" class="flex justify-start gap-3">
+        <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-purple-700 bg-purple-900">
+          <span class="material-icons text-sm text-purple-300">smart_toy</span>
+        </div>
+        <div class="flex items-center gap-2 rounded-2xl rounded-bl-sm bg-gray-800 px-4 py-3 text-sm text-gray-400">
+          <span class="h-2 w-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay:0ms"></span>
+          <span class="h-2 w-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay:150ms"></span>
+          <span class="h-2 w-2 rounded-full bg-purple-500 animate-bounce" style="animation-delay:300ms"></span>
+        </div>
+      </div>
+
+      <div #messagesEnd></div>
+    </div>
+
+    <div class="shrink-0 border-t border-gray-800 bg-gray-900 px-4 py-4">
+      <div class="mx-auto flex max-w-4xl items-end gap-3">
+        <textarea
+          [(ngModel)]="inputText"
+          (keydown)="onKeydown($event)"
+          [disabled]="isThinking || connectionStatus !== 'connected' || isLoadingSession || isBootstrapping"
+          rows="1"
+          placeholder="Ask the orchestrator... (Enter to send, Shift+Enter for newline)"
+          class="flex-1 resize-none rounded-xl border border-gray-700 bg-gray-800 px-4 py-3 text-sm leading-relaxed text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600 disabled:cursor-not-allowed disabled:opacity-50"
+          style="max-height: 160px; overflow-y: auto;"
+        ></textarea>
+
+        <button
+          (click)="send()"
+          [disabled]="!inputText.trim() || isThinking || connectionStatus !== 'connected' || isLoadingSession || isBootstrapping"
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-700 shadow transition-colors hover:bg-purple-600 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <span class="material-icons text-lg text-white">send</span>
+        </button>
+      </div>
+
+      <p class="mt-2 text-center text-xs text-gray-600">
+        Commands are safety-checked before execution · Authorized lab use only
+      </p>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="showSettings" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+  <div class="w-full max-w-lg rounded-2xl border border-gray-800 bg-gray-900 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-gray-800 px-6 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-white">Orchestrator Settings</h2>
+        <p class="text-xs text-gray-500">Switch provider, model, or API key when a quota runs out.</p>
+      </div>
+      <button
+        (click)="closeSettings()"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-gray-800 hover:text-white"
+      >
+        <span class="material-icons text-lg">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4 px-6 py-5">
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">Provider</span>
+        <select
+          [(ngModel)]="settingsForm.provider"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+        >
+          <option *ngFor="let option of settingsSummary?.available_providers || []" [value]="option.value">
+            {{ option.label }}
+          </option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">Model</span>
+        <input
+          [(ngModel)]="settingsForm.model"
+          type="text"
+          placeholder="claude-sonnet-4-6"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+        />
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">API Key</span>
+        <input
+          [(ngModel)]="settingsForm.apiKey"
+          type="password"
+          placeholder="Leave blank to keep the current key"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+        />
+      </label>
+
+      <div class="rounded-xl border border-gray-800 bg-gray-950/70 px-4 py-3 text-xs text-gray-400">
+        Current key: {{ settingsSummary?.masked_api_key || 'No key configured yet' }}
+      </div>
+
+      <div *ngIf="settingsError" class="rounded-xl border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300">
+        {{ settingsError }}
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 border-t border-gray-800 px-6 py-4">
+      <button
+        (click)="closeSettings()"
+        [disabled]="isSavingSettings"
+        class="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-200 transition-colors hover:border-gray-600 hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="saveSettings()"
+        [disabled]="isSavingSettings"
+        class="rounded-lg bg-purple-700 px-4 py-2 text-sm text-white transition-colors hover:bg-purple-600 disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {{ isSavingSettings ? 'Saving...' : 'Save & Reconnect' }}
+      </button>
+    </div>
+  </div>
+</div>

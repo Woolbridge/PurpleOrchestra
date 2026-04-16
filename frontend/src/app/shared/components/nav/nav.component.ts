@@ -28,6 +28,7 @@ export class NavComponent {
     { label: 'ATT&CK Coverage', route: '/coverage', icon: 'grid_view' },
     { label: 'Live Monitor', route: '/monitor', icon: 'monitor_heart' },
     { label: 'Review Queue', route: '/review-queue', icon: 'rate_review' },
+    { label: 'Orchestrator', route: '/orchestrator', icon: 'smart_toy' },
   ];
 
   isActive(route: string): boolean {

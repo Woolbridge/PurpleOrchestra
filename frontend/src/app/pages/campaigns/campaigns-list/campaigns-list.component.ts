@@ -34,8 +34,8 @@ export class CampaignsListComponent implements OnInit {
     this.launchError = '';
     this.launchSuccess = '';
     this.campaignsService.launch(id).subscribe({
-      next: () => {
-        this.launchSuccess = `Campaign #${id} launched!`;
+      next: (result) => {
+        this.launchSuccess = result.message || `Campaign #${id} launched!`;
         this.launching = false;
         this.campaigns$ = this.campaignsService.getAll().pipe(catchError(() => of([])));
       },

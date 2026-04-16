@@ -7,7 +7,27 @@
       "Bash(npx ng:*)",
       "Bash(node -e \"const m = require\\('ng2-charts'\\); console.log\\(Object.keys\\(m\\)\\)\")",
       "Bash(ls -la D:/PFE-FULL/edivops/*.json)",
-      "Bash(find D:/PFE-FULL/edivops/plugins D:/PFE-FULL/edivops/scripts D:/PFE-FULL/edivops/skills -type f -name *.py -o -name *.md)"
+      "Bash(find D:/PFE-FULL/edivops/plugins D:/PFE-FULL/edivops/scripts D:/PFE-FULL/edivops/skills -type f -name *.py -o -name *.md)",
+      "Bash(grep -r \"websocket\\\\|WebSocket\\\\|SSE\\\\|socket.io\\\\|Server-Sent\" D:/PFE-FULL/frontend/src --include=*.ts)",
+      "Bash(find D:/PFE-FULL/frontend/src/app -name sidebar* -o -name nav*)",
+      "Bash(pip show:*)",
+      "Bash(grep -v \"^$\")",
+      "Bash(npx tsc:*)",
+      "Bash(python -c \":*)",
+      "Bash(for id:*)",
+      "Bash(do echo:*)",
+      "Bash(curl -s \"http://localhost:37777/api/context/inject?project=PFE-FULL&full=true\")",
+      "Bash(sqlite3 ~/.claude-mem/claude-mem.db \"SELECT SUM\\(discovery_tokens\\), COUNT\\(*\\), COUNT\\(DISTINCT memory_session_id\\) FROM observations WHERE project = ''PFE-FULL'';\")",
+      "Read(//c/Users/DELL/.claude-mem//**)",
+      "Bash(sqlite3:*)",
+      "Bash(curl -s \"http://localhost:37777/api/search?query=*&project=PFE-FULL&limit=100\")",
+      "Bash(python3 -c \":*)",
+      "Bash(curl -s \"http://localhost:37777/api/search?query=PFE&limit=5\")",
+      "Bash(python3 -c \"import json,sys; d=json.load\\(sys.stdin\\); print\\(json.dumps\\(d,indent=2\\)[:1000]\\)\")",
+      "Bash(curl -s \"http://localhost:37777/api/observations/get\" -X POST -H \"Content-Type: application/json\" -d '{\"\"\"\"ids\"\"\"\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36]}')",
+      "Bash(curl -s \"http://localhost:37777/api/observations/1,2,3,4,5\")",
+      "Bash(curl -s \"http://localhost:37777/api/observations?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36\")",
+      "Bash(curl -s \"http://localhost:37777/api/observations?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36\" -o \"C:/Users/DELL/AppData/Local/Temp/obs_raw.json\")"
     ]
   }
 }

@@ -70,4 +70,8 @@ export const routes: Routes = [
     path: 'review-queue',
     loadComponent: () => import('./pages/review-queue/review-queue.component').then(m => m.ReviewQueueComponent)
   },
+  {
+    path: 'orchestrator',
+    loadComponent: () => import('./pages/orchestrator/orchestrator.component').then(m => m.OrchestratorComponent)
+  },
 ];

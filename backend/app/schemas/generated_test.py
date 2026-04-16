@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Any
 from pydantic import BaseModel, ConfigDict
 
 
@@ -9,8 +8,15 @@ class GeneratedTestRead(BaseModel):
     id: int
     rule_id: int
     target_id: int
-    generation_prompt: str | None = None
-    generated_payload_json: dict[str, Any] | None = None
+    generated_command: str
+    safety_notes: str
     safety_review_status: str
-    generator_model: str | None = None
+    reviewed_by: str | None = None
+    reviewed_at: datetime | None = None
     created_at: datetime
+    rule_title: str | None = None
+    target_name: str | None = None
+
+
+class GeneratedTestRejectRequest(BaseModel):
+    reason: str | None = None

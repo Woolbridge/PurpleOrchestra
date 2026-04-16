@@ -2,18 +2,21 @@ export interface Target {
   id: number;
   name: string;
   ip: string;
-  platform: 'windows' | 'linux';
-  wazuh_agent_name: string;
-  caldera_paw: string;
+  platform: 'windows' | 'linux' | 'macos' | string;
+  wazuh_agent_name: string | null;
+  caldera_paw: string | null;
   features: string[];
   is_active: boolean;
-  last_seen: string;
+  last_seen: string | null;
   created_at: string;
 }
 
 export interface TargetReadiness {
   target_id: number;
-  target_name: string;
-  compatible_scenarios: number;
-  total_scenarios: number;
+  name: string;
+  wazuh_reachable: boolean;
+  caldera_registered: boolean;
+  ssh_reachable: boolean;
+  readiness_score: number;
+  issues: string[];
 }

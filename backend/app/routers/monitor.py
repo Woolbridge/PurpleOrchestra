@@ -189,9 +189,9 @@ async def launch_monitor(body: LaunchRequest):
         "wazuh_agent_id": extract_wazuh_agent_id(body.wazuh_agent_id),
         "rule_ids": rule_ids,
         "keywords": parse_csv(body.keywords),
-        "window_seconds": profile["window_seconds"],
-        "poll_seconds": profile["poll_seconds"],
-        "grace_seconds": profile["grace_seconds"],
+        "window_seconds": body.window_seconds or profile["window_seconds"],
+        "poll_seconds": body.poll_seconds or profile["poll_seconds"],
+        "grace_seconds": body.grace_seconds if body.grace_seconds is not None else profile["grace_seconds"],
         "index_pattern": (body.index_pattern or DEFAULT_INDEX).strip(),
     }
 

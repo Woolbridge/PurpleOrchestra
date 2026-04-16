@@ -27,8 +27,8 @@ export class ScenariosListComponent implements OnInit {
     this.scenarios$ = this.scenariosService.getAll().pipe(
       catchError(() => of([])),
       map(scenarios => {
-        this.tactics = [...new Set(scenarios.map(s => s.tactic).filter(Boolean))];
-        this.platforms = [...new Set(scenarios.map(s => s.platform).filter(Boolean))];
+        this.tactics = [...new Set(scenarios.map(s => s.tactic).filter((value): value is string => Boolean(value)))];
+        this.platforms = [...new Set(scenarios.map(s => s.platform).filter((value): value is string => Boolean(value)))];
         return scenarios;
       })
     );
@@ -43,16 +43,18 @@ export class ScenariosListComponent implements OnInit {
     return map[type] ?? 'bg-gray-700 text-gray-300';
   }
 
-  getTacticBadge(tactic: string): string {
+  getTacticBadge(tactic: string | null): string {
     return 'bg-blue-900 text-blue-300';
   }
 
   matchesFilter(s: Scenario): boolean {
     const term = this.searchTerm.toLowerCase();
+    const techniqueId = (s.technique_id || '').toLowerCase();
+    const scenarioCode = (s.scenario_code || '').toLowerCase();
     const matchSearch = !term ||
       s.name.toLowerCase().includes(term) ||
-      s.technique_id.toLowerCase().includes(term) ||
-      s.scenario_code.toLowerCase().includes(term);
+      techniqueId.includes(term) ||
+      scenarioCode.includes(term);
     const matchTactic = !this.filterTactic || s.tactic === this.filterTactic;
     const matchPlatform = !this.filterPlatform || s.platform === this.filterPlatform;
     return matchSearch && matchTactic && matchPlatform;

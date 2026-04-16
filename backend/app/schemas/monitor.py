@@ -58,6 +58,9 @@ class LaunchRequest(BaseModel):
     rule_ids: str = ""
     keywords: str = ""
     index_pattern: str = "wazuh-alerts-*"
+    window_seconds: int | None = Field(default=None, ge=5, le=7200)
+    poll_seconds: int | None = Field(default=None, ge=1, le=300)
+    grace_seconds: int | None = Field(default=None, ge=0, le=1800)
 
 
 class LaunchResponse(BaseModel):

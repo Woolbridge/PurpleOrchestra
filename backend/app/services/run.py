@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.run import Run
 from app.models.alert import ObservedAlert
+from app.models.generated_test import GeneratedTest
 
 logger = logging.getLogger(__name__)
 
@@ -107,6 +108,222 @@ def _choose_rule_execution_path(target: Any, payload: dict[str, Any]) -> str:
         return "caldera"
 
     return "unsupported"
+
+
+def _build_rule_generation_context(rule: Any) -> dict[str, Any]:
+    return {
+        "wazuh_rule_id": rule.wazuh_rule_id,
+        "title": rule.title,
+        "description": rule.description,
+        "groups": rule.groups_json,
+        "level": rule.level,
+        "platform": rule.platform,
+        "mapped_technique": rule.mapped_technique,
+    }
+
+
+def _build_target_generation_context(target: Any) -> dict[str, Any]:
+    return {
+        "name": target.name,
+        "ip": target.ip,
+        "platform": target.platform,
+        "features": target.features_json,
+    }
+
+
+def _apply_payload_safety_notes(
+    payload: dict[str, Any],
+    *,
+    is_safe: bool,
+    reason: str,
+) -> dict[str, Any]:
+    from app.services import generated_test as generated_test_service
+
+    return generated_test_service.with_safety_note(
+        payload,
+        generated_test_service.get_safety_note(is_safe, reason),
+    )
+
+
+async def _create_rule_run_record(
+    rule_id: int,
+    target_id: int,
+    db: AsyncSession,
+) -> Run:
+    run = Run(
+        run_uuid=str(uuid.uuid4()),
+        mode="rule",
+        rule_id=rule_id,
+        target_id=target_id,
+        status="RUNNING",
+        started_at=datetime.utcnow(),
+    )
+    db.add(run)
+    await db.flush()
+    await db.refresh(run)
+    return run
+
+
+async def _ensure_rule_testability(
+    rule: Any,
+    rule_id: int,
+    db: AsyncSession,
+    execution_log_parts: list[str],
+) -> str:
+    from app.ai.rule_generator import classify_rule_testability
+    from app.schemas.rule import RuleUpdate
+    from app.services.rule import update_rule
+
+    if rule.testability_status == "pending":
+        classification = await classify_rule_testability(_build_rule_generation_context(rule))
+        new_status = classification.get("testability_status", "partially_automatable")
+        await update_rule(rule_id, RuleUpdate(testability_status=new_status), db)
+        rule.testability_status = new_status
+        execution_log_parts.append(f"Testability classified: {new_status}")
+    return rule.testability_status
+
+
+async def _execute_rule_payload(
+    *,
+    run: Run,
+    rule: Any,
+    target: Any,
+    payload: dict[str, Any],
+    db: AsyncSession,
+    execution_log_parts: list[str],
+    execution_start: datetime,
+) -> None:
+    from app.integrations.caldera import CalderaClient
+    from app.integrations.kali import KaliExecutor
+    from app.integrations.wazuh import WazuhClient
+    from app.services.kpi import update_rule_kpi, update_technique_kpi
+
+    execution_log_parts.append("Safety validation: PASSED")
+
+    execution_path = _choose_rule_execution_path(target, payload)
+    execution_log_parts.append(f"Execution path selected: {execution_path}")
+
+    if execution_path == "caldera":
+        caldera = CalderaClient()
+        temp_ability = _build_temp_caldera_ability_payload(rule, target, payload)
+        created_ability = await caldera.create_ability(temp_ability)
+        ability_id = (
+            created_ability.get("ability_id")
+            or created_ability.get("id")
+            or temp_ability["ability_id"]
+        )
+        execution_log_parts.append(f"Temporary Caldera ability created: {ability_id}")
+
+        operation = await caldera.run_ability(
+            paw=target.caldera_paw,
+            ability_id=ability_id,
+            operation_name=f"rule-{rule.wazuh_rule_id}-{uuid.uuid4().hex[:8]}",
+        )
+        op_id = operation.get("id") or operation.get("operation_id", "")
+        execution_log_parts.append(f"Caldera operation started: {op_id}")
+
+        final_op = await caldera.wait_for_operation(
+            op_id,
+            timeout_seconds=settings.DETECTION_WINDOW_SECONDS + 30,
+        )
+        execution_log_parts.append(
+            f"Caldera operation final state: {final_op.get('state') if final_op else 'unknown'}"
+        )
+
+        deleted = await caldera.delete_ability(ability_id)
+        execution_log_parts.append(
+            f"Temporary Caldera ability cleanup: {'deleted' if deleted else 'left in place'}"
+        )
+
+    elif execution_path == "kali":
+        kali = KaliExecutor()
+        command = payload.get("command", "")
+        cmd_type = payload.get("type", "bash_command")
+
+        if cmd_type == "powershell_command":
+            result = kali.execute_powershell(command)
+        else:
+            result = kali.execute_command(command)
+
+        execution_log_parts.append(
+            f"Execution rc={result['returncode']}\n"
+            f"STDOUT: {result['stdout'][:1000]}\n"
+            f"STDERR: {result['stderr'][:500]}"
+        )
+
+        if not result["success"] and result["returncode"] != 0:
+            execution_log_parts.append(
+                "NOTE: command returned non-zero exit code; proceeding with Wazuh check."
+            )
+
+    else:
+        run.status = "ENV_NOT_COMPATIBLE"
+        run.ended_at = datetime.utcnow()
+        run.notes = (
+            "No valid execution path is available for this generated payload. "
+            "Host-local rule tests require a Caldera pawn, while Kali is reserved "
+            "for external recon-style commands."
+        )
+        run.execution_log = "\n".join(execution_log_parts)
+        await db.flush()
+        return
+
+    await asyncio.sleep(settings.DETECTION_WINDOW_SECONDS)
+
+    wazuh = WazuhClient()
+    end_time = datetime.utcnow()
+    agent_name = target.wazuh_agent_name or target.name
+
+    expected_detection: dict[str, Any] = {
+        "strategy": "rule_exact",
+        "rule_id": rule.wazuh_rule_id,
+        "partial_rule_ids": [],
+    }
+    if rule.groups_json:
+        expected_detection["groups"] = rule.groups_json
+
+    alerts = await wazuh.get_alerts(
+        agent_name=agent_name,
+        start_time=execution_start,
+        end_time=end_time,
+        rule_ids=[rule.wazuh_rule_id],
+    )
+    execution_log_parts.append(f"Wazuh alerts found: {len(alerts)}")
+
+    status = evaluate_alerts(run, alerts, expected_detection)
+
+    detection_delay: float | None = None
+    if status in ("DETECTED", "PARTIAL") and alerts:
+        first_ts_str = alerts[0].get("timestamp")
+        if first_ts_str:
+            try:
+                first_ts = datetime.fromisoformat(first_ts_str.replace("Z", "+00:00"))
+                detection_delay = (first_ts - execution_start).total_seconds()
+            except (ValueError, TypeError):
+                pass
+
+    run.status = status
+    run.ended_at = end_time
+    run.detection_delay_seconds = detection_delay
+    run.execution_log = "\n".join(execution_log_parts)
+    await db.flush()
+
+    await _persist_alerts(run.id, alerts, db)
+
+    await update_rule_kpi(
+        rule_id=run.rule_id,
+        run_status=status,
+        detection_delay=detection_delay,
+        db=db,
+    )
+    if rule.mapped_technique:
+        await update_technique_kpi(
+            technique_id=rule.mapped_technique,
+            tactic=None,
+            run_status=status,
+            detection_delay=detection_delay,
+            db=db,
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -441,16 +658,10 @@ async def create_rule_run(
     9. Persist generated test
     10. Update run status and KPIs
     """
-    from app.services.rule import get_rule_by_id, update_rule
-    from app.services.target import get_target_by_id
-    from app.services.kpi import update_rule_kpi, update_technique_kpi
-    from app.integrations.wazuh import WazuhClient
-    from app.integrations.kali import KaliExecutor
-    from app.integrations.caldera import CalderaClient
-    from app.ai.rule_generator import generate_rule_test, classify_rule_testability
+    from app.ai.rule_generator import generate_rule_test
     from app.ai.safety_validator import validate_payload
-    from app.models.generated_test import GeneratedTest
-    from app.schemas.rule import RuleUpdate
+    from app.services.rule import get_rule_by_id
+    from app.services.target import get_target_by_id
 
     rule = await get_rule_by_id(rule_id, db)
     if not rule:
@@ -460,40 +671,12 @@ async def create_rule_run(
     if not target:
         raise ValueError(f"Target {target_id} not found.")
 
-    # Create run record
-    run = Run(
-        run_uuid=str(uuid.uuid4()),
-        mode="rule",
-        rule_id=rule_id,
-        target_id=target_id,
-        status="RUNNING",
-        started_at=datetime.utcnow(),
-    )
-    db.add(run)
-    await db.flush()
-    await db.refresh(run)
-
+    run = await _create_rule_run_record(rule_id, target_id, db)
     execution_log_parts: list[str] = []
     execution_start = datetime.utcnow()
 
     try:
-        # Step 1: classify testability if not yet done
-        if rule.testability_status == "pending":
-            rule_dict = {
-                "wazuh_rule_id": rule.wazuh_rule_id,
-                "title": rule.title,
-                "description": rule.description,
-                "groups": rule.groups_json,
-                "level": rule.level,
-                "platform": rule.platform,
-            }
-            classification = await classify_rule_testability(rule_dict)
-            new_status = classification.get("testability_status", "partially_automatable")
-            await update_rule(rule_id, RuleUpdate(testability_status=new_status), db)
-            rule.testability_status = new_status
-            execution_log_parts.append(f"Testability classified: {new_status}")
-
-        if rule.testability_status == "not_automatable":
+        if await _ensure_rule_testability(rule, rule_id, db, execution_log_parts) == "not_automatable":
             run.status = "NOT_TESTABLE_AUTOMATICALLY"
             run.ended_at = datetime.utcnow()
             run.notes = "Rule classified as not automatically testable."
@@ -502,22 +685,8 @@ async def create_rule_run(
             await db.refresh(run)
             return run
 
-        # Step 2: generate payload
-        rule_dict = {
-            "wazuh_rule_id": rule.wazuh_rule_id,
-            "title": rule.title,
-            "description": rule.description,
-            "groups": rule.groups_json,
-            "level": rule.level,
-            "platform": rule.platform,
-            "mapped_technique": rule.mapped_technique,
-        }
-        target_dict = {
-            "name": target.name,
-            "ip": target.ip,
-            "platform": target.platform,
-            "features": target.features_json,
-        }
+        rule_dict = _build_rule_generation_context(rule)
+        target_dict = _build_target_generation_context(target)
         constraints = {
             "max_command_length": 512,
             "allowed_write_dirs": ["/tmp", "C:\\Windows\\Temp", "%TEMP%"],
@@ -532,17 +701,16 @@ async def create_rule_run(
             f"Generated payload type={payload.get('type')} command={payload.get('command', '')[:200]}"
         )
 
-        # Step 3: safety validation
         is_safe, safety_reason = validate_payload(payload)
+        payload = _apply_payload_safety_notes(payload, is_safe=is_safe, reason=safety_reason)
 
-        # Persist generated test
         gen_test = GeneratedTest(
             rule_id=rule_id,
             target_id=target_id,
             generation_prompt=f"Rule: {json.dumps(rule_dict)}\nTarget: {json.dumps(target_dict)}",
             generated_payload_json=payload,
             safety_review_status="approved" if is_safe else "rejected",
-            generator_model=settings.GEMINI_MODEL,
+            generator_model=settings.ANTHROPIC_MODEL,
         )
         db.add(gen_test)
         await db.flush()
@@ -551,149 +719,109 @@ async def create_rule_run(
             run.status = "REJECTED_BY_SAFETY_FILTER"
             run.ended_at = datetime.utcnow()
             run.notes = f"Safety filter: {safety_reason}"
-            run.execution_log = "\n".join(execution_log_parts)
+            run.execution_log = "\n".join(
+                execution_log_parts + [f"Safety validation failed: {safety_reason}"]
+            )
             await db.flush()
             await db.refresh(run)
             return run
 
-        execution_log_parts.append("Safety validation: PASSED")
-
-        # Step 4: execute
-        execution_path = _choose_rule_execution_path(target, payload)
-        execution_log_parts.append(f"Execution path selected: {execution_path}")
-
-        if execution_path == "caldera":
-            caldera = CalderaClient()
-            temp_ability = _build_temp_caldera_ability_payload(rule, target, payload)
-            created_ability = await caldera.create_ability(temp_ability)
-            ability_id = (
-                created_ability.get("ability_id")
-                or created_ability.get("id")
-                or temp_ability["ability_id"]
-            )
-            execution_log_parts.append(f"Temporary Caldera ability created: {ability_id}")
-
-            operation = await caldera.run_ability(
-                paw=target.caldera_paw,
-                ability_id=ability_id,
-                operation_name=f"rule-{rule.wazuh_rule_id}-{uuid.uuid4().hex[:8]}",
-            )
-            op_id = operation.get("id") or operation.get("operation_id", "")
-            execution_log_parts.append(f"Caldera operation started: {op_id}")
-
-            final_op = await caldera.wait_for_operation(
-                op_id,
-                timeout_seconds=settings.DETECTION_WINDOW_SECONDS + 30,
-            )
-            execution_log_parts.append(
-                f"Caldera operation final state: {final_op.get('state') if final_op else 'unknown'}"
-            )
-
-            deleted = await caldera.delete_ability(ability_id)
-            execution_log_parts.append(
-                f"Temporary Caldera ability cleanup: {'deleted' if deleted else 'left in place'}"
-            )
-
-        elif execution_path == "kali":
-            kali = KaliExecutor()
-            command = payload.get("command", "")
-            cmd_type = payload.get("type", "bash_command")
-
-            if cmd_type == "powershell_command":
-                result = kali.execute_powershell(command)
-            else:
-                result = kali.execute_command(command)
-
-            execution_log_parts.append(
-                f"Execution rc={result['returncode']}\n"
-                f"STDOUT: {result['stdout'][:1000]}\n"
-                f"STDERR: {result['stderr'][:500]}"
-            )
-
-            if not result["success"] and result["returncode"] != 0:
-                # Non-fatal: the command may still have generated the log events needed
-                execution_log_parts.append(
-                    "NOTE: command returned non-zero exit code; proceeding with Wazuh check."
-                )
-
-        else:
-            run.status = "ENV_NOT_COMPATIBLE"
-            run.ended_at = datetime.utcnow()
-            run.notes = (
-                "No valid execution path is available for this generated payload. "
-                "Host-local rule tests require a Caldera pawn, while Kali is reserved "
-                "for external recon-style commands."
-            )
-            run.execution_log = "\n".join(execution_log_parts)
-            await db.flush()
-            await db.refresh(run)
-            return run
-
-        # Step 5: wait detection window
-        await asyncio.sleep(settings.DETECTION_WINDOW_SECONDS)
-
-        # Step 6: query Wazuh
-        wazuh = WazuhClient()
-        end_time = datetime.utcnow()
-        agent_name = target.wazuh_agent_name or target.name
-
-        # Build expected detection spec from rule
-        expected_detection: dict[str, Any] = {
-            "strategy": "rule_exact",
-            "rule_id": rule.wazuh_rule_id,
-            "partial_rule_ids": [],
-        }
-        if rule.groups_json:
-            expected_detection["groups"] = rule.groups_json
-
-        alerts = await wazuh.get_alerts(
-            agent_name=agent_name,
-            start_time=execution_start,
-            end_time=end_time,
-            rule_ids=[rule.wazuh_rule_id],
-        )
-        execution_log_parts.append(f"Wazuh alerts found: {len(alerts)}")
-
-        # Step 7: evaluate
-        status = evaluate_alerts(run, alerts, expected_detection)
-
-        detection_delay: float | None = None
-        if status in ("DETECTED", "PARTIAL") and alerts:
-            first_ts_str = alerts[0].get("timestamp")
-            if first_ts_str:
-                try:
-                    first_ts = datetime.fromisoformat(first_ts_str.replace("Z", "+00:00"))
-                    detection_delay = (first_ts - execution_start).total_seconds()
-                except (ValueError, TypeError):
-                    pass
-
-        run.status = status
-        run.ended_at = end_time
-        run.detection_delay_seconds = detection_delay
-        run.execution_log = "\n".join(execution_log_parts)
-        await db.flush()
-
-        # Persist alerts
-        await _persist_alerts(run.id, alerts, db)
-
-        # Update KPIs
-        await update_rule_kpi(
-            rule_id=rule_id,
-            run_status=status,
-            detection_delay=detection_delay,
+        await _execute_rule_payload(
+            run=run,
+            rule=rule,
+            target=target,
+            payload=payload,
             db=db,
+            execution_log_parts=execution_log_parts,
+            execution_start=execution_start,
         )
-        if rule.mapped_technique:
-            await update_technique_kpi(
-                technique_id=rule.mapped_technique,
-                tactic=None,
-                run_status=status,
-                detection_delay=detection_delay,
-                db=db,
-            )
 
     except Exception as exc:
         logger.error("Rule run failed: %s", exc, exc_info=True)
+        run.status = "EXECUTION_FAILED"
+        run.ended_at = datetime.utcnow()
+        run.notes = str(exc)
+        run.execution_log = "\n".join(execution_log_parts) + f"\nERROR: {exc}"
+        await db.flush()
+
+    await db.refresh(run)
+    return run
+
+
+async def create_rule_run_from_generated_test(
+    generated_test_id: int,
+    db: AsyncSession,
+) -> Run:
+    from app.ai.safety_validator import validate_payload
+    from app.services.rule import get_rule_by_id
+    from app.services.target import get_target_by_id
+
+    generated_test = await db.get(GeneratedTest, generated_test_id)
+    if not generated_test:
+        raise ValueError(f"Generated test {generated_test_id} not found.")
+    if generated_test.safety_review_status == "rejected":
+        raise ValueError(f"Generated test {generated_test_id} has already been rejected.")
+
+    rule = await get_rule_by_id(generated_test.rule_id, db)
+    if not rule:
+        raise ValueError(f"Rule {generated_test.rule_id} not found.")
+
+    target = await get_target_by_id(generated_test.target_id, db)
+    if not target:
+        raise ValueError(f"Target {generated_test.target_id} not found.")
+
+    run = await _create_rule_run_record(rule.id, target.id, db)
+    execution_log_parts = [
+        f"Using queued generated test #{generated_test_id}.",
+        f"Initial review status: {generated_test.safety_review_status}.",
+    ]
+    execution_start = datetime.utcnow()
+
+    try:
+        payload = dict(generated_test.generated_payload_json or {})
+        is_safe, safety_reason = validate_payload(payload)
+        payload = _apply_payload_safety_notes(payload, is_safe=is_safe, reason=safety_reason)
+
+        if not is_safe:
+            payload["reviewed_by"] = str(payload.get("reviewed_by", "")).strip() or "operator"
+            payload["reviewed_at"] = datetime.utcnow().isoformat()
+            generated_test.generated_payload_json = payload
+            generated_test.safety_review_status = "rejected"
+            run.status = "REJECTED_BY_SAFETY_FILTER"
+            run.ended_at = datetime.utcnow()
+            run.notes = f"Safety filter: {safety_reason}"
+            run.execution_log = "\n".join(
+                execution_log_parts + [f"Safety validation failed: {safety_reason}"]
+            )
+            await db.flush()
+            await db.refresh(run)
+            return run
+
+        if generated_test.safety_review_status == "pending":
+            generated_test.safety_review_status = "approved"
+            payload["reviewed_by"] = str(payload.get("reviewed_by", "")).strip() or "operator"
+            payload["reviewed_at"] = datetime.utcnow().isoformat()
+            execution_log_parts.append(
+                "Pending review promoted to approved by operator-run action."
+            )
+        else:
+            execution_log_parts.append("Using previously approved generated payload.")
+
+        generated_test.generated_payload_json = payload
+        await db.flush()
+
+        await _execute_rule_payload(
+            run=run,
+            rule=rule,
+            target=target,
+            payload=payload,
+            db=db,
+            execution_log_parts=execution_log_parts,
+            execution_start=execution_start,
+        )
+
+    except Exception as exc:
+        logger.error("Generated-test run failed: %s", exc, exc_info=True)
         run.status = "EXECUTION_FAILED"
         run.ended_at = datetime.utcnow()
         run.notes = str(exc)

@@ -46,7 +46,19 @@ export class TargetsListComponent implements OnInit {
       : 'bg-gray-700 text-gray-400';
   }
 
-  getReadinessCount(readiness: TargetReadiness[], targetId: number): number {
-    return readiness.find(r => r.target_id === targetId)?.compatible_scenarios ?? 0;
+  getReadiness(readiness: TargetReadiness[], targetId: number): TargetReadiness | null {
+    return readiness.find(r => r.target_id === targetId) ?? null;
+  }
+
+  getReadinessLabel(item: TargetReadiness | null): string {
+    if (!item) return 'Pending';
+    return `${Math.round(item.readiness_score * 100)}% ready`;
+  }
+
+  getReadinessClass(item: TargetReadiness | null): string {
+    const score = item?.readiness_score ?? 0;
+    if (score >= 0.8) return 'text-green-400';
+    if (score >= 0.5) return 'text-amber-400';
+    return 'text-red-400';
   }
 }

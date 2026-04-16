@@ -18,7 +18,7 @@
                 <h2 class="text-white text-xl font-bold mt-1">{{ rule.title }}</h2>
               </div>
               <span [class]="getLevelBadgeColor(rule.level)" class="text-sm px-3 py-1 rounded-full font-bold">
-                L{{ rule.level }}
+                {{ rule.level != null ? ('L' + rule.level) : 'L—' }}
               </span>
             </div>
             <p class="text-gray-300 text-sm">{{ rule.description }}</p>
@@ -104,6 +104,12 @@
             <div *ngIf="launchError" class="mb-3 bg-red-900 bg-opacity-30 border border-red-700 rounded p-3 text-red-300 text-sm">
               {{ launchError }}
             </div>
+            <div *ngIf="generateResult" class="mb-3 bg-cyan-900 bg-opacity-30 border border-cyan-700 rounded p-3 text-cyan-300 text-sm">
+              {{ generateResult }}
+            </div>
+            <div *ngIf="generateError" class="mb-3 bg-red-900 bg-opacity-30 border border-red-700 rounded p-3 text-red-300 text-sm">
+              {{ generateError }}
+            </div>
 
             <ng-container *ngIf="targets$ | async as targets">
               <label class="block text-gray-400 text-sm mb-1.5">Select Target</label>
@@ -124,10 +130,22 @@
               <span class="material-icons text-sm" [class.animate-spin]="launching">{{ launching ? 'refresh' : 'play_circle' }}</span>
               {{ launching ? 'Launching...' : 'Test Rule' }}
             </button>
+
+            <button
+              (click)="generateReviewItem()"
+              [disabled]="!selectedTargetId || generating"
+              class="w-full mt-3 flex items-center justify-center gap-2 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed text-white py-2.5 rounded-lg text-sm font-medium transition-colors"
+            >
+              <span class="material-icons text-sm" [class.animate-spin]="generating">{{ generating ? 'refresh' : 'rate_review' }}</span>
+              {{ generating ? 'Generating...' : 'Queue For Review' }}
+            </button>
           </div>
 
           <a routerLink="/runs" class="block bg-gray-800 border border-gray-700 rounded-lg p-4 hover:border-purple-500 transition-colors text-center text-purple-400 text-sm">
             View All Runs
+          </a>
+          <a routerLink="/review-queue" class="block bg-gray-800 border border-gray-700 rounded-lg p-4 hover:border-cyan-500 transition-colors text-center text-cyan-400 text-sm">
+            Open Review Queue
           </a>
         </div>
       </div>

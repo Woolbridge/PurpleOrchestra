@@ -2,10 +2,10 @@ export interface Scenario {
   id: number;
   scenario_code: string;
   name: string;
-  description: string;
-  technique_id: string;
-  tactic: string;
-  platform: string;
+  description: string | null;
+  technique_id: string | null;
+  tactic: string | null;
+  platform: string | null;
   executor_type: 'caldera' | 'kali' | 'script';
   requirements: Record<string, unknown>;
   execution_payload: Record<string, unknown>;

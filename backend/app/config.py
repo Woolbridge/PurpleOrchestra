@@ -19,8 +19,11 @@ class Settings(BaseSettings):
     KALI_PASSWORD: str = ""
     KALI_PORT: int = 22
 
-    GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-2.5-pro"
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-sonnet-4-6"
+    ANTHROPIC_BASE_URL: str = ""
+    ANTHROPIC_AUTH_TOKEN: str = ""
+    ORCHESTRATOR_MAX_TOKENS: int = 1024
 
     # Validation window in seconds (how long to wait after execution before querying Wazuh)
     DETECTION_WINDOW_SECONDS: int = 30

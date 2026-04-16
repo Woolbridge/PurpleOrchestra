@@ -1,0 +1,46 @@
+{
+  "id": "703122837051",
+  "title": "hey",
+  "created_at": "2026-04-15T12:59:18.377924Z",
+  "updated_at": "2026-04-15T13:17:10.805588Z",
+  "messages": [
+    {
+      "id": "6364df3b649f420a8fc0e4d855f5410f",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T13:15:02.044986Z",
+      "toolCalls": []
+    },
+    {
+      "id": "eee25049a26b482dbb6a39028d7155df",
+      "role": "error",
+      "content": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 1024 tokens, but can only afford 722. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account', 'code': 402, 'metadata': {'provider_name': None}}, 'user_id': 'user_38ZyBYvtCvFLFk9jJOTDFcKceR8'}",
+      "timestamp": "2026-04-15T13:15:02.483108Z",
+      "toolCalls": []
+    },
+    {
+      "id": "b3eb38209a974e8b98cf31b442cd948a",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T13:17:10.462801Z",
+      "toolCalls": []
+    },
+    {
+      "id": "622a943b645746988b401a4bb41cc972",
+      "role": "error",
+      "content": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 1024 tokens, but can only afford 897. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account', 'code': 402, 'metadata': {'provider_name': None}}, 'user_id': 'user_375J3CW1vvYP1ojaNzEYC7Ttwl4'}",
+      "timestamp": "2026-04-15T13:17:10.805588Z",
+      "toolCalls": []
+    }
+  ],
+  "model_messages": [
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    }
+  ]
+}

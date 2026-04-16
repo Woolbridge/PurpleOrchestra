@@ -2,28 +2,39 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ApiService } from './api.service';
 import { GeneratedTest } from '../models/generated-test.model';
+import { Run } from '../models/run.model';
 
 export interface AiDecideRequest {
-  rule_id: number;
-  target_id: number;
-  context?: Record<string, unknown>;
+  targets: Array<Record<string, unknown>>;
+  scenarios: Array<Record<string, unknown>>;
+  rules: Array<Record<string, unknown>>;
+  kpis?: Record<string, unknown>;
+  recent_runs?: Array<Record<string, unknown>>;
 }
 
 export interface AiDecideResponse {
-  decision: string;
-  reasoning: string;
-  suggested_scenario_id?: number;
+  mode: 'scenario' | 'rule';
+  scenario_id?: string | null;
+  rule_id?: string | null;
+  target_id?: string | null;
+  reason: string;
 }
 
 export interface GenerateRuleTestRequest {
-  rule_id: number;
-  target_id: number;
+  rule_id?: number;
+  target_id?: number;
+  rule: Record<string, unknown>;
+  target: Record<string, unknown>;
+  constraints?: Record<string, unknown>;
 }
 
 export interface GenerateTempAbilityRequest {
-  technique_id: string;
-  platform: string;
+  name: string;
   description: string;
+  technique_id: string;
+  command: string;
+  platform?: string;
+  executor?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -52,5 +63,9 @@ export class AiService {
 
   rejectTest(id: number, reason?: string): Observable<GeneratedTest> {
     return this.api.put<GeneratedTest>(`/api/generated-tests/${id}/reject`, { reason });
+  }
+
+  approveAndRunTest(id: number): Observable<Run> {
+    return this.api.post<Run>(`/api/generated-tests/${id}/run`, {});
   }
 }

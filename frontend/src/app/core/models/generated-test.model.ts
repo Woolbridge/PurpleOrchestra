@@ -10,6 +10,6 @@ export interface GeneratedTest {
   reviewed_by: string | null;
   reviewed_at: string | null;
   created_at: string;
-  rule_title?: string;
-  target_name?: string;
+  rule_title?: string | null;
+  target_name?: string | null;
 }

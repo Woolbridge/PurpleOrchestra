@@ -114,8 +114,8 @@ export class CampaignBuilderComponent implements OnInit {
     if (!this.campaign) return;
     this.launching = true;
     this.campaignsService.launch(this.campaign.id).subscribe({
-      next: () => {
-        this.success = 'Campaign launched!';
+      next: (result) => {
+        this.success = result.message || 'Campaign launched!';
         this.launching = false;
       },
       error: (e) => {

@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/services/runs.service.ts"],
-  "sourcesContent": ["import { Injectable, inject } from '@angular/core';\nimport { Observable } from 'rxjs';\nimport { ApiService } from './api.service';\nimport { Run } from '../models/run.model';\n\n@Injectable({ providedIn: 'root' })\nexport class RunsService {\n  private api = inject(ApiService);\n\n  getAll(): Observable<Run[]> {\n    return this.api.get<Run[]>('/api/runs');\n  }\n\n  getById(id: number): Observable<Run> {\n    return this.api.get<Run>(`/api/runs/${id}`);\n  }\n\n  runScenario(scenarioId: number, targetId: number): Observable<Run> {\n    return this.api.post<Run>(`/api/runs/scenario/${scenarioId}/target/${targetId}`, {});\n  }\n\n  runRule(ruleId: number, targetId: number): Observable<Run> {\n    return this.api.post<Run>(`/api/runs/rule/${ruleId}/target/${targetId}`, {});\n  }\n}\n"],
-  "mappings": ";;;;;;;;;AAMM,IAAO,cAAP,MAAO,aAAW;EADxB,cAAA;AAEU,SAAA,MAAM,OAAO,UAAU;;EAE/B,SAAM;AACJ,WAAO,KAAK,IAAI,IAAW,WAAW;EACxC;EAEA,QAAQ,IAAU;AAChB,WAAO,KAAK,IAAI,IAAS,aAAa,EAAE,EAAE;EAC5C;EAEA,YAAY,YAAoB,UAAgB;AAC9C,WAAO,KAAK,IAAI,KAAU,sBAAsB,UAAU,WAAW,QAAQ,IAAI,CAAA,CAAE;EACrF;EAEA,QAAQ,QAAgB,UAAgB;AACtC,WAAO,KAAK,IAAI,KAAU,kBAAkB,MAAM,WAAW,QAAQ,IAAI,CAAA,CAAE;EAC7E;;;uBAjBW,cAAW;IAAA;EAAA;;4EAAX,cAAW,SAAX,aAAW,WAAA,YADE,OAAM,CAAA;EAAA;;",
-  "names": []
-}

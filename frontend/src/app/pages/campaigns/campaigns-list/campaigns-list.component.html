@@ -29,7 +29,7 @@
             </div>
             <p class="text-gray-400 text-sm mb-3">{{ campaign.description }}</p>
             <div class="flex items-center gap-4 text-xs text-gray-500">
-              <span>{{ campaign.items?.length || 0 }} items</span>
+              <span>{{ campaign.items.length }} items</span>
               <span>Created {{ campaign.created_at | date:'mediumDate' }}</span>
               <span *ngIf="campaign.started_at">Started {{ campaign.started_at | date:'medium' }}</span>
             </div>

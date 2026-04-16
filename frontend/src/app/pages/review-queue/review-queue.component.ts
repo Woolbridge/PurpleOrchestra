@@ -2,11 +2,9 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { Observable, of, BehaviorSubject } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { AiService } from '../../core/services/ai.service';
-import { RulesService } from '../../core/services/rules.service';
-import { TargetsService } from '../../core/services/targets.service';
 import { GeneratedTest } from '../../core/models/generated-test.model';
 
 @Component({
@@ -17,13 +15,12 @@ import { GeneratedTest } from '../../core/models/generated-test.model';
 })
 export class ReviewQueueComponent implements OnInit {
   private aiService = inject(AiService);
-  private rulesService = inject(RulesService);
-  private targetsService = inject(TargetsService);
 
   tests: GeneratedTest[] = [];
   loading = true;
   error = '';
   success = '';
+  successRunId: number | null = null;
   processingId: number | null = null;
   rejectReason = '';
   rejectingId: number | null = null;
@@ -48,6 +45,7 @@ export class ReviewQueueComponent implements OnInit {
   approve(test: GeneratedTest): void {
     this.processingId = test.id;
     this.success = '';
+    this.successRunId = null;
     this.error = '';
     this.aiService.approveTest(test.id).subscribe({
       next: () => {
@@ -75,6 +73,7 @@ export class ReviewQueueComponent implements OnInit {
   confirmReject(test: GeneratedTest): void {
     this.processingId = test.id;
     this.success = '';
+    this.successRunId = null;
     this.error = '';
     this.aiService.rejectTest(test.id, this.rejectReason).subscribe({
       next: () => {
@@ -85,6 +84,26 @@ export class ReviewQueueComponent implements OnInit {
       },
       error: (e) => {
         this.error = e?.error?.detail || 'Failed to reject';
+        this.processingId = null;
+      }
+    });
+  }
+
+  approveAndRun(test: GeneratedTest): void {
+    this.processingId = test.id;
+    this.success = '';
+    this.successRunId = null;
+    this.error = '';
+    this.aiService.approveAndRunTest(test.id).subscribe({
+      next: (run) => {
+        this.success = `Run #${run.id} finished with status ${run.status}.`;
+        this.successRunId = run.id;
+        this.tests = this.tests.filter(t => t.id !== test.id);
+        this.processingId = null;
+        this.rejectingId = null;
+      },
+      error: (e) => {
+        this.error = e?.error?.detail || 'Failed to approve and run';
         this.processingId = null;
       }
     });

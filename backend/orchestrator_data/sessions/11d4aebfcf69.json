@@ -1,0 +1,138 @@
+{
+  "id": "11d4aebfcf69",
+  "title": "hey",
+  "created_at": "2026-04-15T12:56:52.374458Z",
+  "updated_at": "2026-04-15T13:56:26.609236Z",
+  "messages": [
+    {
+      "id": "135f75aa71a04c549c5215f18c9b3fe8",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T12:59:19.667820Z",
+      "toolCalls": []
+    },
+    {
+      "id": "4a8432ce980a407792d149ecd00a9cae",
+      "role": "error",
+      "content": "The orchestrator AI key was rejected by the provider. Open the orchestrator settings to switch provider, API key, or model, then reconnect and try again. Provider said: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011Ca5bcGMwZh6QMrfVpwjMr'}",
+      "timestamp": "2026-04-15T12:59:20.033359Z",
+      "toolCalls": []
+    },
+    {
+      "id": "658c92ddee064e41beb95560516a41ba",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T13:02:05.443594Z",
+      "toolCalls": []
+    },
+    {
+      "id": "1666456ea643472e812e4eb1f882c716",
+      "role": "error",
+      "content": "Error code: 401 - {'error': {'message': 'Missing Authentication header', 'code': 401}}",
+      "timestamp": "2026-04-15T13:02:05.628760Z",
+      "toolCalls": []
+    },
+    {
+      "id": "511a9c9fbb524d709158bb873e20e096",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T13:03:36.975846Z",
+      "toolCalls": []
+    },
+    {
+      "id": "2c15ff66a40046cab007a952bed543a1",
+      "role": "error",
+      "content": "Error code: 401 - {'error': {'message': 'Missing Authentication header', 'code': 401}}",
+      "timestamp": "2026-04-15T13:03:37.081516Z",
+      "toolCalls": []
+    },
+    {
+      "id": "8df7a0efbdbc48fba4b1e1dcd299ac09",
+      "role": "user",
+      "content": "test",
+      "timestamp": "2026-04-15T13:04:04.063631Z",
+      "toolCalls": []
+    },
+    {
+      "id": "6eb164139ec34348a4ce6005f0f6934a",
+      "role": "error",
+      "content": "The orchestrator AI key was rejected by the provider. Open the orchestrator settings to switch provider, API key, or model, then reconnect and try again. Provider said: Error code: 401 - {'type': 'error', 'error': {'type': 'authentication_error', 'message': 'invalid x-api-key'}, 'request_id': 'req_011Ca5byDpEY4tZTf7BnwLD4'}",
+      "timestamp": "2026-04-15T13:04:04.285117Z",
+      "toolCalls": []
+    },
+    {
+      "id": "9b9c33087b8543ca9de7aa3101591bef",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-15T13:20:21.187981Z",
+      "toolCalls": []
+    },
+    {
+      "id": "1ab02ab213f443bf9f8a99e7fd4ccc9b",
+      "role": "assistant",
+      "content": "Hello! 👋\n\nI'm your purple team orchestration assistant. I'm here to help you run authorized attack simulations and validate Wazuh detection rules in your lab environment.\n\nI can help you:\n- **Execute ATT&CK techniques** using Caldera agents on your target machines\n- **Run network reconnaissance** from the Kali Linux attack node (nmap, nuclei, etc.)\n- **Query Wazuh alerts** to verify if attacks were detected\n- **Analyze detection coverage** and suggest improvements\n\nWhat would you like to test today? Some examples:\n- \"Show me available Caldera agents\"\n- \"Run a discovery technique on a Windows host\"\n- \"Scan a target with nmap from Kali\"\n- \"Check recent Wazuh alerts\"\n\nLet me know what you'd like to do! 🔍",
+      "timestamp": "2026-04-15T13:20:29.900705Z",
+      "toolCalls": []
+    },
+    {
+      "id": "b64073a1506340adaf7fa3cee3e66864",
+      "role": "user",
+      "content": "que peux tu faire ?",
+      "timestamp": "2026-04-15T13:56:18.986074Z",
+      "toolCalls": []
+    },
+    {
+      "id": "662e3c0a352048c98b85b61238a9c224",
+      "role": "assistant",
+      "content": "Bonjour! Je suis un assistant d'orchestration purple team. Voici ce que je peux faire pour vous :\n\n## 🎯 Mes Capacités\n\n### 1. **Caldera (Émulation d'adversaires)**\n- Lister les agents connectés (Windows/Linux)\n- Afficher les techniques ATT&CK disponibles\n- Exécuter des techniques sur des machines cibles\n- Simuler des attaques réalistes\n\n### 2. **Kali Linux (Reconnaissance réseau)**\n- Scanner des réseaux avec nmap\n- Tester des vulnérabilités avec nuclei, nettacker\n- Exécuter des commandes de reconnaissance (curl, dig, whois)\n- Effectuer des tests d'intrusion réseau\n\n### 3. **Wazuh (Vérification de détection)**\n- Rechercher les alertes de sécurité récentes\n- Vérifier si les attaques ont été détectées\n- Analyser la couverture de détection\n- Identifier les lacunes de surveillance\n\n## 🚀 Exemples de commandes\n\n- \"Montre-moi les agents disponibles\"\n- \"Liste les techniques de découverte\"\n- \"Scanne 192.168.1.0/24 avec nmap\"\n- \"Vérifie les alertes Wazuh des 10 dernières minutes\"\n- \"Exécute une technique de reconnaissance sur un agent Windows\"\n\n**Que souhaitez-vous tester aujourd'hui ?** 🔐",
+      "timestamp": "2026-04-15T13:56:26.609236Z",
+      "toolCalls": []
+    }
+  ],
+  "model_messages": [
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "user",
+      "content": "test"
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Hello! 👋\n\nI'm your purple team orchestration assistant. I'm here to help you run authorized attack simulations and validate Wazuh detection rules in your lab environment.\n\nI can help you:\n- **Execute ATT&CK techniques** using Caldera agents on your target machines\n- **Run network reconnaissance** from the Kali Linux attack node (nmap, nuclei, etc.)\n- **Query Wazuh alerts** to verify if attacks were detected\n- **Analyze detection coverage** and suggest improvements\n\nWhat would you like to test today? Some examples:\n- \"Show me available Caldera agents\"\n- \"Run a discovery technique on a Windows host\"\n- \"Scan a target with nmap from Kali\"\n- \"Check recent Wazuh alerts\"\n\nLet me know what you'd like to do! 🔍",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "que peux tu faire ?"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Bonjour! Je suis un assistant d'orchestration purple team. Voici ce que je peux faire pour vous :\n\n## 🎯 Mes Capacités\n\n### 1. **Caldera (Émulation d'adversaires)**\n- Lister les agents connectés (Windows/Linux)\n- Afficher les techniques ATT&CK disponibles\n- Exécuter des techniques sur des machines cibles\n- Simuler des attaques réalistes\n\n### 2. **Kali Linux (Reconnaissance réseau)**\n- Scanner des réseaux avec nmap\n- Tester des vulnérabilités avec nuclei, nettacker\n- Exécuter des commandes de reconnaissance (curl, dig, whois)\n- Effectuer des tests d'intrusion réseau\n\n### 3. **Wazuh (Vérification de détection)**\n- Rechercher les alertes de sécurité récentes\n- Vérifier si les attaques ont été détectées\n- Analyser la couverture de détection\n- Identifier les lacunes de surveillance\n\n## 🚀 Exemples de commandes\n\n- \"Montre-moi les agents disponibles\"\n- \"Liste les techniques de découverte\"\n- \"Scanne 192.168.1.0/24 avec nmap\"\n- \"Vérifie les alertes Wazuh des 10 dernières minutes\"\n- \"Exécute une technique de reconnaissance sur un agent Windows\"\n\n**Que souhaitez-vous tester aujourd'hui ?** 🔐",
+          "type": "text"
+        }
+      ]
+    }
+  ]
+}
