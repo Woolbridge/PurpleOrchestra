@@ -282,6 +282,7 @@
         <span class="mb-2 block text-sm font-medium text-gray-200">Provider</span>
         <select
           [(ngModel)]="settingsForm.provider"
+          (ngModelChange)="onProviderChange()"
           class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
         >
           <option *ngFor="let option of settingsSummary?.available_providers || []" [value]="option.value">
@@ -292,12 +293,21 @@
 
       <label class="block">
         <span class="mb-2 block text-sm font-medium text-gray-200">Model</span>
+        <select
+          *ngIf="modelsForCurrentProvider.length > 0; else modelFreeText"
+          [(ngModel)]="settingsForm.model"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
+        >
+          <option *ngFor="let m of modelsForCurrentProvider" [value]="m.value">{{ m.label }}</option>
+        </select>
+        <ng-template #modelFreeText>
         <input
           [(ngModel)]="settingsForm.model"
           type="text"
-          placeholder="claude-sonnet-4-6"
+          placeholder="model-name"
           class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none focus:ring-1 focus:ring-purple-600"
         />
+        </ng-template>
       </label>
 
       <label class="block">

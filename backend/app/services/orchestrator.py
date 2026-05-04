@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import anthropic
+import openai
 
 from app.ai.safety_validator import validate_payload
 from app.config import settings
@@ -41,7 +42,10 @@ from app.services.orchestrator_store import (
 )
 
 logger = logging.getLogger(__name__)
-OPENROUTER_ANTHROPIC_BASE_URL = "https://openrouter.ai/api"
+OPENROUTER_ANTHROPIC_BASE_URL = "https://openrouter.ai/api/v1"
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+NVIDIA_NIM_BASE_URL = "https://integrate.api.nvidia.com/v1"
+_OPENAI_COMPAT_PROVIDERS = frozenset({"gemini", "nvidia_nim"})
 
 _SYSTEM_PROMPT = """You are an AI-powered purple team orchestration assistant for a Wazuh security platform.
 Your job is to coordinate authorized attack emulations to validate Wazuh detection rules.
@@ -63,6 +67,13 @@ Your job is to coordinate authorized attack emulations to validate Wazuh detecti
 - After executing an attack, always check Wazuh alerts to confirm detection
 - Report detection status clearly (detected / missed / partial)
 - Suggest improvements if detection was missed
+
+## Custom Ability Creation
+- If no existing Caldera ability matches the scenario, use caldera_create_ability to build one on the fly
+- Write minimal, targeted commands — prefer single-line commands; avoid destructive actions unless explicitly asked
+- Always clean up ad-hoc abilities with caldera_delete_ability after the operation completes
+- Match platform to the agent: linux agents use sh, windows agents use psh (PowerShell)
+- Workflow: caldera_create_ability → caldera_run_ability → wazuh_search_alerts → caldera_delete_ability
 
 ## Safety Rules
 - Never execute commands blocked by the safety filter - report the block to the operator
@@ -196,6 +207,82 @@ def _make_tools() -> list[dict[str, Any]]:
                 "required": [],
             },
         },
+        {
+            "name": "caldera_create_ability",
+            "description": (
+                "Create a custom Caldera ability with a specific shell command. "
+                "Use this when no existing ability fits the attack scenario — write the command yourself. "
+                "Returns the ability_id which can then be passed to caldera_run_ability. "
+                "Always clean up ad-hoc abilities with caldera_delete_ability after the operation."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "Short descriptive ability name",
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "What this ability does",
+                    },
+                    "tactic": {
+                        "type": "string",
+                        "description": "MITRE ATT&CK tactic (e.g. 'discovery', 'execution', 'persistence', 'collection')",
+                    },
+                    "technique_id": {
+                        "type": "string",
+                        "description": "MITRE ATT&CK technique ID (e.g. T1082)",
+                    },
+                    "technique_name": {
+                        "type": "string",
+                        "description": "MITRE ATT&CK technique name (e.g. System Information Discovery)",
+                    },
+                    "platform": {
+                        "type": "string",
+                        "enum": ["linux", "windows"],
+                        "description": "Target agent platform",
+                    },
+                    "command": {
+                        "type": "string",
+                        "description": "Shell command to execute. Use sh syntax for linux, psh (PowerShell) for windows.",
+                    },
+                },
+                "required": ["name", "tactic", "technique_id", "technique_name", "platform", "command"],
+            },
+        },
+        {
+            "name": "caldera_delete_ability",
+            "description": (
+                "Delete a custom ability from Caldera. "
+                "Call this after running ad-hoc abilities created with caldera_create_ability."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "ability_id": {
+                        "type": "string",
+                        "description": "Ability UUID to delete",
+                    },
+                },
+                "required": ["ability_id"],
+            },
+        },
+    ]
+
+
+def _make_oai_tools() -> list[dict[str, Any]]:
+    """Convert Anthropic tool declarations to OpenAI function-calling format."""
+    return [
+        {
+            "type": "function",
+            "function": {
+                "name": t["name"],
+                "description": t["description"],
+                "parameters": t["input_schema"],
+            },
+        }
+        for t in _make_tools()
     ]
 
 
@@ -208,13 +295,19 @@ def _resolve_provider_config(runtime: RuntimeOrchestratorSettings) -> tuple[dict
 
     if runtime.provider == "openrouter":
         return {
-            "auth_token": api_key,
+            "api_key": api_key,
             "base_url": OPENROUTER_ANTHROPIC_BASE_URL,
             "default_headers": {
                 "HTTP-Referer": "http://localhost:4200",
                 "X-Title": "Purple Team Platform Orchestrator",
             },
         }, True
+
+    if runtime.provider == "gemini":
+        return {"api_key": api_key, "base_url": GEMINI_BASE_URL}, False
+
+    if runtime.provider == "nvidia_nim":
+        return {"api_key": api_key, "base_url": NVIDIA_NIM_BASE_URL}, False
 
     return {"api_key": api_key}, False
 
@@ -333,6 +426,39 @@ async def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         ok = await loop.run_in_executor(None, executor.health_check)
         return {"status": "ok" if ok else "unreachable", "host": f"{settings.KALI_HOST}:{settings.KALI_PORT}"}
 
+    if name == "caldera_create_ability":
+        platform = str(args["platform"]).lower()
+        executor_name = "psh" if platform == "windows" else "sh"
+        payload = {
+            "name": str(args["name"]),
+            "description": str(args.get("description") or args["name"]),
+            "tactic": str(args["tactic"]),
+            "technique_id": str(args["technique_id"]),
+            "technique_name": str(args["technique_name"]),
+            "executors": [
+                {
+                    "name": executor_name,
+                    "platform": platform,
+                    "command": str(args["command"]),
+                }
+            ],
+        }
+        client = CalderaClient()
+        result = await client.create_ability(payload)
+        return {
+            "ability_id": result.get("ability_id"),
+            "name": result.get("name"),
+            "tactic": result.get("tactic"),
+            "platform": platform,
+            "executor": executor_name,
+            "note": "Use caldera_run_ability with this ability_id, then caldera_delete_ability to clean up.",
+        }
+
+    if name == "caldera_delete_ability":
+        client = CalderaClient()
+        ok = await client.delete_ability(str(args["ability_id"]))
+        return {"deleted": ok, "ability_id": args["ability_id"]}
+
     raise ValueError(f"Unknown tool: {name}")
 
 
@@ -347,10 +473,17 @@ class OrchestratorSession:
     def __init__(self, session_id: str | None = None) -> None:
         runtime_settings = load_runtime_settings()
         client_kwargs, use_openrouter = _resolve_provider_config(runtime_settings)
-        self._client = anthropic.AsyncAnthropic(**client_kwargs)
         self.provider = runtime_settings.provider
+        self._is_oai_compat = self.provider in _OPENAI_COMPAT_PROVIDERS
         self._model = _resolve_model_name(runtime_settings.model, use_openrouter)
         self._tools = _make_tools()
+
+        if self._is_oai_compat:
+            self._ant_client: anthropic.AsyncAnthropic | None = None
+            self._oai_client: openai.AsyncOpenAI | None = openai.AsyncOpenAI(**client_kwargs)
+        else:
+            self._ant_client = anthropic.AsyncAnthropic(**client_kwargs)
+            self._oai_client = None
 
         payload = get_session(session_id) if session_id else None
         if session_id and payload is None:
@@ -361,6 +494,7 @@ class OrchestratorSession:
         self.title = str(payload.get("title") or DEFAULT_SESSION_TITLE)
         self.created_at = str(payload.get("created_at") or "")
         self._messages: list[dict[str, Any]] = list(payload.get("model_messages") or [])
+        self._oai_messages: list[dict[str, Any]] = list(payload.get("oai_messages") or [])
         self._chat_messages: list[dict[str, Any]] = list(payload.get("messages") or [])
 
     @property
@@ -430,6 +564,7 @@ class OrchestratorSession:
             "created_at": self.created_at,
             "messages": self._chat_messages,
             "model_messages": self._messages,
+            "oai_messages": self._oai_messages,
         })
 
     async def process_message(
@@ -437,18 +572,17 @@ class OrchestratorSession:
         user_message: str,
     ) -> AsyncGenerator[dict[str, Any], None]:
         """
-        Send a user message and yield real-time events as Claude responds and
-        calls tools.
+        Send a user message and yield real-time events as the model responds and
+        calls tools. Routes to Anthropic SDK or OpenAI-compatible SDK based on provider.
         """
         yield {"type": "thinking"}
 
         self._maybe_update_title_from(user_message)
         self._append_chat_message("user", user_message)
-        self._messages.append({"role": "user", "content": user_message})
         self._persist_session()
 
         try:
-            response = None
+            text = ""
             assistant_chat: dict[str, Any] | None = None
 
             def ensure_assistant_chat() -> dict[str, Any]:
@@ -457,89 +591,173 @@ class OrchestratorSession:
                     assistant_chat = self._append_chat_message("assistant", "", tool_calls=[])
                 return assistant_chat
 
-            for _ in range(10):
-                response = await self._client.messages.create(
-                    model=self._model,
-                    system=_SYSTEM_PROMPT,
-                    messages=self._messages,
-                    tools=self._tools,
-                    max_tokens=settings.ORCHESTRATOR_MAX_TOKENS,
-                    temperature=0.3,
-                )
-
-                self._messages.append({
-                    "role": "assistant",
-                    "content": self._serialize_response_blocks(response.content),
-                })
-
-                if response.stop_reason != "tool_use":
-                    break
-
-                tool_result_content: list[dict[str, Any]] = []
-
-                for block in response.content:
-                    if block.type != "tool_use":
-                        continue
-
-                    call_id = block.id
-                    name = block.name
-                    args = block.input or {}
-
-                    assistant_message = ensure_assistant_chat()
-                    tool_call = {
-                        "callId": call_id,
-                        "name": name,
-                        "args": args,
-                        "status": "calling",
-                        "expanded": False,
-                    }
-                    assistant_message["toolCalls"].append(tool_call)
-                    self._persist_session()
-
-                    yield {"type": "tool_call", "call_id": call_id, "name": name, "args": args}
-
-                    try:
-                        result = await _dispatch_tool(name, args)
-                        tool_call["result"] = result
-                        tool_call["success"] = True
-                        tool_call["status"] = "done"
-                        yield {
-                            "type": "tool_result",
-                            "call_id": call_id,
-                            "name": name,
-                            "success": True,
-                            "output": result,
-                        }
-                        tool_result_content.append({
-                            "type": "tool_result",
-                            "tool_use_id": call_id,
-                            "content": json.dumps(result, default=str),
-                        })
-                    except Exception as exc:
-                        err = str(exc)
-                        logger.warning("Tool %s failed: %s", name, err)
-                        tool_call["result"] = err
-                        tool_call["success"] = False
-                        tool_call["status"] = "error"
-                        yield {
-                            "type": "tool_result",
-                            "call_id": call_id,
-                            "name": name,
-                            "success": False,
-                            "output": err,
-                        }
-                        tool_result_content.append({
-                            "type": "tool_result",
-                            "tool_use_id": call_id,
-                            "content": json.dumps({"error": err}),
-                            "is_error": True,
-                        })
-                    self._persist_session()
-
-                self._messages.append({"role": "user", "content": tool_result_content})
+            if self._is_oai_compat:
+                # ── OpenAI-compatible path (Gemini, NVIDIA NIM) ──────────────
+                assert self._oai_client is not None
+                self._oai_messages.append({"role": "user", "content": user_message})
                 self._persist_session()
+                oai_tools = _make_oai_tools()
+                oai_response = None
 
-            text = self._extract_text(response.content if response else [])
+                for _ in range(10):
+                    oai_response = await self._oai_client.chat.completions.create(
+                        model=self._model,
+                        messages=[{"role": "system", "content": _SYSTEM_PROMPT}] + self._oai_messages,
+                        tools=oai_tools,
+                        tool_choice="auto",
+                        max_tokens=settings.ORCHESTRATOR_MAX_TOKENS,
+                        temperature=0.3,
+                    )
+                    choice = oai_response.choices[0]
+
+                    assistant_msg: dict[str, Any] = {
+                        "role": "assistant",
+                        "content": choice.message.content or "",
+                    }
+                    if choice.message.tool_calls:
+                        assistant_msg["tool_calls"] = [
+                            {
+                                "id": tc.id,
+                                "type": "function",
+                                "function": {
+                                    "name": tc.function.name,
+                                    "arguments": tc.function.arguments,
+                                },
+                            }
+                            for tc in choice.message.tool_calls
+                        ]
+                    self._oai_messages.append(assistant_msg)
+
+                    if choice.finish_reason != "tool_calls" or not choice.message.tool_calls:
+                        break
+
+                    tool_results_msgs: list[dict[str, Any]] = []
+                    for tc in choice.message.tool_calls:
+                        name = tc.function.name
+                        args: dict[str, Any] = json.loads(tc.function.arguments or "{}")
+                        call_id = tc.id
+
+                        assistant_message = ensure_assistant_chat()
+                        tool_call = {
+                            "callId": call_id,
+                            "name": name,
+                            "args": args,
+                            "status": "calling",
+                            "expanded": False,
+                        }
+                        assistant_message["toolCalls"].append(tool_call)
+                        self._persist_session()
+                        yield {"type": "tool_call", "call_id": call_id, "name": name, "args": args}
+
+                        try:
+                            result = await _dispatch_tool(name, args)
+                            tool_call["result"] = result
+                            tool_call["success"] = True
+                            tool_call["status"] = "done"
+                            yield {"type": "tool_result", "call_id": call_id, "name": name, "success": True, "output": result}
+                            tool_results_msgs.append({
+                                "role": "tool",
+                                "tool_call_id": call_id,
+                                "content": json.dumps(result, default=str),
+                            })
+                        except Exception as exc:
+                            err = str(exc)
+                            logger.warning("Tool %s failed: %s", name, err)
+                            tool_call["result"] = err
+                            tool_call["success"] = False
+                            tool_call["status"] = "error"
+                            yield {"type": "tool_result", "call_id": call_id, "name": name, "success": False, "output": err}
+                            tool_results_msgs.append({
+                                "role": "tool",
+                                "tool_call_id": call_id,
+                                "content": json.dumps({"error": err}),
+                            })
+                        self._persist_session()
+
+                    self._oai_messages.extend(tool_results_msgs)
+                    self._persist_session()
+
+                text = (oai_response.choices[0].message.content if oai_response else "") or ""
+                text = text.strip()
+
+            else:
+                # ── Anthropic path (anthropic, openrouter) ───────────────────
+                assert self._ant_client is not None
+                self._messages.append({"role": "user", "content": user_message})
+                self._persist_session()
+                ant_response = None
+
+                for _ in range(10):
+                    ant_response = await self._ant_client.messages.create(
+                        model=self._model,
+                        system=_SYSTEM_PROMPT,
+                        messages=self._messages,
+                        tools=self._tools,
+                        max_tokens=settings.ORCHESTRATOR_MAX_TOKENS,
+                        temperature=0.3,
+                    )
+
+                    self._messages.append({
+                        "role": "assistant",
+                        "content": self._serialize_response_blocks(ant_response.content),
+                    })
+
+                    if ant_response.stop_reason != "tool_use":
+                        break
+
+                    tool_result_content: list[dict[str, Any]] = []
+
+                    for block in ant_response.content:
+                        if block.type != "tool_use":
+                            continue
+
+                        call_id = block.id
+                        name = block.name
+                        args = block.input or {}
+
+                        assistant_message = ensure_assistant_chat()
+                        tool_call = {
+                            "callId": call_id,
+                            "name": name,
+                            "args": args,
+                            "status": "calling",
+                            "expanded": False,
+                        }
+                        assistant_message["toolCalls"].append(tool_call)
+                        self._persist_session()
+                        yield {"type": "tool_call", "call_id": call_id, "name": name, "args": args}
+
+                        try:
+                            result = await _dispatch_tool(name, args)
+                            tool_call["result"] = result
+                            tool_call["success"] = True
+                            tool_call["status"] = "done"
+                            yield {"type": "tool_result", "call_id": call_id, "name": name, "success": True, "output": result}
+                            tool_result_content.append({
+                                "type": "tool_result",
+                                "tool_use_id": call_id,
+                                "content": json.dumps(result, default=str),
+                            })
+                        except Exception as exc:
+                            err = str(exc)
+                            logger.warning("Tool %s failed: %s", name, err)
+                            tool_call["result"] = err
+                            tool_call["success"] = False
+                            tool_call["status"] = "error"
+                            yield {"type": "tool_result", "call_id": call_id, "name": name, "success": False, "output": err}
+                            tool_result_content.append({
+                                "type": "tool_result",
+                                "tool_use_id": call_id,
+                                "content": json.dumps({"error": err}),
+                                "is_error": True,
+                            })
+                        self._persist_session()
+
+                    self._messages.append({"role": "user", "content": tool_result_content})
+                    self._persist_session()
+
+                text = self._extract_text(ant_response.content if ant_response else [])
+
             if not text:
                 text = "Operations completed. Review the tool results above."
 
@@ -573,6 +791,16 @@ class OrchestratorSession:
                     "provider, API key, or model and then reconnect. "
                     f"Provider said: {exc}"
                 )
+            self._append_chat_message("error", message)
+            self._persist_session()
+            yield {"type": "error", "message": message}
+        except openai.AuthenticationError as exc:
+            logger.error("Orchestrator OAI auth error (session=%s): %s", self.session_id, exc)
+            message = (
+                "The API key was rejected by the provider. "
+                "Open the orchestrator settings to update your key. "
+                f"Provider said: {exc}"
+            )
             self._append_chat_message("error", message)
             self._persist_session()
             yield {"type": "error", "message": message}

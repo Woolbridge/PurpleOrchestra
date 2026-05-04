@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiService } from './api.service';
 
-export type OrchestratorProvider = 'anthropic' | 'openrouter';
+export type OrchestratorProvider = 'anthropic' | 'openrouter' | 'gemini' | 'nvidia_nim';
 export type OrchestratorMessageRole = 'user' | 'assistant' | 'system' | 'error';
 export type OrchestratorToolStatus = 'calling' | 'done' | 'error';
 
@@ -42,12 +42,18 @@ export interface ProviderOption {
   label: string;
 }
 
+export interface ModelOption {
+  value: string;
+  label: string;
+}
+
 export interface OrchestratorSettingsRead {
   provider: OrchestratorProvider;
   model: string;
   has_api_key: boolean;
   masked_api_key: string;
   available_providers: ProviderOption[];
+  available_models: Record<OrchestratorProvider, ModelOption[]>;
 }
 
 export interface OrchestratorSettingsUpdate {
@@ -59,8 +65,6 @@ export interface OrchestratorSettingsUpdate {
 @Injectable({ providedIn: 'root' })
 export class OrchestratorService {
   private api = inject(ApiService);
-
-  private readonly fallbackWsUrl = 'ws://localhost:8000/ws/orchestrator';
 
   listSessions(): Observable<OrchestratorSessionSummary[]> {
     return this.api.get<OrchestratorSessionSummary[]>('/api/orchestrator/sessions');
@@ -82,8 +86,13 @@ export class OrchestratorService {
     return this.api.put<OrchestratorSettingsRead>('/api/orchestrator/settings', body);
   }
 
+  private buildDefaultWsUrl(): string {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    return `${protocol}//${window.location.host}/ws/orchestrator`;
+  }
+
   buildWsUrl(sessionId?: string): string {
-    const baseUrl = (environment as { wsUrl?: string }).wsUrl ?? this.fallbackWsUrl;
+    const baseUrl = (environment as { wsUrl?: string }).wsUrl ?? this.buildDefaultWsUrl();
     const url = new URL(baseUrl);
     if (sessionId) {
       url.searchParams.set('session_id', sessionId);

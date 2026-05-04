@@ -42,6 +42,13 @@
     </div>
   </div>
 
+  <div *ngIf="settings?.lab_snapshot?.enabled"
+    class="rounded-lg px-4 py-3 text-sm border"
+    [class]="settings?.lab_snapshot?.configured ? 'bg-blue-900/20 border-blue-700 text-blue-200' : 'bg-amber-900/20 border-amber-700 text-amber-200'">
+    <div class="font-semibold mb-1">Lab Snapshot Reset</div>
+    <div>{{ labSnapshotNote }}</div>
+  </div>
+
   <!-- Two-Column: Launch Target + Detection Mapping -->
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
@@ -74,7 +81,7 @@
         <ng-container *ngIf="mode !== 'manual'">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent</label>
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent (Hostname / PAW)</label>
               <select [(ngModel)]="selectedAgent" (ngModelChange)="onAgentSelect()"
                 class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
                 <option value="">Refresh CALDERA first</option>
@@ -82,8 +89,8 @@
               </select>
             </div>
             <div>
-              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Agent PAW</label>
-              <input [(ngModel)]="agentPaw" placeholder="e.g. yougxk"
+              <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Resolved Agent PAW</label>
+              <input [(ngModel)]="agentPaw" placeholder="Auto-filled from the selected agent"
                 class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
             </div>
           </div>
@@ -99,11 +106,57 @@
           <div *ngIf="mode === 'ability'" class="grid grid-cols-2 gap-4">
             <div>
               <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Ability</label>
-              <select [(ngModel)]="selectedAbility" (ngModelChange)="onAbilitySelect()"
-                class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
-                <option value="">Refresh CALDERA first</option>
-                <option *ngFor="let a of abilities" [value]="a.ability_id">{{ a.display }}</option>
-              </select>
+              <!-- Searchable ability picker -->
+              <div class="relative">
+                <!-- Backdrop to close dropdown on outside click -->
+                <div *ngIf="showAbilityDropdown"
+                  class="fixed inset-0 z-40"
+                  (click)="showAbilityDropdown = false">
+                </div>
+
+                <div class="flex items-center bg-gray-900 border rounded-lg px-3 py-2 gap-2 relative z-50"
+                  [class.border-purple-500]="showAbilityDropdown"
+                  [class.border-gray-600]="!showAbilityDropdown">
+                  <span class="material-icons text-gray-500 text-base">search</span>
+                  <input
+                    [(ngModel)]="abilitySearch"
+                    (focus)="showAbilityDropdown = true"
+                    (input)="showAbilityDropdown = true"
+                    placeholder="Search by name, tactic, T####..."
+                    class="flex-1 bg-transparent text-sm text-gray-300 outline-none placeholder-gray-600"
+                  />
+                  <button *ngIf="abilitySearch" (click)="clearAbilitySearch()" class="text-gray-500 hover:text-gray-300">
+                    <span class="material-icons text-base">close</span>
+                  </button>
+                </div>
+
+                <!-- Dropdown list -->
+                <div *ngIf="showAbilityDropdown"
+                  class="absolute z-50 mt-1 w-full bg-gray-900 border border-gray-700 rounded-lg shadow-xl max-h-64 overflow-y-auto">
+
+                  <div *ngIf="filteredAbilities.length === 0" class="px-4 py-3 text-sm text-gray-500 italic">
+                    No abilities match "{{ abilitySearch }}"
+                  </div>
+
+                  <button *ngFor="let a of filteredAbilities"
+                    (click)="selectAbility(a)"
+                    class="w-full text-left px-4 py-2.5 hover:bg-gray-800 border-b border-gray-800 last:border-0 transition-colors"
+                    [class.bg-gray-800]="a.ability_id === selectedAbility">
+                    <div class="text-sm text-gray-200 font-medium truncate">{{ a.name }}</div>
+                    <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                      <span *ngIf="a.tactic"
+                        class="text-xs px-1.5 py-0.5 rounded bg-purple-900 text-purple-300 font-mono">
+                        {{ a.tactic }}
+                      </span>
+                      <span *ngIf="a.technique_id"
+                        class="text-xs px-1.5 py-0.5 rounded bg-blue-900 text-blue-300 font-mono">
+                        {{ a.technique_id }}
+                      </span>
+                      <span class="text-xs text-gray-600 font-mono truncate">{{ a.ability_id }}</span>
+                    </div>
+                  </button>
+                </div>
+              </div>
             </div>
             <div>
               <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Ability ID</label>
@@ -215,7 +268,13 @@
         <!-- Rule IDs & Keywords -->
         <div class="grid grid-cols-2 gap-4">
           <div>
-            <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Expected Rule IDs</label>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-gray-400 text-xs uppercase tracking-wide">Expected Rule IDs</label>
+              <span *ngIf="suggestedRulesMethod && suggestedRulesMethod !== 'none'"
+                class="text-xs px-2 py-0.5 rounded-full bg-purple-900/50 border border-purple-600 text-purple-300">
+                AI: {{ suggestedRulesMethod }}
+              </span>
+            </div>
             <input [(ngModel)]="ruleIds" placeholder="Comma-separated IDs"
               class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
           </div>
@@ -223,6 +282,22 @@
             <label class="text-gray-400 text-xs uppercase tracking-wide block mb-1">Description Keywords</label>
             <input [(ngModel)]="keywords" placeholder="Comma-separated keywords"
               class="w-full bg-gray-900 border border-gray-600 rounded-lg px-3 py-2 text-sm text-gray-300 focus:border-purple-500 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Suggested rule details -->
+        <div *ngIf="suggestedRuleDetails.length" class="bg-gray-900/50 border border-purple-800/50 rounded-lg p-3">
+          <p class="text-purple-400 text-xs font-medium mb-2">
+            <span class="material-icons text-xs align-middle">auto_awesome</span>
+            {{ suggestedRuleDetails.length }} rule(s) matched from rules.csv
+          </p>
+          <div class="overflow-auto max-h-32 space-y-1">
+            <div *ngFor="let r of suggestedRuleDetails"
+              class="flex items-start gap-2 text-xs text-gray-400">
+              <span class="text-purple-400 font-mono shrink-0">{{ r.id }}</span>
+              <span class="text-gray-500">Lv{{ r.level }}</span>
+              <span class="truncate">{{ r.description }}</span>
+            </div>
           </div>
         </div>
 
@@ -262,7 +337,12 @@
         </ul>
 
         <!-- Action buttons -->
-        <div class="flex gap-3">
+        <div class="flex gap-3 flex-wrap">
+          <button *ngIf="mode !== 'manual'" (click)="suggestRules()" [disabled]="suggestingRules || isRunning"
+            class="flex items-center gap-2 bg-purple-800 hover:bg-purple-700 disabled:bg-gray-700 disabled:text-gray-500 text-purple-200 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+            <span class="material-icons text-sm">{{ suggestingRules ? 'hourglass_top' : 'auto_awesome' }}</span>
+            {{ suggestingRules ? 'Searching...' : 'Suggest Rules' }}
+          </button>
           <button *ngIf="mode !== 'manual'" (click)="saveMapping()"
             class="flex items-center gap-2 bg-gray-700 hover:bg-gray-600 text-gray-300 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
             <span class="material-icons text-sm">save</span>
@@ -327,6 +407,56 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+
+  <!-- Detection Summary (shown after job completes with mapped rules) -->
+  <div *ngIf="ruleDetectionSummary.length" class="bg-gray-800 rounded-lg border border-gray-700 p-5">
+    <div class="mb-3">
+      <h2 class="text-white font-semibold mb-1">Detection Summary</h2>
+      <p class="text-gray-500 text-xs">Expected rules vs. actual Wazuh triggers — {{ detectionRate }}% detection rate.</p>
+    </div>
+
+    <!-- Summary stats row -->
+    <div class="grid grid-cols-3 gap-3 mb-4">
+      <div class="bg-green-900/20 border border-green-700/40 rounded-lg p-3 text-center">
+        <div class="text-2xl font-bold text-green-400">{{ detectedCount }}</div>
+        <div class="text-xs text-green-600 mt-1">Detected</div>
+      </div>
+      <div class="bg-red-900/20 border border-red-700/40 rounded-lg p-3 text-center">
+        <div class="text-2xl font-bold text-red-400">{{ missedCount }}</div>
+        <div class="text-xs text-red-600 mt-1">Missed</div>
+      </div>
+      <div class="bg-gray-900/40 border border-gray-700 rounded-lg p-3 text-center">
+        <div class="text-2xl font-bold text-gray-300">{{ ruleDetectionSummary.length }}</div>
+        <div class="text-xs text-gray-500 mt-1">Expected</div>
+      </div>
+    </div>
+
+    <!-- Per-rule table -->
+    <div class="overflow-auto max-h-72">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="text-gray-500 text-xs uppercase border-b border-gray-700">
+            <th class="pb-2 pr-3">Rule ID</th>
+            <th class="pb-2 pr-3">Status</th>
+            <th class="pb-2">Detection Delay</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of ruleDetectionSummary" class="border-b border-gray-700/50 hover:bg-gray-700/30">
+            <td class="py-2 pr-3 text-purple-400 font-mono">{{ r.rule_id }}</td>
+            <td class="py-2 pr-3">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium"
+                [class]="r.status === 'DETECTED' ? 'bg-green-900/50 border border-green-600 text-green-300' : 'bg-red-900/50 border border-red-600 text-red-300'">
+                <span class="material-icons text-xs">{{ r.status === 'DETECTED' ? 'check_circle' : 'cancel' }}</span>
+                {{ r.status }}
+              </span>
+            </td>
+            <td class="py-2 text-gray-400 text-xs font-mono">{{ formatDelay(r.detection_delay) }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </div>

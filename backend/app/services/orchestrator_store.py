@@ -10,11 +10,42 @@ from typing import Any, Literal
 
 from app.config import settings
 
-OrchestratorProvider = Literal["anthropic", "openrouter"]
+OrchestratorProvider = Literal["anthropic", "openrouter", "gemini", "nvidia_nim"]
 
 DEFAULT_SESSION_TITLE = "New orchestration chat"
 OPENROUTER_PROVIDER: OrchestratorProvider = "openrouter"
 ANTHROPIC_PROVIDER: OrchestratorProvider = "anthropic"
+GEMINI_PROVIDER: OrchestratorProvider = "gemini"
+NVIDIA_NIM_PROVIDER: OrchestratorProvider = "nvidia_nim"
+
+PROVIDER_MODELS: dict[str, list[dict[str, str]]] = {
+    "anthropic": [
+        {"value": "claude-sonnet-4-6", "label": "Claude Sonnet 4.6"},
+        {"value": "claude-opus-4-7", "label": "Claude Opus 4.7"},
+        {"value": "claude-haiku-4-5-20251001", "label": "Claude Haiku 4.5"},
+    ],
+    "openrouter": [
+        {"value": "anthropic/claude-sonnet-4.5", "label": "Claude Sonnet 4.5"},
+        {"value": "anthropic/claude-opus-4.5", "label": "Claude Opus 4.5"},
+        {"value": "google/gemini-2.5-pro", "label": "Gemini 2.5 Pro"},
+        {"value": "google/gemini-2.0-flash", "label": "Gemini 2.0 Flash"},
+        {"value": "meta-llama/llama-3.3-70b-instruct", "label": "Llama 3.3 70B"},
+        {"value": "mistralai/mistral-large", "label": "Mistral Large"},
+        {"value": "deepseek/deepseek-r1", "label": "DeepSeek R1"},
+    ],
+    "gemini": [
+        {"value": "gemini-2.5-pro", "label": "Gemini 2.5 Pro"},
+        {"value": "gemini-2.0-flash", "label": "Gemini 2.0 Flash"},
+        {"value": "gemini-1.5-pro", "label": "Gemini 1.5 Pro"},
+        {"value": "gemini-1.5-flash", "label": "Gemini 1.5 Flash"},
+    ],
+    "nvidia_nim": [
+        {"value": "meta/llama-3.3-70b-instruct", "label": "Llama 3.3 70B"},
+        {"value": "nvidia/llama-3.1-nemotron-70b-instruct", "label": "Nemotron 70B"},
+        {"value": "mistralai/mistral-large-2-instruct", "label": "Mistral Large 2"},
+        {"value": "google/gemma-3-27b-it", "label": "Gemma 3 27B"},
+    ],
+}
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _DATA_DIR = _BACKEND_ROOT / "orchestrator_data"
@@ -104,7 +135,8 @@ def mask_api_key(api_key: str) -> str:
 def load_runtime_settings() -> RuntimeOrchestratorSettings:
     stored = _load_json(_SETTINGS_PATH, {})
     provider = stored.get("provider") or _detect_default_provider()
-    if provider not in (ANTHROPIC_PROVIDER, OPENROUTER_PROVIDER):
+    _all_providers = {ANTHROPIC_PROVIDER, OPENROUTER_PROVIDER, GEMINI_PROVIDER, NVIDIA_NIM_PROVIDER}
+    if provider not in _all_providers:
         provider = _detect_default_provider()
 
     model = str(stored.get("model") or settings.ANTHROPIC_MODEL or "claude-sonnet-4-6").strip()
@@ -120,7 +152,7 @@ def load_runtime_settings() -> RuntimeOrchestratorSettings:
 
 
 def save_runtime_settings(
-    provider: OrchestratorProvider,
+    provider: str,
     model: str,
     api_key: str | None = None,
 ) -> RuntimeOrchestratorSettings:
@@ -180,6 +212,7 @@ def save_session(payload: dict[str, Any]) -> dict[str, Any]:
         "updated_at": now,
         "messages": payload.get("messages") or [],
         "model_messages": payload.get("model_messages") or [],
+        "oai_messages": payload.get("oai_messages") or [],
     }
     _write_json(path, payload)
     return payload

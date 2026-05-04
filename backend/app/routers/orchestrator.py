@@ -10,6 +10,7 @@ import logging
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 
 from app.schemas.orchestrator import (
+    ModelOption,
     OrchestratorSessionDetail,
     OrchestratorSessionSummary,
     OrchestratorSettingsRead,
@@ -18,6 +19,7 @@ from app.schemas.orchestrator import (
 )
 from app.services.orchestrator import OrchestratorSession
 from app.services.orchestrator_store import (
+    PROVIDER_MODELS,
     create_session,
     get_session,
     list_sessions,
@@ -39,9 +41,15 @@ def _settings_response() -> OrchestratorSettingsRead:
         has_api_key=bool(runtime.api_key),
         masked_api_key=mask_api_key(runtime.api_key),
         available_providers=[
-            ProviderOption(value="anthropic", label="Anthropic"),
+            ProviderOption(value="anthropic", label="Anthropic (Claude)"),
             ProviderOption(value="openrouter", label="OpenRouter"),
+            ProviderOption(value="gemini", label="Google Gemini"),
+            ProviderOption(value="nvidia_nim", label="NVIDIA NIM"),
         ],
+        available_models={
+            provider: [ModelOption(**m) for m in models]
+            for provider, models in PROVIDER_MODELS.items()
+        },
     )
 
 

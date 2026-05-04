@@ -2,7 +2,7 @@
   "id": "11d4aebfcf69",
   "title": "hey",
   "created_at": "2026-04-15T12:56:52.374458Z",
-  "updated_at": "2026-04-15T13:56:26.609236Z",
+  "updated_at": "2026-04-29T11:35:48.648927Z",
   "messages": [
     {
       "id": "135f75aa71a04c549c5215f18c9b3fe8",
@@ -87,6 +87,1078 @@
       "content": "Bonjour! Je suis un assistant d'orchestration purple team. Voici ce que je peux faire pour vous :\n\n## 🎯 Mes Capacités\n\n### 1. **Caldera (Émulation d'adversaires)**\n- Lister les agents connectés (Windows/Linux)\n- Afficher les techniques ATT&CK disponibles\n- Exécuter des techniques sur des machines cibles\n- Simuler des attaques réalistes\n\n### 2. **Kali Linux (Reconnaissance réseau)**\n- Scanner des réseaux avec nmap\n- Tester des vulnérabilités avec nuclei, nettacker\n- Exécuter des commandes de reconnaissance (curl, dig, whois)\n- Effectuer des tests d'intrusion réseau\n\n### 3. **Wazuh (Vérification de détection)**\n- Rechercher les alertes de sécurité récentes\n- Vérifier si les attaques ont été détectées\n- Analyser la couverture de détection\n- Identifier les lacunes de surveillance\n\n## 🚀 Exemples de commandes\n\n- \"Montre-moi les agents disponibles\"\n- \"Liste les techniques de découverte\"\n- \"Scanne 192.168.1.0/24 avec nmap\"\n- \"Vérifie les alertes Wazuh des 10 dernières minutes\"\n- \"Exécute une technique de reconnaissance sur un agent Windows\"\n\n**Que souhaitez-vous tester aujourd'hui ?** 🔐",
       "timestamp": "2026-04-15T13:56:26.609236Z",
       "toolCalls": []
+    },
+    {
+      "id": "751b81ca54ad4943aa63cb8b2e67542e",
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap",
+      "timestamp": "2026-04-16T13:20:10.563043Z",
+      "toolCalls": []
+    },
+    {
+      "id": "8f1154d910014962ab2630fce485c45e",
+      "role": "error",
+      "content": "Error code: 401 - {'error': {'message': 'User not found.', 'code': 401}}",
+      "timestamp": "2026-04-16T13:20:11.219160Z",
+      "toolCalls": []
+    },
+    {
+      "id": "aa4d318b0dde4cc4ad550d0d06c054e5",
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap",
+      "timestamp": "2026-04-16T13:20:29.113905Z",
+      "toolCalls": []
+    },
+    {
+      "id": "917bf4a0e67e4ecbabcd2a9306bb06ae",
+      "role": "error",
+      "content": "Error code: 402 - {'error': {'message': 'This request requires more credits, or fewer max_tokens. You requested up to 1024 tokens, but can only afford 897. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account', 'code': 402, 'metadata': {'provider_name': None}}, 'user_id': 'user_375J3CW1vvYP1ojaNzEYC7Ttwl4'}",
+      "timestamp": "2026-04-16T13:20:29.665663Z",
+      "toolCalls": []
+    },
+    {
+      "id": "525e767c2415423598b27bc71a02c8b8",
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap",
+      "timestamp": "2026-04-16T13:21:00.950863Z",
+      "toolCalls": []
+    },
+    {
+      "id": "220f0fde06864724b51b742ecbf9249a",
+      "role": "error",
+      "content": "Error code: 401 - {'error': {'message': 'Missing Authentication header', 'code': 401}}",
+      "timestamp": "2026-04-16T13:21:01.266128Z",
+      "toolCalls": []
+    },
+    {
+      "id": "a5c92bb5605d40848f5223a05a329c01",
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap",
+      "timestamp": "2026-04-16T13:22:06.606481Z",
+      "toolCalls": []
+    },
+    {
+      "id": "0ae60f58c4e943a4a506c9f58829a9f4",
+      "role": "assistant",
+      "content": "❌ **Erreur de scan**\n\nLe scan nmap a échoué avec un timeout réseau. Cela peut signifier :\n\n1. **Le réseau 192.168.1.0/24 n'est pas accessible** depuis le nœud Kali\n2. **Le réseau n'existe pas** dans cet environnement de lab\n3. **Problème de connectivité** temporaire\n\n## 🔍 Que faire maintenant ?\n\n**Option 1 : Vérifier les agents Caldera disponibles**\nJe peux lister les agents connectés pour identifier les réseaux/machines réellement présents dans le lab :\n\n**Option 2 : Tester la connectivité Kali**\nJe peux vérifier si le nœud Kali est opérationnel.\n\n**Option 3 : Scanner un autre réseau**\nSi vous connaissez une autre plage IP dans votre environnement de lab.\n\nVoulez-vous que je liste les agents Caldera disponibles pour identifier les cibles réelles ? 🎯",
+      "timestamp": "2026-04-16T13:22:11.161693Z",
+      "toolCalls": [
+        {
+          "callId": "toolu_bdrk_014chBmxCUkENfBQU9qqpZhs",
+          "name": "kali_execute",
+          "args": {
+            "command": "nmap -sn 192.168.1.0/24"
+          },
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "stdout": "",
+            "stderr": "Network error: timed out",
+            "returncode": -1,
+            "command": "nmap -sn 192.168.1.0/24",
+            "success": false
+          },
+          "success": true
+        }
+      ]
+    },
+    {
+      "id": "866893304fe54d99b3b7252efc6e6801",
+      "role": "user",
+      "content": "lister les agents",
+      "timestamp": "2026-04-16T13:24:53.306762Z",
+      "toolCalls": []
+    },
+    {
+      "id": "14ff93349adb4e54843268a65daf7842",
+      "role": "assistant",
+      "content": "✅ **Agents Caldera Connectés**\n\n| Paw ID | Hostname | Plateforme | Groupe | Dernière vue |\n|--------|----------|------------|--------|--------------|\n| **rvevzt** | autopen-win | Windows | red | 2026-04-14 16:21:00 |\n| **qydbby** | autopen-win | Windows | red | 2026-04-14 16:35:57 |\n\n## 📊 Résumé\n- **2 agents actifs** sur la même machine Windows (`autopen-win`)\n- Tous deux dans le groupe **red** (équipe rouge)\n- Les deux agents sont **trusted** (de confiance)\n- Agent **qydbby** est le plus récemment actif\n\n## 🎯 Prochaines étapes possibles\n\n1. **Lister les techniques ATT&CK disponibles** : `\"Liste les techniques de découverte\"`\n2. **Exécuter une technique** sur un agent : `\"Exécute une technique sur l'agent qydbby\"`\n3. **Scanner la machine Windows** depuis Kali (si on connaît son IP)\n\nQue souhaitez-vous faire avec ces agents ? 🔐",
+      "timestamp": "2026-04-16T13:24:56.290079Z",
+      "toolCalls": [
+        {
+          "callId": "toolu_bdrk_01Tw1CqMDim5wgLtZhtS8t7j",
+          "name": "caldera_list_agents",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": [
+            {
+              "paw": "rvevzt",
+              "host": "autopen-win",
+              "platform": "windows",
+              "group": "red",
+              "last_seen": "2026-04-14T16:21:00Z",
+              "trusted": true
+            },
+            {
+              "paw": "qydbby",
+              "host": "autopen-win",
+              "platform": "windows",
+              "group": "red",
+              "last_seen": "2026-04-14T16:35:57Z",
+              "trusted": true
+            }
+          ],
+          "success": true
+        }
+      ]
+    },
+    {
+      "id": "4fff8d34874d4d4c9f80b708070f529f",
+      "role": "user",
+      "content": "deactivate defender on qydbby",
+      "timestamp": "2026-04-16T13:30:00.870449Z",
+      "toolCalls": []
+    },
+    {
+      "id": "f2aabe901ca64dc483ca8e77cbf41f0f",
+      "role": "assistant",
+      "content": "",
+      "timestamp": "2026-04-16T13:30:04.106880Z",
+      "toolCalls": [
+        {
+          "callId": "toolu_bdrk_01LrGwpf5mGUTKArwPf3NBYt",
+          "name": "caldera_list_abilities",
+          "args": {
+            "tactic": "defense-evasion",
+            "limit": 50
+          },
+          "status": "done",
+          "expanded": false,
+          "result": [
+            {
+              "ability_id": "36eecb80-ede3-442b-8774-956e906aff02",
+              "name": "1-min sleep",
+              "tactic": "defense-evasion",
+              "technique_id": "T1497.003",
+              "description": "Pause all operations to avoid making noise"
+            },
+            {
+              "ability_id": "34952e2eefd3066c5f574744e1734ca6",
+              "name": "AMSI Bypass - AMSI InitFailed",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Any easy way to bypass AMSI inspection is it patch the dll in memory setting the \"amsiInitFailed\" function to true.\nUpon"
+            },
+            {
+              "ability_id": "c17b2f5b2d9939868ea6819acb523af2",
+              "name": "AMSI Bypass - Create AMSIEnable Reg Key",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Threat Actor could disable the AMSI function by adding a registry value name “AmsiEnable” to the registry key “HKCU\\Soft"
+            },
+            {
+              "ability_id": "682fd8ce0e7a672eb8851e9adb15cab0",
+              "name": "AMSI Bypass - Override AMSI via COM",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "With administrative rights, an adversary can disable AMSI via registry value in HKCU\\Software\\Classes\\CLSID\\{fdb00e52-a2"
+            },
+            {
+              "ability_id": "392e12d6a466407e28d1bb51cf0729bb",
+              "name": "AMSI Bypass - Remove AMSI Provider Reg Key",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "With administrative rights, an adversary can remove the AMSI Provider registry key in HKLM\\Software\\Microsoft\\AMSI to di"
+            },
+            {
+              "ability_id": "c7bf67b7f971e7ece3559df4ba33a39b",
+              "name": "AWS - CloudTrail Changes",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Creates a new cloudTrail in AWS, Upon successful creation it will Update,Stop and Delete the cloudTrail\n"
+            },
+            {
+              "ability_id": "3a23da72753947ef8c632f61ba3a11b3",
+              "name": "AWS - CloudTrail Logs Impairment Through S3 Lifecycle Rule using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "This Atomic test will use the Stratus Red Team will first setup a CloudTrail logging into an S3 bucket and will then mak"
+            },
+            {
+              "ability_id": "07db09f3167a5b2ff5028f2ad270449f",
+              "name": "AWS - Config Logs Disabled",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Disables AWS Config by stopping the configuration recorder, deleting the delivery channel, and deleting the configuratio"
+            },
+            {
+              "ability_id": "92063beb688a60878ad8fa901a9317bc",
+              "name": "AWS - Create Snapshot from EBS Volume",
+              "tactic": "defense-evasion",
+              "technique_id": "T1578.001",
+              "description": "Creates an EBS snapshot in AWS using the AWS CLI.\nThis simulates an adversary duplicating volume data via snapshots for "
+            },
+            {
+              "ability_id": "e9e546a870093e5feb8ff86419957ecd",
+              "name": "AWS - Disable CloudTrail Logging Through Event Selectors using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Update event selectors in AWS CloudTrail to disable the logging of certain management events to evade defense. This Atom"
+            },
+            {
+              "ability_id": "e750a51d6ede95af4152a82ef5c41fbc",
+              "name": "AWS - GuardDuty Suspension or Deletion",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Enables GuardDuty in AWS, upon successful creation this test will suspend and then delete the GuardDuty configuration.\n"
+            },
+            {
+              "ability_id": "496a4b1adafcd521968cdd7ff135b2ef",
+              "name": "AWS - Remove VPC Flow Logs using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "This Atomic will attempt to remove AWS VPC Flow Logs configuration. Stratus Red Team is a self-contained binary. You can"
+            },
+            {
+              "ability_id": "3acf5046708b8ad68ecb7aeacbdd8d14",
+              "name": "Add Network Share",
+              "tactic": "defense-evasion",
+              "technique_id": "T1070.005",
+              "description": "Add a Network Share utilizing the command_prompt\n"
+            },
+            {
+              "ability_id": "9d21f3b551b40fa40056af1244af56ee",
+              "name": "Add Root Certificate to CurrentUser Certificate Store",
+              "tactic": "defense-evasion",
+              "technique_id": "T1553.004",
+              "description": "The following Atomic test simulates adding a generic non-malicious certificate to the CurrentUser certificate store. Thi"
+            },
+            {
+              "ability_id": "ff9a739c3d87bf404d967ad2774b5bc6",
+              "name": "Add and delete Packet Filter rules",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.004",
+              "description": "Add and delete a rule on the Packet Filter (PF) if installed and enabled. \n"
+            },
+            {
+              "ability_id": "3939013428dfc0bc10825755685849c2",
+              "name": "Add and delete UFW firewall rules",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.004",
+              "description": "Add and delete a rule on the Uncomplicated Firewall (UFW) if installed and enabled. \n"
+            },
+            {
+              "ability_id": "34f398de2b04b96158b3bd25abaea5a7",
+              "name": "Allow Executable Through Firewall Located in Non-Standard Location",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.004",
+              "description": "This test will attempt to allow an executable through the system firewall located in the Users directory"
+            },
+            {
+              "ability_id": "280003641a5cddf916c4f2bf605a71d3",
+              "name": "Allow SMB and RDP on Microsoft Defender Firewall",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.004",
+              "description": "Allow all SMB and RDP rules on the Microsoft Defender Firewall for all profiles.\nCaution if you access remotely the host"
+            },
+            {
+              "ability_id": "48168a8ea0a186532b156fca59756a64",
+              "name": "Alternate Data Streams (ADS)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1564.004",
+              "description": "Execute from Alternate Streams\n\n[Reference - 1](https://gist.github.com/api0cradle/cdd2d0d0ec9abb686f0e89306e277b8f)\n\n[R"
+            },
+            {
+              "ability_id": "00b8079429ee497bc192465a63bb8ceb",
+              "name": "Auditing Configuration Changes on FreeBSD Host",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.006",
+              "description": "Emulates modification of auditd configuration files\n"
+            },
+            {
+              "ability_id": "fe3840e48a28eda88466867b6bb7dbea",
+              "name": "Auditing Configuration Changes on Linux Host",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.006",
+              "description": "Emulates modification of auditd configuration files\n"
+            },
+            {
+              "ability_id": "43b3754c-def4-4699-a673-1d85648fda6a",
+              "name": "Avoid logs",
+              "tactic": "defense-evasion",
+              "technique_id": "T1070.003",
+              "description": "Stop terminal from logging history"
+            },
+            {
+              "ability_id": "a333c4b711219cff8261738a75abeade",
+              "name": "Azure - Create Snapshot from Managed Disk",
+              "tactic": "defense-evasion",
+              "technique_id": "T1578.001",
+              "description": "Creates a snapshot of a managed disk in Azure using the Azure CLI.\nSimulates adversary snapshotting behavior for persist"
+            },
+            {
+              "ability_id": "81f547e5490f66c5e2540cda92a7e47a",
+              "name": "Azure - Eventhub Deletion",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Identifies an Event Hub deletion in Azure.\nAn Event Hub is an event processing service that ingests and processes large "
+            },
+            {
+              "ability_id": "7a84be471d1df7e676a97f7b6286aa13",
+              "name": "Base64 decoding with Perl",
+              "tactic": "defense-evasion",
+              "technique_id": "T1140",
+              "description": "Use Perl to decode a base64-encoded text string and echo it to the console    \n"
+            },
+            {
+              "ability_id": "58ef43e598c111afc81ba9a22c6af108",
+              "name": "Base64 decoding with Python",
+              "tactic": "defense-evasion",
+              "technique_id": "T1140",
+              "description": "Use Python to decode a base64-encoded text string and echo it to the console\n"
+            },
+            {
+              "ability_id": "326a9797b0d59b8f6d5a3c384c564b9f",
+              "name": "Base64 decoding with shell utilities",
+              "tactic": "defense-evasion",
+              "technique_id": "T1140",
+              "description": "Use common shell utilities to decode a base64-encoded text string and echo it to the console\n"
+            },
+            {
+              "ability_id": "ebd1464d50f4153155018c8afdd0e58b",
+              "name": "Base64 decoding with shell utilities (freebsd)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1140",
+              "description": "Use common shell utilities to decode a base64-encoded text string and echo it to the console\n"
+            },
+            {
+              "ability_id": "2f5cf8c3e8a3a3e6e5621e8f77c5bf65",
+              "name": "Binary packed by UPX, with modified headers",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.002",
+              "description": "Copies and then runs a simple binary (just outputting \"the cake is a lie\"), that was packed by UPX.\n\nThe UPX magic numbe"
+            },
+            {
+              "ability_id": "fcc9496cb4228dd4221f3562da1b49a4",
+              "name": "Binary packed by UPX, with modified headers (linux)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.002",
+              "description": "Copies and then runs a simple binary (just outputting \"the cake is a lie\"), that was packed by UPX.\n\nThe UPX magic numbe"
+            },
+            {
+              "ability_id": "eefa25ef5e2f94020b95d80e31ef2bc9",
+              "name": "Binary simply packed by UPX",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.002",
+              "description": "Copies and then runs a simple binary (just outputting \"the cake is a lie\"), that was packed by UPX.\nNo other protection/"
+            },
+            {
+              "ability_id": "3a39bf7d2f51a48b68241bcfaaa0ac6a",
+              "name": "Binary simply packed by UPX (linux)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.002",
+              "description": "Copies and then runs a simple binary (just outputting \"the cake is a lie\"), that was packed by UPX.\nNo other protection/"
+            },
+            {
+              "ability_id": "eeffd7795c1a6eee8f164531ac80a0fd",
+              "name": "Blackbit - Disable Windows Firewall using netsh firewall",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.004",
+              "description": "An adversary tries to modify the windows firewall configuration using the deprecated netsh firewall command (command sti"
+            },
+            {
+              "ability_id": "641fd1bc72c2f1230e129ed8981fd824",
+              "name": "Block Cybersecurity communication by leveraging Windows Name Resolution Policy Table",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.006",
+              "description": "Adversaries are redirecting DNS queries to an incorrect or malicious DNS server IP, thereby blocking legitimate communic"
+            },
+            {
+              "ability_id": "fb3b4d068a9a7610dfa842ed16a10fa0",
+              "name": "Build Image On Host",
+              "tactic": "defense-evasion",
+              "technique_id": "T1612",
+              "description": "Adversaries may build a container image directly on a host to bypass defenses that monitor for the retrieval of maliciou"
+            },
+            {
+              "ability_id": "3864fd22-5c63-41c9-bdbc-a66b5ffa3f5e",
+              "name": "Bypass ExecutionPolicy",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Ensure the ExecutionPolicy is turned to Bypass"
+            },
+            {
+              "ability_id": "5bf09eb818a9c3f80154bd1326d7e974",
+              "name": "C compile",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.004",
+              "description": "Compile a c file with either gcc or clang on FreeBSD, Linux or Macos.\n"
+            },
+            {
+              "ability_id": "c081f353c1dc183c9849f9f9a560c440",
+              "name": "CC compile",
+              "tactic": "defense-evasion",
+              "technique_id": "T1027.004",
+              "description": "Compile a c file with either gcc or clang on FreeBSD, Linux or Macos.\n"
+            },
+            {
+              "ability_id": "08b68441058bf7da1e52616b63c481fb",
+              "name": "CMSTP Executing Remote Scriptlet",
+              "tactic": "defense-evasion",
+              "technique_id": "T1218.003",
+              "description": "Adversaries may supply CMSTP.exe with INF files infected with malicious commands\n"
+            },
+            {
+              "ability_id": "a4119e157f634fb23dcfb271688e77c3",
+              "name": "CMSTP Executing UAC Bypass",
+              "tactic": "defense-evasion",
+              "technique_id": "T1218.003",
+              "description": "Adversaries may invoke cmd.exe (or other malicious commands) by embedding them in the RunPreSetupCommandsSection of an I"
+            },
+            {
+              "ability_id": "e510c5fd2f1ea418990fcf06775bc9b4",
+              "name": "Certutil Rename and Decode",
+              "tactic": "defense-evasion",
+              "technique_id": "T1140",
+              "description": "Rename certutil and decode a file. This is in reference to latest research by FireEye [here](https://www.fireeye.com/blo"
+            },
+            {
+              "ability_id": "1258b063-27d6-489b-a677-4807faacf868",
+              "name": "Check Security Services",
+              "tactic": "defense-evasion",
+              "technique_id": "T1497.001",
+              "description": "Check for security services. Security service list is based on the SUNBURST malware observed in a Solarwinds related com"
+            },
+            {
+              "ability_id": "7a6ba833-de40-466a-8969-5c37b13603e0",
+              "name": "Check analysis environment processes",
+              "tactic": "defense-evasion",
+              "technique_id": "T1497.001",
+              "description": "Check for analysis/sandbox environment processes. Process black list is based on the SUNBURST malware observed in a Sola"
+            },
+            {
+              "ability_id": "c087fa2d3870144b9fd442f476e7768a",
+              "name": "CheckIfInstallable method call",
+              "tactic": "defense-evasion",
+              "technique_id": "T1218.004",
+              "description": "Executes the CheckIfInstallable class constructor runner instead of executing InstallUtil. Upon execution, the InstallUt"
+            },
+            {
+              "ability_id": "2b403e3d0f5501a43b025c29b7c55d60",
+              "name": "Chmod through c script",
+              "tactic": "defense-evasion",
+              "technique_id": "T1222.002",
+              "description": "chmods a file using a c script\n"
+            },
+            {
+              "ability_id": "893469bfa0dec66c28f0e7ac87ed92b2",
+              "name": "Chmod through c script (freebsd)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1222.002",
+              "description": "chmods a file using a c script\n"
+            },
+            {
+              "ability_id": "0503af9fd6d1fbc9ddc632c91e32d2de",
+              "name": "Chown through c script",
+              "tactic": "defense-evasion",
+              "technique_id": "T1222.002",
+              "description": "chowns a file to root using a c script\n"
+            },
+            {
+              "ability_id": "0de9eab758de3853efadc9db956d3d04",
+              "name": "Chown through c script (freebsd)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1222.002",
+              "description": "chowns a file to root using a c script\n"
+            },
+            {
+              "ability_id": "5d9ff63edc7a3ac53f2ffac671173470",
+              "name": "Clear Bash history (cat dev/null)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1070.003",
+              "description": "Clears bash history via cat /dev/null\n"
+            },
+            {
+              "ability_id": "1c604e4a59f16e838bc184792fcd59ba",
+              "name": "Clear Bash history (echo)",
+              "tactic": "defense-evasion",
+              "technique_id": "T1070.003",
+              "description": "Clears bash history via echo\n"
+            }
+          ],
+          "success": true
+        },
+        {
+          "callId": "toolu_bdrk_01Gp2vEaEB6FxLuBkWZTB6nd",
+          "name": "caldera_list_abilities",
+          "args": {
+            "limit": 50
+          },
+          "status": "done",
+          "expanded": false,
+          "result": [
+            {
+              "ability_id": "36eecb80-ede3-442b-8774-956e906aff02",
+              "name": "1-min sleep",
+              "tactic": "defense-evasion",
+              "technique_id": "T1497.003",
+              "description": "Pause all operations to avoid making noise"
+            },
+            {
+              "ability_id": "2d78dfbfea7fa4ec7349993b83048079",
+              "name": "ADFS token signing and encryption certificates theft - Local",
+              "tactic": "credential-access",
+              "technique_id": "T1552.004",
+              "description": "Retrieve ADFS token signing and encrypting certificates. This is a precursor to the Golden SAML attack (T1606.002). You "
+            },
+            {
+              "ability_id": "745d16045bcf10379b8cf2fa45f2b66e",
+              "name": "ADFS token signing and encryption certificates theft - Remote",
+              "tactic": "credential-access",
+              "technique_id": "T1552.004",
+              "description": "Retrieve ADFS token signing and encrypting certificates. This is a precursor to the Golden SAML attack (T1606.002). You "
+            },
+            {
+              "ability_id": "34952e2eefd3066c5f574744e1734ca6",
+              "name": "AMSI Bypass - AMSI InitFailed",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Any easy way to bypass AMSI inspection is it patch the dll in memory setting the \"amsiInitFailed\" function to true.\nUpon"
+            },
+            {
+              "ability_id": "c17b2f5b2d9939868ea6819acb523af2",
+              "name": "AMSI Bypass - Create AMSIEnable Reg Key",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Threat Actor could disable the AMSI function by adding a registry value name “AmsiEnable” to the registry key “HKCU\\Soft"
+            },
+            {
+              "ability_id": "682fd8ce0e7a672eb8851e9adb15cab0",
+              "name": "AMSI Bypass - Override AMSI via COM",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "With administrative rights, an adversary can disable AMSI via registry value in HKCU\\Software\\Classes\\CLSID\\{fdb00e52-a2"
+            },
+            {
+              "ability_id": "392e12d6a466407e28d1bb51cf0729bb",
+              "name": "AMSI Bypass - Remove AMSI Provider Reg Key",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "With administrative rights, an adversary can remove the AMSI Provider registry key in HKLM\\Software\\Microsoft\\AMSI to di"
+            },
+            {
+              "ability_id": "c0177717b47f2cd07949186523fa3c6b",
+              "name": "ATHPowerShellCommandLineParameter -Command parameter variations",
+              "tactic": "execution",
+              "technique_id": "T1059.001",
+              "description": "Executes powershell.exe with variations of the -Command parameter"
+            },
+            {
+              "ability_id": "106045f14741390cfb3fe95300585fb6",
+              "name": "ATHPowerShellCommandLineParameter -Command parameter variations with encoded arguments",
+              "tactic": "execution",
+              "technique_id": "T1059.001",
+              "description": "Executes powershell.exe with variations of the -Command parameter with encoded arguments supplied"
+            },
+            {
+              "ability_id": "fca2ce47cdb3acfde35139ca9017af80",
+              "name": "ATHPowerShellCommandLineParameter -EncodedCommand parameter variations",
+              "tactic": "execution",
+              "technique_id": "T1059.001",
+              "description": "Executes powershell.exe with variations of the -EncodedCommand parameter"
+            },
+            {
+              "ability_id": "a935a79ba61ecb00458208b0bd5ef15e",
+              "name": "ATHPowerShellCommandLineParameter -EncodedCommand parameter variations with encoded arguments",
+              "tactic": "execution",
+              "technique_id": "T1059.001",
+              "description": "Executes powershell.exe with variations of the -EncodedCommand parameter with encoded arguments supplied"
+            },
+            {
+              "ability_id": "c7bf67b7f971e7ece3559df4ba33a39b",
+              "name": "AWS - CloudTrail Changes",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Creates a new cloudTrail in AWS, Upon successful creation it will Update,Stop and Delete the cloudTrail\n"
+            },
+            {
+              "ability_id": "3a23da72753947ef8c632f61ba3a11b3",
+              "name": "AWS - CloudTrail Logs Impairment Through S3 Lifecycle Rule using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "This Atomic test will use the Stratus Red Team will first setup a CloudTrail logging into an S3 bucket and will then mak"
+            },
+            {
+              "ability_id": "07db09f3167a5b2ff5028f2ad270449f",
+              "name": "AWS - Config Logs Disabled",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Disables AWS Config by stopping the configuration recorder, deleting the delivery channel, and deleting the configuratio"
+            },
+            {
+              "ability_id": "e2f36507e78a0d2d5de6c0ad939cd13c",
+              "name": "AWS - Create Access Key and Secret Key",
+              "tactic": "multiple",
+              "technique_id": "T1098.001",
+              "description": "Adversaries create their own new access and secret keys to programatically interact with AWS environment, which is alrea"
+            },
+            {
+              "ability_id": "92063beb688a60878ad8fa901a9317bc",
+              "name": "AWS - Create Snapshot from EBS Volume",
+              "tactic": "defense-evasion",
+              "technique_id": "T1578.001",
+              "description": "Creates an EBS snapshot in AWS using the AWS CLI.\nThis simulates an adversary duplicating volume data via snapshots for "
+            },
+            {
+              "ability_id": "b45fd03b806850f944005821c3044cc1",
+              "name": "AWS - Create a group and add a user to that group",
+              "tactic": "multiple",
+              "technique_id": "T1098",
+              "description": "Adversaries create AWS group, add users to specific to that group to elevate their privileges to gain more accesss\n"
+            },
+            {
+              "ability_id": "2b00667c131aba669860a710213bbb88",
+              "name": "AWS - Create a new IAM user",
+              "tactic": "persistence",
+              "technique_id": "T1136.003",
+              "description": "Creates a new IAM user in AWS. Upon successful creation, a new user will be created. Adversaries create new IAM users so"
+            },
+            {
+              "ability_id": "e9e546a870093e5feb8ff86419957ecd",
+              "name": "AWS - Disable CloudTrail Logging Through Event Selectors using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "Update event selectors in AWS CloudTrail to disable the logging of certain management events to evade defense. This Atom"
+            },
+            {
+              "ability_id": "7c7e4225ee879f65e7970d211b5ba7b7",
+              "name": "AWS - EC2 Enumeration from Cloud Instance",
+              "tactic": "discovery",
+              "technique_id": "T1580",
+              "description": "This atomic runs several API calls (sts:GetCallerIdentity, s3:ListBuckets, iam:GetAccountSummary, iam:ListRoles, iam:Lis"
+            },
+            {
+              "ability_id": "ae6002b8a17487caec6a5101ea9ce75e",
+              "name": "AWS - EC2 Security Group Enumeration",
+              "tactic": "discovery",
+              "technique_id": "T1580",
+              "description": "Simulate an attacker's action to enumerate EC2 Security Groups in a compromised AWS environment."
+            },
+            {
+              "ability_id": "748fa92e56e154fe2b2720041845a7c7",
+              "name": "AWS - Enumerate common cloud services",
+              "tactic": "discovery",
+              "technique_id": "T1526",
+              "description": "Upon successful execution, this test will enumerate common resources that are contained within a valid AWS account.\n"
+            },
+            {
+              "ability_id": "e750a51d6ede95af4152a82ef5c41fbc",
+              "name": "AWS - GuardDuty Suspension or Deletion",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.001",
+              "description": "Enables GuardDuty in AWS, upon successful creation this test will suspend and then delete the GuardDuty configuration.\n"
+            },
+            {
+              "ability_id": "9238ae711ad42fea9892671fef93783f",
+              "name": "AWS - Password Spray an AWS using GoAWSConsoleSpray",
+              "tactic": "credential-access",
+              "technique_id": "T1110.003",
+              "description": "GoAWSConsoleSpray is a tool that can be used to spray AWS IAM Console Credentials in order to identify a valid login for"
+            },
+            {
+              "ability_id": "496a4b1adafcd521968cdd7ff135b2ef",
+              "name": "AWS - Remove VPC Flow Logs using Stratus",
+              "tactic": "defense-evasion",
+              "technique_id": "T1562.008",
+              "description": "This Atomic will attempt to remove AWS VPC Flow Logs configuration. Stratus Red Team is a self-contained binary. You can"
+            },
+            {
+              "ability_id": "b519caebcd1a075d73fb656a47fc9179",
+              "name": "AWS - Retrieve EC2 Password Data using stratus",
+              "tactic": "credential-access",
+              "technique_id": "T1552",
+              "description": "This atomic runs an API call GetPasswordData from a role that does not have permission to do so. This simulates an attac"
+            },
+            {
+              "ability_id": "f1bd28014dc55d1849088a8e69a0b4ca",
+              "name": "AWS - Scan for Anonymous Access to S3",
+              "tactic": "collection",
+              "technique_id": "T1530",
+              "description": "Upon successful execution, this test will test for anonymous access to AWS S3 buckets and dumps all the files to a local"
+            },
+            {
+              "ability_id": "d9caca2895168f2b15cfa841dc2fdb68",
+              "name": "AWS Run Command (and Control)",
+              "tactic": "execution",
+              "technique_id": "T1651",
+              "description": "This test simulates an adversary using the AWS Run Command service to execute commands on EC2 instances.\n"
+            },
+            {
+              "ability_id": "980d0b8af8d76503955afcd514157c84",
+              "name": "AWS S3 Enumeration",
+              "tactic": "discovery",
+              "technique_id": "T1619",
+              "description": "This test will enumerate all the S3 buckets in the user account and lists all the files in each bucket. \n"
+            },
+            {
+              "ability_id": "7f6ea111-1528-4bf7-9ae1-3ee9c3eb3218",
+              "name": "Abuse Linux Capability: Python3",
+              "tactic": "privilege-escalation",
+              "technique_id": "T1548",
+              "description": "Use python3 to pull down Caldera agent as root"
+            },
+            {
+              "ability_id": "e2e6f33cf77d10e3c82c244014da20c5",
+              "name": "Abuse Nslookup with DNS Records",
+              "tactic": "execution",
+              "technique_id": "T1059.001",
+              "description": "Red teamer's avoid IEX and Invoke-WebRequest in your PowerShell commands. Instead, host a text record with a payload to "
+            },
+            {
+              "ability_id": "ec44056cc6438767f1206370f70e350a",
+              "name": "Abuse of Linux Magic System Request Key for Reboot",
+              "tactic": "impact",
+              "technique_id": "T1529",
+              "description": "adversaries with root or sufficient privileges to silently manipulate or destabilize a system. By writing to /proc/sysrq"
+            },
+            {
+              "ability_id": "8c98445b616b61b08219d0a361424cd2",
+              "name": "Abuse of linux magic system request key for Send a SIGTERM to all processes",
+              "tactic": "impact",
+              "technique_id": "T1489",
+              "description": "Adversaries with root or sufficient privileges Send a SIGTERM to all processes, except for init. By writing 'e' to /proc"
+            },
+            {
+              "ability_id": "a55beed84485deba9e9c98f0dc0e990a",
+              "name": "Abusing MyComputer Disk Backup Path for Persistence",
+              "tactic": "multiple",
+              "technique_id": "T1112",
+              "description": "Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t"
+            },
+            {
+              "ability_id": "484a725440d3a9ffef3f16722da0d4af",
+              "name": "Abusing MyComputer Disk Cleanup Path for Persistence",
+              "tactic": "multiple",
+              "technique_id": "T1112",
+              "description": "Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t"
+            },
+            {
+              "ability_id": "8682da5ef8b9e93b4658925a7dc24312",
+              "name": "Abusing MyComputer Disk Fragmentation Path for Persistence",
+              "tactic": "multiple",
+              "technique_id": "T1112",
+              "description": "Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t"
+            },
+            {
+              "ability_id": "906ff46a13d648c1aba30a77916dced9",
+              "name": "Abusing Windows TelemetryController Registry Key for Persistence",
+              "tactic": "multiple",
+              "technique_id": "T1112",
+              "description": "The Windows Compatibility Telemetry system makes use of the CompatTelRunner.exe binary to run a variety of telemetry tas"
+            },
+            {
+              "ability_id": "2ef6672fd5b1e94dab0f2af1c40a1d7c",
+              "name": "Access /etc/master.passwd (Local)",
+              "tactic": "credential-access",
+              "technique_id": "T1003.008",
+              "description": "/etc/master.passwd file is accessed in FreeBSD environments\n"
+            },
+            {
+              "ability_id": "13c2fcf67b344d42cd9dca8b9a310cdc",
+              "name": "Access /etc/passwd (Local)",
+              "tactic": "credential-access",
+              "technique_id": "T1003.008",
+              "description": "/etc/passwd file is accessed in FreeBSD and Linux environments\n"
+            },
+            {
+              "ability_id": "af30d8506a8aba7a022b687261d22541",
+              "name": "Access /etc/shadow (Local)",
+              "tactic": "credential-access",
+              "technique_id": "T1003.008",
+              "description": "/etc/shadow file is accessed in Linux environments\n"
+            },
+            {
+              "ability_id": "5f5d7dcb934bdd130759612f38e33f60",
+              "name": "Access /etc/{shadow,passwd,master.passwd} with a standard bin that's not cat",
+              "tactic": "credential-access",
+              "technique_id": "T1003.008",
+              "description": "Dump /etc/passwd, /etc/master.passwd and /etc/shadow using ed\n"
+            },
+            {
+              "ability_id": "f719ab115d36aedea4b6704f111467ff",
+              "name": "Access /etc/{shadow,passwd,master.passwd} with shell builtins",
+              "tactic": "credential-access",
+              "technique_id": "T1003.008",
+              "description": "Dump /etc/passwd, /etc/master.passwd and /etc/shadow using sh builtins\n"
+            },
+            {
+              "ability_id": "10ce4e4c0a8d29ead8968da8156d8358",
+              "name": "Access Saved Credentials via VaultCmd",
+              "tactic": "credential-access",
+              "technique_id": "T1555.004",
+              "description": "List credentials currently stored in Windows Credential Manager via the native Windows utility vaultcmd.exe\nCredential M"
+            },
+            {
+              "ability_id": "163fd8a878476002c604d0fe4e32a419",
+              "name": "Access Token Manipulation",
+              "tactic": "multiple",
+              "technique_id": "T1134.002",
+              "description": "This Action demonstrates how an access token for a specific program can spawn another program under a different owner. \n"
+            },
+            {
+              "ability_id": "780cde60c956ccbff24c43ff7b7e70ea",
+              "name": "Access unattend.xml",
+              "tactic": "credential-access",
+              "technique_id": "T1552.001",
+              "description": "Attempts to access unattend.xml, where credentials are commonly stored, within the Panther directory where installation "
+            },
+            {
+              "ability_id": "c7ec57cd-933e-42b6-99a4-e852a9e57a33",
+              "name": "Account Discovery (all)",
+              "tactic": "discovery",
+              "technique_id": "T1087.002",
+              "description": "The net utility is executed via cmd to enumerate domain user accounts."
+            },
+            {
+              "ability_id": "364ea817-bbb9-4083-87dd-94b9dba45f6f",
+              "name": "Account Discovery (targeted)",
+              "tactic": "discovery",
+              "technique_id": "T1087.002",
+              "description": "The net utility is executed via cmd to enumerate detailed information about a specific user account."
+            },
+            {
+              "ability_id": "14ac7c3eef77491140e1de606e9b577a",
+              "name": "Account Enumeration with LDAPDomainDump",
+              "tactic": "discovery",
+              "technique_id": "T1087.002",
+              "description": "This test uses LDAPDomainDump to perform account enumeration on a domain.\n[Reference](https://securityonline.info/ldapdo"
+            },
+            {
+              "ability_id": "2afae782-6d0a-4fbd-a6b6-d1ce90090eac",
+              "name": "Account-type Admin Enumerator",
+              "tactic": "discovery",
+              "technique_id": "T1069.002",
+              "description": "Use PowerView to query the Active Directory server to determine remote admins"
+            },
+            {
+              "ability_id": "4e0f69a36c9e0b956f08afd5824972ce",
+              "name": "Activate Guest Account",
+              "tactic": "multiple",
+              "technique_id": "T1078.001",
+              "description": "The Adversaries can activate the default Guest user. The guest account is inactivated by default\n"
+            }
+          ],
+          "success": true
+        },
+        {
+          "callId": "toolu_bdrk_01CnK3yfGuNihyKsWtfm4hT4",
+          "name": "kali_execute",
+          "args": {
+            "command": "echo \"Recherche de techniques Defender dans Caldera...\""
+          },
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "stdout": "",
+            "stderr": "Network error: timed out",
+            "returncode": -1,
+            "command": "echo \"Recherche de techniques Defender dans Caldera...\"",
+            "success": false
+          },
+          "success": true
+        }
+      ]
+    },
+    {
+      "id": "f7e6f37e56094cf4b447882233989991",
+      "role": "error",
+      "content": "Error code: 402 - {'error': {'message': 'Prompt tokens limit exceeded: 9363 > 9300. To increase, visit https://openrouter.ai/settings/credits and upgrade to a paid account', 'code': 402, 'metadata': {'provider_name': None}}, 'user_id': 'user_3COagzbnGnLkGun3VgNrLFonXHK'}",
+      "timestamp": "2026-04-16T13:30:27.977620Z",
+      "toolCalls": []
+    },
+    {
+      "id": "81a2da83ba034c6d99029be1c31246e9",
+      "role": "user",
+      "content": "a",
+      "timestamp": "2026-04-27T12:54:38.115610Z",
+      "toolCalls": []
+    },
+    {
+      "id": "fb529f4b1c1b499586342b9204fbdcf3",
+      "role": "error",
+      "content": "Error code: 401 - {'error': {'message': 'User not found.', 'code': 401}}",
+      "timestamp": "2026-04-27T12:54:43.395693Z",
+      "toolCalls": []
+    },
+    {
+      "id": "470ab5cc2b4c4fd8b5a31455d7b7d6f7",
+      "role": "user",
+      "content": "test",
+      "timestamp": "2026-04-27T13:44:42.327815Z",
+      "toolCalls": []
+    },
+    {
+      "id": "7aefae70f95d46ab9b19cdac8ccb41f7",
+      "role": "error",
+      "content": "The API key was rejected by the provider. Open the orchestrator settings to update your key. Provider said: Error code: 401 - {'status': 401, 'title': 'Unauthorized', 'detail': 'Authentication failed'}",
+      "timestamp": "2026-04-27T13:44:44.166118Z",
+      "toolCalls": []
+    },
+    {
+      "id": "bccb2f985d1e4b37a6914ea0697a7e48",
+      "role": "user",
+      "content": "do you have access to kali ?",
+      "timestamp": "2026-04-27T13:45:41.738022Z",
+      "toolCalls": []
+    },
+    {
+      "id": "b22fb770bb154084a89e8d8986554f5e",
+      "role": "error",
+      "content": "Error code: 400 - {'error': {'message': '\"auto\" tool choice requires --enable-auto-tool-choice and --tool-call-parser to be set', 'type': 'BadRequestError', 'param': None, 'code': 400}}",
+      "timestamp": "2026-04-27T13:45:42.695227Z",
+      "toolCalls": []
+    },
+    {
+      "id": "b5a060b05cf24a7aa376cd6af921422e",
+      "role": "user",
+      "content": "tets",
+      "timestamp": "2026-04-27T13:46:01.079713Z",
+      "toolCalls": []
+    },
+    {
+      "id": "a0d919c0b4bd451e80c3fc69d2409d50",
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable.",
+      "timestamp": "2026-04-27T13:46:02.572433Z",
+      "toolCalls": [
+        {
+          "callId": "chatcmpl-tool-98f7a8bfac885a87",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        },
+        {
+          "callId": "chatcmpl-tool-acafda4860bee4a4",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        },
+        {
+          "callId": "chatcmpl-tool-8bad68163b9a2b98",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        }
+      ]
+    },
+    {
+      "id": "4bd0703c168a44df8ec191a87719f373",
+      "role": "user",
+      "content": "recheck",
+      "timestamp": "2026-04-28T12:40:10.495565Z",
+      "toolCalls": []
+    },
+    {
+      "id": "fa713442ba1543a2953e76d17e92790c",
+      "role": "assistant",
+      "content": "",
+      "timestamp": "2026-04-28T12:40:11.911403Z",
+      "toolCalls": [
+        {
+          "callId": "chatcmpl-tool-9ddb23c4610a6da3",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "calling",
+          "expanded": false
+        }
+      ]
+    },
+    {
+      "id": "1ad0d245b7f943caa12ad8fac461714d",
+      "role": "user",
+      "content": "test",
+      "timestamp": "2026-04-28T17:32:30.836038Z",
+      "toolCalls": []
+    },
+    {
+      "id": "6013ebe924a4450d8b20ec0549fbd4a1",
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable.",
+      "timestamp": "2026-04-28T17:32:32.987723Z",
+      "toolCalls": [
+        {
+          "callId": "chatcmpl-tool-a126fe22c189bbb4",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        },
+        {
+          "callId": "chatcmpl-tool-a820148cc1c0d47d",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        },
+        {
+          "callId": "chatcmpl-tool-bde9c165652fe0da",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        }
+      ]
+    },
+    {
+      "id": "a0309cb7c1174d2ebfde80153d89cb36",
+      "role": "user",
+      "content": "hey",
+      "timestamp": "2026-04-29T11:35:27.926158Z",
+      "toolCalls": []
+    },
+    {
+      "id": "108b38ce37394313b9098f053a9c6889",
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable.",
+      "timestamp": "2026-04-29T11:35:29.287192Z",
+      "toolCalls": [
+        {
+          "callId": "chatcmpl-tool-983dcd5938ff183b",
+          "name": "kali_health_check",
+          "args": {},
+          "status": "done",
+          "expanded": false,
+          "result": {
+            "status": "unreachable",
+            "host": "192.168.1.30:22"
+          },
+          "success": true
+        }
+      ]
     }
   ],
   "model_messages": [
@@ -133,6 +1205,393 @@
           "type": "text"
         }
       ]
+    },
+    {
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap"
+    },
+    {
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap"
+    },
+    {
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap"
+    },
+    {
+      "role": "user",
+      "content": "Scanne 192.168.1.0/24 avec nmap"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Je vais lancer un scan nmap du réseau 192.168.1.0/24 depuis le nœud Kali Linux.",
+          "type": "text"
+        },
+        {
+          "id": "toolu_bdrk_014chBmxCUkENfBQU9qqpZhs",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "command": "nmap -sn 192.168.1.0/24"
+          },
+          "name": "kali_execute",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_bdrk_014chBmxCUkENfBQU9qqpZhs",
+          "content": "{\"stdout\": \"\", \"stderr\": \"Network error: timed out\", \"returncode\": -1, \"command\": \"nmap -sn 192.168.1.0/24\", \"success\": false}"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "❌ **Erreur de scan**\n\nLe scan nmap a échoué avec un timeout réseau. Cela peut signifier :\n\n1. **Le réseau 192.168.1.0/24 n'est pas accessible** depuis le nœud Kali\n2. **Le réseau n'existe pas** dans cet environnement de lab\n3. **Problème de connectivité** temporaire\n\n## 🔍 Que faire maintenant ?\n\n**Option 1 : Vérifier les agents Caldera disponibles**\nJe peux lister les agents connectés pour identifier les réseaux/machines réellement présents dans le lab :\n\n**Option 2 : Tester la connectivité Kali**\nJe peux vérifier si le nœud Kali est opérationnel.\n\n**Option 3 : Scanner un autre réseau**\nSi vous connaissez une autre plage IP dans votre environnement de lab.\n\nVoulez-vous que je liste les agents Caldera disponibles pour identifier les cibles réelles ? 🎯",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "lister les agents"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Je vais lister tous les agents Caldera connectés au serveur C2.",
+          "type": "text"
+        },
+        {
+          "id": "toolu_bdrk_01Tw1CqMDim5wgLtZhtS8t7j",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "caldera_list_agents",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_bdrk_01Tw1CqMDim5wgLtZhtS8t7j",
+          "content": "[{\"paw\": \"rvevzt\", \"host\": \"autopen-win\", \"platform\": \"windows\", \"group\": \"red\", \"last_seen\": \"2026-04-14T16:21:00Z\", \"trusted\": true}, {\"paw\": \"qydbby\", \"host\": \"autopen-win\", \"platform\": \"windows\", \"group\": \"red\", \"last_seen\": \"2026-04-14T16:35:57Z\", \"trusted\": true}]"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "✅ **Agents Caldera Connectés**\n\n| Paw ID | Hostname | Plateforme | Groupe | Dernière vue |\n|--------|----------|------------|--------|--------------|\n| **rvevzt** | autopen-win | Windows | red | 2026-04-14 16:21:00 |\n| **qydbby** | autopen-win | Windows | red | 2026-04-14 16:35:57 |\n\n## 📊 Résumé\n- **2 agents actifs** sur la même machine Windows (`autopen-win`)\n- Tous deux dans le groupe **red** (équipe rouge)\n- Les deux agents sont **trusted** (de confiance)\n- Agent **qydbby** est le plus récemment actif\n\n## 🎯 Prochaines étapes possibles\n\n1. **Lister les techniques ATT&CK disponibles** : `\"Liste les techniques de découverte\"`\n2. **Exécuter une technique** sur un agent : `\"Exécute une technique sur l'agent qydbby\"`\n3. **Scanner la machine Windows** depuis Kali (si on connaît son IP)\n\nQue souhaitez-vous faire avec ces agents ? 🔐",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "deactivate defender on qydbby"
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Je vais rechercher les techniques disponibles pour désactiver Windows Defender sur l'agent **qydbby**.",
+          "type": "text"
+        },
+        {
+          "id": "toolu_bdrk_01LrGwpf5mGUTKArwPf3NBYt",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "tactic": "defense-evasion",
+            "limit": 50
+          },
+          "name": "caldera_list_abilities",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_bdrk_01LrGwpf5mGUTKArwPf3NBYt",
+          "content": "[{\"ability_id\": \"36eecb80-ede3-442b-8774-956e906aff02\", \"name\": \"1-min sleep\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1497.003\", \"description\": \"Pause all operations to avoid making noise\"}, {\"ability_id\": \"34952e2eefd3066c5f574744e1734ca6\", \"name\": \"AMSI Bypass - AMSI InitFailed\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Any easy way to bypass AMSI inspection is it patch the dll in memory setting the \\\"amsiInitFailed\\\" function to true.\\nUpon\"}, {\"ability_id\": \"c17b2f5b2d9939868ea6819acb523af2\", \"name\": \"AMSI Bypass - Create AMSIEnable Reg Key\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Threat Actor could disable the AMSI function by adding a registry value name \\u201cAmsiEnable\\u201d to the registry key \\u201cHKCU\\\\Soft\"}, {\"ability_id\": \"682fd8ce0e7a672eb8851e9adb15cab0\", \"name\": \"AMSI Bypass - Override AMSI via COM\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"With administrative rights, an adversary can disable AMSI via registry value in HKCU\\\\Software\\\\Classes\\\\CLSID\\\\{fdb00e52-a2\"}, {\"ability_id\": \"392e12d6a466407e28d1bb51cf0729bb\", \"name\": \"AMSI Bypass - Remove AMSI Provider Reg Key\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"With administrative rights, an adversary can remove the AMSI Provider registry key in HKLM\\\\Software\\\\Microsoft\\\\AMSI to di\"}, {\"ability_id\": \"c7bf67b7f971e7ece3559df4ba33a39b\", \"name\": \"AWS - CloudTrail Changes\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Creates a new cloudTrail in AWS, Upon successful creation it will Update,Stop and Delete the cloudTrail\\n\"}, {\"ability_id\": \"3a23da72753947ef8c632f61ba3a11b3\", \"name\": \"AWS - CloudTrail Logs Impairment Through S3 Lifecycle Rule using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"This Atomic test will use the Stratus Red Team will first setup a CloudTrail logging into an S3 bucket and will then mak\"}, {\"ability_id\": \"07db09f3167a5b2ff5028f2ad270449f\", \"name\": \"AWS - Config Logs Disabled\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Disables AWS Config by stopping the configuration recorder, deleting the delivery channel, and deleting the configuratio\"}, {\"ability_id\": \"92063beb688a60878ad8fa901a9317bc\", \"name\": \"AWS - Create Snapshot from EBS Volume\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1578.001\", \"description\": \"Creates an EBS snapshot in AWS using the AWS CLI.\\nThis simulates an adversary duplicating volume data via snapshots for \"}, {\"ability_id\": \"e9e546a870093e5feb8ff86419957ecd\", \"name\": \"AWS - Disable CloudTrail Logging Through Event Selectors using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Update event selectors in AWS CloudTrail to disable the logging of certain management events to evade defense. This Atom\"}, {\"ability_id\": \"e750a51d6ede95af4152a82ef5c41fbc\", \"name\": \"AWS - GuardDuty Suspension or Deletion\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Enables GuardDuty in AWS, upon successful creation this test will suspend and then delete the GuardDuty configuration.\\n\"}, {\"ability_id\": \"496a4b1adafcd521968cdd7ff135b2ef\", \"name\": \"AWS - Remove VPC Flow Logs using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"This Atomic will attempt to remove AWS VPC Flow Logs configuration. Stratus Red Team is a self-contained binary. You can\"}, {\"ability_id\": \"3acf5046708b8ad68ecb7aeacbdd8d14\", \"name\": \"Add Network Share\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1070.005\", \"description\": \"Add a Network Share utilizing the command_prompt\\n\"}, {\"ability_id\": \"9d21f3b551b40fa40056af1244af56ee\", \"name\": \"Add Root Certificate to CurrentUser Certificate Store\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1553.004\", \"description\": \"The following Atomic test simulates adding a generic non-malicious certificate to the CurrentUser certificate store. Thi\"}, {\"ability_id\": \"ff9a739c3d87bf404d967ad2774b5bc6\", \"name\": \"Add and delete Packet Filter rules\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.004\", \"description\": \"Add and delete a rule on the Packet Filter (PF) if installed and enabled. \\n\"}, {\"ability_id\": \"3939013428dfc0bc10825755685849c2\", \"name\": \"Add and delete UFW firewall rules\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.004\", \"description\": \"Add and delete a rule on the Uncomplicated Firewall (UFW) if installed and enabled. \\n\"}, {\"ability_id\": \"34f398de2b04b96158b3bd25abaea5a7\", \"name\": \"Allow Executable Through Firewall Located in Non-Standard Location\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.004\", \"description\": \"This test will attempt to allow an executable through the system firewall located in the Users directory\"}, {\"ability_id\": \"280003641a5cddf916c4f2bf605a71d3\", \"name\": \"Allow SMB and RDP on Microsoft Defender Firewall\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.004\", \"description\": \"Allow all SMB and RDP rules on the Microsoft Defender Firewall for all profiles.\\nCaution if you access remotely the host\"}, {\"ability_id\": \"48168a8ea0a186532b156fca59756a64\", \"name\": \"Alternate Data Streams (ADS)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1564.004\", \"description\": \"Execute from Alternate Streams\\n\\n[Reference - 1](https://gist.github.com/api0cradle/cdd2d0d0ec9abb686f0e89306e277b8f)\\n\\n[R\"}, {\"ability_id\": \"00b8079429ee497bc192465a63bb8ceb\", \"name\": \"Auditing Configuration Changes on FreeBSD Host\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.006\", \"description\": \"Emulates modification of auditd configuration files\\n\"}, {\"ability_id\": \"fe3840e48a28eda88466867b6bb7dbea\", \"name\": \"Auditing Configuration Changes on Linux Host\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.006\", \"description\": \"Emulates modification of auditd configuration files\\n\"}, {\"ability_id\": \"43b3754c-def4-4699-a673-1d85648fda6a\", \"name\": \"Avoid logs\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1070.003\", \"description\": \"Stop terminal from logging history\"}, {\"ability_id\": \"a333c4b711219cff8261738a75abeade\", \"name\": \"Azure - Create Snapshot from Managed Disk\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1578.001\", \"description\": \"Creates a snapshot of a managed disk in Azure using the Azure CLI.\\nSimulates adversary snapshotting behavior for persist\"}, {\"ability_id\": \"81f547e5490f66c5e2540cda92a7e47a\", \"name\": \"Azure - Eventhub Deletion\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Identifies an Event Hub deletion in Azure.\\nAn Event Hub is an event processing service that ingests and processes large \"}, {\"ability_id\": \"7a84be471d1df7e676a97f7b6286aa13\", \"name\": \"Base64 decoding with Perl\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1140\", \"description\": \"Use Perl to decode a base64-encoded text string and echo it to the console    \\n\"}, {\"ability_id\": \"58ef43e598c111afc81ba9a22c6af108\", \"name\": \"Base64 decoding with Python\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1140\", \"description\": \"Use Python to decode a base64-encoded text string and echo it to the console\\n\"}, {\"ability_id\": \"326a9797b0d59b8f6d5a3c384c564b9f\", \"name\": \"Base64 decoding with shell utilities\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1140\", \"description\": \"Use common shell utilities to decode a base64-encoded text string and echo it to the console\\n\"}, {\"ability_id\": \"ebd1464d50f4153155018c8afdd0e58b\", \"name\": \"Base64 decoding with shell utilities (freebsd)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1140\", \"description\": \"Use common shell utilities to decode a base64-encoded text string and echo it to the console\\n\"}, {\"ability_id\": \"2f5cf8c3e8a3a3e6e5621e8f77c5bf65\", \"name\": \"Binary packed by UPX, with modified headers\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.002\", \"description\": \"Copies and then runs a simple binary (just outputting \\\"the cake is a lie\\\"), that was packed by UPX.\\n\\nThe UPX magic numbe\"}, {\"ability_id\": \"fcc9496cb4228dd4221f3562da1b49a4\", \"name\": \"Binary packed by UPX, with modified headers (linux)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.002\", \"description\": \"Copies and then runs a simple binary (just outputting \\\"the cake is a lie\\\"), that was packed by UPX.\\n\\nThe UPX magic numbe\"}, {\"ability_id\": \"eefa25ef5e2f94020b95d80e31ef2bc9\", \"name\": \"Binary simply packed by UPX\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.002\", \"description\": \"Copies and then runs a simple binary (just outputting \\\"the cake is a lie\\\"), that was packed by UPX.\\nNo other protection/\"}, {\"ability_id\": \"3a39bf7d2f51a48b68241bcfaaa0ac6a\", \"name\": \"Binary simply packed by UPX (linux)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.002\", \"description\": \"Copies and then runs a simple binary (just outputting \\\"the cake is a lie\\\"), that was packed by UPX.\\nNo other protection/\"}, {\"ability_id\": \"eeffd7795c1a6eee8f164531ac80a0fd\", \"name\": \"Blackbit - Disable Windows Firewall using netsh firewall\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.004\", \"description\": \"An adversary tries to modify the windows firewall configuration using the deprecated netsh firewall command (command sti\"}, {\"ability_id\": \"641fd1bc72c2f1230e129ed8981fd824\", \"name\": \"Block Cybersecurity communication by leveraging Windows Name Resolution Policy Table\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.006\", \"description\": \"Adversaries are redirecting DNS queries to an incorrect or malicious DNS server IP, thereby blocking legitimate communic\"}, {\"ability_id\": \"fb3b4d068a9a7610dfa842ed16a10fa0\", \"name\": \"Build Image On Host\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1612\", \"description\": \"Adversaries may build a container image directly on a host to bypass defenses that monitor for the retrieval of maliciou\"}, {\"ability_id\": \"3864fd22-5c63-41c9-bdbc-a66b5ffa3f5e\", \"name\": \"Bypass ExecutionPolicy\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Ensure the ExecutionPolicy is turned to Bypass\"}, {\"ability_id\": \"5bf09eb818a9c3f80154bd1326d7e974\", \"name\": \"C compile\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.004\", \"description\": \"Compile a c file with either gcc or clang on FreeBSD, Linux or Macos.\\n\"}, {\"ability_id\": \"c081f353c1dc183c9849f9f9a560c440\", \"name\": \"CC compile\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1027.004\", \"description\": \"Compile a c file with either gcc or clang on FreeBSD, Linux or Macos.\\n\"}, {\"ability_id\": \"08b68441058bf7da1e52616b63c481fb\", \"name\": \"CMSTP Executing Remote Scriptlet\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1218.003\", \"description\": \"Adversaries may supply CMSTP.exe with INF files infected with malicious commands\\n\"}, {\"ability_id\": \"a4119e157f634fb23dcfb271688e77c3\", \"name\": \"CMSTP Executing UAC Bypass\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1218.003\", \"description\": \"Adversaries may invoke cmd.exe (or other malicious commands) by embedding them in the RunPreSetupCommandsSection of an I\"}, {\"ability_id\": \"e510c5fd2f1ea418990fcf06775bc9b4\", \"name\": \"Certutil Rename and Decode\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1140\", \"description\": \"Rename certutil and decode a file. This is in reference to latest research by FireEye [here](https://www.fireeye.com/blo\"}, {\"ability_id\": \"1258b063-27d6-489b-a677-4807faacf868\", \"name\": \"Check Security Services\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1497.001\", \"description\": \"Check for security services. Security service list is based on the SUNBURST malware observed in a Solarwinds related com\"}, {\"ability_id\": \"7a6ba833-de40-466a-8969-5c37b13603e0\", \"name\": \"Check analysis environment processes\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1497.001\", \"description\": \"Check for analysis/sandbox environment processes. Process black list is based on the SUNBURST malware observed in a Sola\"}, {\"ability_id\": \"c087fa2d3870144b9fd442f476e7768a\", \"name\": \"CheckIfInstallable method call\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1218.004\", \"description\": \"Executes the CheckIfInstallable class constructor runner instead of executing InstallUtil. Upon execution, the InstallUt\"}, {\"ability_id\": \"2b403e3d0f5501a43b025c29b7c55d60\", \"name\": \"Chmod through c script\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1222.002\", \"description\": \"chmods a file using a c script\\n\"}, {\"ability_id\": \"893469bfa0dec66c28f0e7ac87ed92b2\", \"name\": \"Chmod through c script (freebsd)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1222.002\", \"description\": \"chmods a file using a c script\\n\"}, {\"ability_id\": \"0503af9fd6d1fbc9ddc632c91e32d2de\", \"name\": \"Chown through c script\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1222.002\", \"description\": \"chowns a file to root using a c script\\n\"}, {\"ability_id\": \"0de9eab758de3853efadc9db956d3d04\", \"name\": \"Chown through c script (freebsd)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1222.002\", \"description\": \"chowns a file to root using a c script\\n\"}, {\"ability_id\": \"5d9ff63edc7a3ac53f2ffac671173470\", \"name\": \"Clear Bash history (cat dev/null)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1070.003\", \"description\": \"Clears bash history via cat /dev/null\\n\"}, {\"ability_id\": \"1c604e4a59f16e838bc184792fcd59ba\", \"name\": \"Clear Bash history (echo)\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1070.003\", \"description\": \"Clears bash history via echo\\n\"}]"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "J'ai trouvé plusieurs techniques liées à la désactivation de défenses. Laissez-moi rechercher plus spécifiquement les techniques pour Windows Defender :",
+          "type": "text"
+        },
+        {
+          "id": "toolu_bdrk_01Gp2vEaEB6FxLuBkWZTB6nd",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "limit": 50
+          },
+          "name": "caldera_list_abilities",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_bdrk_01Gp2vEaEB6FxLuBkWZTB6nd",
+          "content": "[{\"ability_id\": \"36eecb80-ede3-442b-8774-956e906aff02\", \"name\": \"1-min sleep\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1497.003\", \"description\": \"Pause all operations to avoid making noise\"}, {\"ability_id\": \"2d78dfbfea7fa4ec7349993b83048079\", \"name\": \"ADFS token signing and encryption certificates theft - Local\", \"tactic\": \"credential-access\", \"technique_id\": \"T1552.004\", \"description\": \"Retrieve ADFS token signing and encrypting certificates. This is a precursor to the Golden SAML attack (T1606.002). You \"}, {\"ability_id\": \"745d16045bcf10379b8cf2fa45f2b66e\", \"name\": \"ADFS token signing and encryption certificates theft - Remote\", \"tactic\": \"credential-access\", \"technique_id\": \"T1552.004\", \"description\": \"Retrieve ADFS token signing and encrypting certificates. This is a precursor to the Golden SAML attack (T1606.002). You \"}, {\"ability_id\": \"34952e2eefd3066c5f574744e1734ca6\", \"name\": \"AMSI Bypass - AMSI InitFailed\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Any easy way to bypass AMSI inspection is it patch the dll in memory setting the \\\"amsiInitFailed\\\" function to true.\\nUpon\"}, {\"ability_id\": \"c17b2f5b2d9939868ea6819acb523af2\", \"name\": \"AMSI Bypass - Create AMSIEnable Reg Key\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Threat Actor could disable the AMSI function by adding a registry value name \\u201cAmsiEnable\\u201d to the registry key \\u201cHKCU\\\\Soft\"}, {\"ability_id\": \"682fd8ce0e7a672eb8851e9adb15cab0\", \"name\": \"AMSI Bypass - Override AMSI via COM\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"With administrative rights, an adversary can disable AMSI via registry value in HKCU\\\\Software\\\\Classes\\\\CLSID\\\\{fdb00e52-a2\"}, {\"ability_id\": \"392e12d6a466407e28d1bb51cf0729bb\", \"name\": \"AMSI Bypass - Remove AMSI Provider Reg Key\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"With administrative rights, an adversary can remove the AMSI Provider registry key in HKLM\\\\Software\\\\Microsoft\\\\AMSI to di\"}, {\"ability_id\": \"c0177717b47f2cd07949186523fa3c6b\", \"name\": \"ATHPowerShellCommandLineParameter -Command parameter variations\", \"tactic\": \"execution\", \"technique_id\": \"T1059.001\", \"description\": \"Executes powershell.exe with variations of the -Command parameter\"}, {\"ability_id\": \"106045f14741390cfb3fe95300585fb6\", \"name\": \"ATHPowerShellCommandLineParameter -Command parameter variations with encoded arguments\", \"tactic\": \"execution\", \"technique_id\": \"T1059.001\", \"description\": \"Executes powershell.exe with variations of the -Command parameter with encoded arguments supplied\"}, {\"ability_id\": \"fca2ce47cdb3acfde35139ca9017af80\", \"name\": \"ATHPowerShellCommandLineParameter -EncodedCommand parameter variations\", \"tactic\": \"execution\", \"technique_id\": \"T1059.001\", \"description\": \"Executes powershell.exe with variations of the -EncodedCommand parameter\"}, {\"ability_id\": \"a935a79ba61ecb00458208b0bd5ef15e\", \"name\": \"ATHPowerShellCommandLineParameter -EncodedCommand parameter variations with encoded arguments\", \"tactic\": \"execution\", \"technique_id\": \"T1059.001\", \"description\": \"Executes powershell.exe with variations of the -EncodedCommand parameter with encoded arguments supplied\"}, {\"ability_id\": \"c7bf67b7f971e7ece3559df4ba33a39b\", \"name\": \"AWS - CloudTrail Changes\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Creates a new cloudTrail in AWS, Upon successful creation it will Update,Stop and Delete the cloudTrail\\n\"}, {\"ability_id\": \"3a23da72753947ef8c632f61ba3a11b3\", \"name\": \"AWS - CloudTrail Logs Impairment Through S3 Lifecycle Rule using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"This Atomic test will use the Stratus Red Team will first setup a CloudTrail logging into an S3 bucket and will then mak\"}, {\"ability_id\": \"07db09f3167a5b2ff5028f2ad270449f\", \"name\": \"AWS - Config Logs Disabled\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Disables AWS Config by stopping the configuration recorder, deleting the delivery channel, and deleting the configuratio\"}, {\"ability_id\": \"e2f36507e78a0d2d5de6c0ad939cd13c\", \"name\": \"AWS - Create Access Key and Secret Key\", \"tactic\": \"multiple\", \"technique_id\": \"T1098.001\", \"description\": \"Adversaries create their own new access and secret keys to programatically interact with AWS environment, which is alrea\"}, {\"ability_id\": \"92063beb688a60878ad8fa901a9317bc\", \"name\": \"AWS - Create Snapshot from EBS Volume\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1578.001\", \"description\": \"Creates an EBS snapshot in AWS using the AWS CLI.\\nThis simulates an adversary duplicating volume data via snapshots for \"}, {\"ability_id\": \"b45fd03b806850f944005821c3044cc1\", \"name\": \"AWS - Create a group and add a user to that group\", \"tactic\": \"multiple\", \"technique_id\": \"T1098\", \"description\": \"Adversaries create AWS group, add users to specific to that group to elevate their privileges to gain more accesss\\n\"}, {\"ability_id\": \"2b00667c131aba669860a710213bbb88\", \"name\": \"AWS - Create a new IAM user\", \"tactic\": \"persistence\", \"technique_id\": \"T1136.003\", \"description\": \"Creates a new IAM user in AWS. Upon successful creation, a new user will be created. Adversaries create new IAM users so\"}, {\"ability_id\": \"e9e546a870093e5feb8ff86419957ecd\", \"name\": \"AWS - Disable CloudTrail Logging Through Event Selectors using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"Update event selectors in AWS CloudTrail to disable the logging of certain management events to evade defense. This Atom\"}, {\"ability_id\": \"7c7e4225ee879f65e7970d211b5ba7b7\", \"name\": \"AWS - EC2 Enumeration from Cloud Instance\", \"tactic\": \"discovery\", \"technique_id\": \"T1580\", \"description\": \"This atomic runs several API calls (sts:GetCallerIdentity, s3:ListBuckets, iam:GetAccountSummary, iam:ListRoles, iam:Lis\"}, {\"ability_id\": \"ae6002b8a17487caec6a5101ea9ce75e\", \"name\": \"AWS - EC2 Security Group Enumeration\", \"tactic\": \"discovery\", \"technique_id\": \"T1580\", \"description\": \"Simulate an attacker's action to enumerate EC2 Security Groups in a compromised AWS environment.\"}, {\"ability_id\": \"748fa92e56e154fe2b2720041845a7c7\", \"name\": \"AWS - Enumerate common cloud services\", \"tactic\": \"discovery\", \"technique_id\": \"T1526\", \"description\": \"Upon successful execution, this test will enumerate common resources that are contained within a valid AWS account.\\n\"}, {\"ability_id\": \"e750a51d6ede95af4152a82ef5c41fbc\", \"name\": \"AWS - GuardDuty Suspension or Deletion\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.001\", \"description\": \"Enables GuardDuty in AWS, upon successful creation this test will suspend and then delete the GuardDuty configuration.\\n\"}, {\"ability_id\": \"9238ae711ad42fea9892671fef93783f\", \"name\": \"AWS - Password Spray an AWS using GoAWSConsoleSpray\", \"tactic\": \"credential-access\", \"technique_id\": \"T1110.003\", \"description\": \"GoAWSConsoleSpray is a tool that can be used to spray AWS IAM Console Credentials in order to identify a valid login for\"}, {\"ability_id\": \"496a4b1adafcd521968cdd7ff135b2ef\", \"name\": \"AWS - Remove VPC Flow Logs using Stratus\", \"tactic\": \"defense-evasion\", \"technique_id\": \"T1562.008\", \"description\": \"This Atomic will attempt to remove AWS VPC Flow Logs configuration. Stratus Red Team is a self-contained binary. You can\"}, {\"ability_id\": \"b519caebcd1a075d73fb656a47fc9179\", \"name\": \"AWS - Retrieve EC2 Password Data using stratus\", \"tactic\": \"credential-access\", \"technique_id\": \"T1552\", \"description\": \"This atomic runs an API call GetPasswordData from a role that does not have permission to do so. This simulates an attac\"}, {\"ability_id\": \"f1bd28014dc55d1849088a8e69a0b4ca\", \"name\": \"AWS - Scan for Anonymous Access to S3\", \"tactic\": \"collection\", \"technique_id\": \"T1530\", \"description\": \"Upon successful execution, this test will test for anonymous access to AWS S3 buckets and dumps all the files to a local\"}, {\"ability_id\": \"d9caca2895168f2b15cfa841dc2fdb68\", \"name\": \"AWS Run Command (and Control)\", \"tactic\": \"execution\", \"technique_id\": \"T1651\", \"description\": \"This test simulates an adversary using the AWS Run Command service to execute commands on EC2 instances.\\n\"}, {\"ability_id\": \"980d0b8af8d76503955afcd514157c84\", \"name\": \"AWS S3 Enumeration\", \"tactic\": \"discovery\", \"technique_id\": \"T1619\", \"description\": \"This test will enumerate all the S3 buckets in the user account and lists all the files in each bucket. \\n\"}, {\"ability_id\": \"7f6ea111-1528-4bf7-9ae1-3ee9c3eb3218\", \"name\": \"Abuse Linux Capability: Python3\", \"tactic\": \"privilege-escalation\", \"technique_id\": \"T1548\", \"description\": \"Use python3 to pull down Caldera agent as root\"}, {\"ability_id\": \"e2e6f33cf77d10e3c82c244014da20c5\", \"name\": \"Abuse Nslookup with DNS Records\", \"tactic\": \"execution\", \"technique_id\": \"T1059.001\", \"description\": \"Red teamer's avoid IEX and Invoke-WebRequest in your PowerShell commands. Instead, host a text record with a payload to \"}, {\"ability_id\": \"ec44056cc6438767f1206370f70e350a\", \"name\": \"Abuse of Linux Magic System Request Key for Reboot\", \"tactic\": \"impact\", \"technique_id\": \"T1529\", \"description\": \"adversaries with root or sufficient privileges to silently manipulate or destabilize a system. By writing to /proc/sysrq\"}, {\"ability_id\": \"8c98445b616b61b08219d0a361424cd2\", \"name\": \"Abuse of linux magic system request key for Send a SIGTERM to all processes\", \"tactic\": \"impact\", \"technique_id\": \"T1489\", \"description\": \"Adversaries with root or sufficient privileges Send a SIGTERM to all processes, except for init. By writing 'e' to /proc\"}, {\"ability_id\": \"a55beed84485deba9e9c98f0dc0e990a\", \"name\": \"Abusing MyComputer Disk Backup Path for Persistence\", \"tactic\": \"multiple\", \"technique_id\": \"T1112\", \"description\": \"Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t\"}, {\"ability_id\": \"484a725440d3a9ffef3f16722da0d4af\", \"name\": \"Abusing MyComputer Disk Cleanup Path for Persistence\", \"tactic\": \"multiple\", \"technique_id\": \"T1112\", \"description\": \"Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t\"}, {\"ability_id\": \"8682da5ef8b9e93b4658925a7dc24312\", \"name\": \"Abusing MyComputer Disk Fragmentation Path for Persistence\", \"tactic\": \"multiple\", \"technique_id\": \"T1112\", \"description\": \"Replacing the registry settings with custom executable will end up with the replacement programs being executed at the t\"}, {\"ability_id\": \"906ff46a13d648c1aba30a77916dced9\", \"name\": \"Abusing Windows TelemetryController Registry Key for Persistence\", \"tactic\": \"multiple\", \"technique_id\": \"T1112\", \"description\": \"The Windows Compatibility Telemetry system makes use of the CompatTelRunner.exe binary to run a variety of telemetry tas\"}, {\"ability_id\": \"2ef6672fd5b1e94dab0f2af1c40a1d7c\", \"name\": \"Access /etc/master.passwd (Local)\", \"tactic\": \"credential-access\", \"technique_id\": \"T1003.008\", \"description\": \"/etc/master.passwd file is accessed in FreeBSD environments\\n\"}, {\"ability_id\": \"13c2fcf67b344d42cd9dca8b9a310cdc\", \"name\": \"Access /etc/passwd (Local)\", \"tactic\": \"credential-access\", \"technique_id\": \"T1003.008\", \"description\": \"/etc/passwd file is accessed in FreeBSD and Linux environments\\n\"}, {\"ability_id\": \"af30d8506a8aba7a022b687261d22541\", \"name\": \"Access /etc/shadow (Local)\", \"tactic\": \"credential-access\", \"technique_id\": \"T1003.008\", \"description\": \"/etc/shadow file is accessed in Linux environments\\n\"}, {\"ability_id\": \"5f5d7dcb934bdd130759612f38e33f60\", \"name\": \"Access /etc/{shadow,passwd,master.passwd} with a standard bin that's not cat\", \"tactic\": \"credential-access\", \"technique_id\": \"T1003.008\", \"description\": \"Dump /etc/passwd, /etc/master.passwd and /etc/shadow using ed\\n\"}, {\"ability_id\": \"f719ab115d36aedea4b6704f111467ff\", \"name\": \"Access /etc/{shadow,passwd,master.passwd} with shell builtins\", \"tactic\": \"credential-access\", \"technique_id\": \"T1003.008\", \"description\": \"Dump /etc/passwd, /etc/master.passwd and /etc/shadow using sh builtins\\n\"}, {\"ability_id\": \"10ce4e4c0a8d29ead8968da8156d8358\", \"name\": \"Access Saved Credentials via VaultCmd\", \"tactic\": \"credential-access\", \"technique_id\": \"T1555.004\", \"description\": \"List credentials currently stored in Windows Credential Manager via the native Windows utility vaultcmd.exe\\nCredential M\"}, {\"ability_id\": \"163fd8a878476002c604d0fe4e32a419\", \"name\": \"Access Token Manipulation\", \"tactic\": \"multiple\", \"technique_id\": \"T1134.002\", \"description\": \"This Action demonstrates how an access token for a specific program can spawn another program under a different owner. \\n\"}, {\"ability_id\": \"780cde60c956ccbff24c43ff7b7e70ea\", \"name\": \"Access unattend.xml\", \"tactic\": \"credential-access\", \"technique_id\": \"T1552.001\", \"description\": \"Attempts to access unattend.xml, where credentials are commonly stored, within the Panther directory where installation \"}, {\"ability_id\": \"c7ec57cd-933e-42b6-99a4-e852a9e57a33\", \"name\": \"Account Discovery (all)\", \"tactic\": \"discovery\", \"technique_id\": \"T1087.002\", \"description\": \"The net utility is executed via cmd to enumerate domain user accounts.\"}, {\"ability_id\": \"364ea817-bbb9-4083-87dd-94b9dba45f6f\", \"name\": \"Account Discovery (targeted)\", \"tactic\": \"discovery\", \"technique_id\": \"T1087.002\", \"description\": \"The net utility is executed via cmd to enumerate detailed information about a specific user account.\"}, {\"ability_id\": \"14ac7c3eef77491140e1de606e9b577a\", \"name\": \"Account Enumeration with LDAPDomainDump\", \"tactic\": \"discovery\", \"technique_id\": \"T1087.002\", \"description\": \"This test uses LDAPDomainDump to perform account enumeration on a domain.\\n[Reference](https://securityonline.info/ldapdo\"}, {\"ability_id\": \"2afae782-6d0a-4fbd-a6b6-d1ce90090eac\", \"name\": \"Account-type Admin Enumerator\", \"tactic\": \"discovery\", \"technique_id\": \"T1069.002\", \"description\": \"Use PowerView to query the Active Directory server to determine remote admins\"}, {\"ability_id\": \"4e0f69a36c9e0b956f08afd5824972ce\", \"name\": \"Activate Guest Account\", \"tactic\": \"multiple\", \"technique_id\": \"T1078.001\", \"description\": \"The Adversaries can activate the default Guest user. The guest account is inactivated by default\\n\"}]"
+        }
+      ]
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "citations": null,
+          "text": "Laissez-moi chercher spécifiquement des techniques liées à \"Defender\" ou \"Windows Defender\":",
+          "type": "text"
+        },
+        {
+          "id": "toolu_bdrk_01CnK3yfGuNihyKsWtfm4hT4",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "command": "echo \"Recherche de techniques Defender dans Caldera...\""
+          },
+          "name": "kali_execute",
+          "type": "tool_use"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_bdrk_01CnK3yfGuNihyKsWtfm4hT4",
+          "content": "{\"stdout\": \"\", \"stderr\": \"Network error: timed out\", \"returncode\": -1, \"command\": \"echo \\\"Recherche de techniques Defender dans Caldera...\\\"\", \"success\": false}"
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "a"
+    }
+  ],
+  "oai_messages": [
+    {
+      "role": "user",
+      "content": "test"
+    },
+    {
+      "role": "user",
+      "content": "do you have access to kali ?"
+    },
+    {
+      "role": "user",
+      "content": "tets"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-98f7a8bfac885a87",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-98f7a8bfac885a87",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-acafda4860bee4a4",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-acafda4860bee4a4",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-8bad68163b9a2b98",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-8bad68163b9a2b98",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable."
+    },
+    {
+      "role": "user",
+      "content": "recheck"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-9ddb23c4610a6da3",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "content": "test"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-a126fe22c189bbb4",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-a126fe22c189bbb4",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-a820148cc1c0d47d",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-a820148cc1c0d47d",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-bde9c165652fe0da",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-bde9c165652fe0da",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable."
+    },
+    {
+      "role": "user",
+      "content": "hey"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "chatcmpl-tool-983dcd5938ff183b",
+          "type": "function",
+          "function": {
+            "name": "kali_health_check",
+            "arguments": "{}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "chatcmpl-tool-983dcd5938ff183b",
+      "content": "{\"status\": \"unreachable\", \"host\": \"192.168.1.30:22\"}"
+    },
+    {
+      "role": "assistant",
+      "content": "The Kali Linux node is currently unreachable."
     }
   ]
 }

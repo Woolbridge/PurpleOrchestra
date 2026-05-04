@@ -27,7 +27,28 @@
       "Bash(curl -s \"http://localhost:37777/api/observations/get\" -X POST -H \"Content-Type: application/json\" -d '{\"\"\"\"ids\"\"\"\":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36]}')",
       "Bash(curl -s \"http://localhost:37777/api/observations/1,2,3,4,5\")",
       "Bash(curl -s \"http://localhost:37777/api/observations?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36\")",
-      "Bash(curl -s \"http://localhost:37777/api/observations?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36\" -o \"C:/Users/DELL/AppData/Local/Temp/obs_raw.json\")"
+      "Bash(curl -s \"http://localhost:37777/api/observations?ids=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31,32,33,34,35,36\" -o \"C:/Users/DELL/AppData/Local/Temp/obs_raw.json\")",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(netstat -ano)",
+      "Bash(cat .env)",
+      "Bash(cat ../.env)",
+      "Bash(curl -s http://localhost:8001/health)",
+      "Bash(curl -s http://localhost:8001/)",
+      "Bash(cat run.py)",
+      "Bash(ls *.py)",
+      "Bash(gh repo *)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "mcp__plugin_claude-mem_mcp-search__get_observations",
+      "mcp__plugin_claude-mem_mcp-search__smart_outline",
+      "Bash(xargs ls *)",
+      "Bash(pip install *)",
+      "Bash(python3 -c ' *)",
+      "Bash(git -C \"D:/PFE-FULL\" diff --stat HEAD)",
+      "Bash(git -C \"D:/PFE-FULL\" status --short)",
+      "Bash(ssh -p 22 -o ConnectTimeout=5 ubuntu@51.210.44.54 echo ok)",
+      "Bash(git show *)",
+      "Bash(python3 *)"
     ]
   }
 }

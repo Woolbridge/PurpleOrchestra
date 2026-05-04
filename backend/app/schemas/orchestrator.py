@@ -33,20 +33,29 @@ class OrchestratorSessionDetail(OrchestratorSessionSummary):
     messages: list[OrchestratorChatMessage] = Field(default_factory=list)
 
 
+_ProviderLiteral = Literal["anthropic", "openrouter", "gemini", "nvidia_nim"]
+
+
+class ModelOption(BaseModel):
+    value: str
+    label: str
+
+
 class ProviderOption(BaseModel):
-    value: Literal["anthropic", "openrouter"]
+    value: _ProviderLiteral
     label: str
 
 
 class OrchestratorSettingsRead(BaseModel):
-    provider: Literal["anthropic", "openrouter"]
+    provider: _ProviderLiteral
     model: str
     has_api_key: bool
     masked_api_key: str = ""
     available_providers: list[ProviderOption] = Field(default_factory=list)
+    available_models: dict[str, list[ModelOption]] = Field(default_factory=dict)
 
 
 class OrchestratorSettingsUpdate(BaseModel):
-    provider: Literal["anthropic", "openrouter"]
+    provider: _ProviderLiteral
     model: str = Field(min_length=1)
     api_key: str | None = None

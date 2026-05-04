@@ -1,0 +1,197 @@
+% ===== chapters/detection.tex =====
+\chapter{Mécanismes de détection (Blue Team / Wazuh)}
+\label{chap:detection}
+
+\section{Introduction}
+
+Ce chapitre décrit les mécanismes de détection implémentés côté Blue Team pour répondre aux scénarios d'attaque présentés dans le chapitre précédent. Nous détaillons l'architecture de détection basée sur Wazuh, la configuration des agents, le fonctionnement du moteur de règles, les stratégies de collecte de logs et les mécanismes de validation des alertes intégrés à la plateforme. L'objectif est de montrer comment la chaîne de détection transforme les événements système en alertes exploitables et comment la plateforme automatise la vérification de cette chaîne.
+
+\section{Architecture de détection Wazuh}
+
+\subsection{Composants principaux}
+
+L'architecture de détection Wazuh déployée dans notre laboratoire se compose de trois couches fonctionnelles. La couche de collecte est assurée par les agents Wazuh déployés sur les machines cibles (Windows VM et Ubuntu VM). Ces agents surveillent en temps réel les journaux système, les événements de sécurité, les modifications de fichiers et les activités des processus, puis transmettent les données collectées au manager central.
+
+La couche d'analyse est assurée par le manager Wazuh qui reçoit les événements des agents, les décode à l'aide de décodeurs spécialisés, puis les évalue contre l'ensemble des règles de détection. Lorsqu'un événement correspond à une règle, une alerte est générée avec les métadonnées associées (identifiant de la règle, niveau de sévérité, groupes, description, mapping MITRE ATT\&CK).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{wazuh_dashboard_alerts}
+\caption{Capture d'écran -- Dashboard des alertes Wazuh}
+\label{fig:wazuh_dashboard_alerts}
+\end{figure}
+
+La couche de stockage et d'indexation est assurée par l'indexeur OpenSearch qui reçoit les alertes du manager et les indexe pour permettre des recherches rapides. C'est cette couche que notre plateforme interroge pour vérifier si une attaque a été détectée.
+
+\subsection{Flux de détection}
+
+Le flux de détection suit la séquence suivante. L'agent Wazuh sur la machine cible collecte un événement (par exemple, un log Sysmon enregistrant la création d'un processus PowerShell avec des flags suspects). L'agent transmet l'événement au manager via le protocole sécurisé Wazuh (port 1514/TCP). Le manager applique les décodeurs pour extraire les champs pertinents de l'événement brut (nom du processus, ligne de commande, utilisateur, etc.). Le moteur de règles évalue les champs extraits contre les règles de détection. Si une correspondance est trouvée, une alerte est générée et transmise à l'indexeur OpenSearch. L'alerte est indexée dans le pattern \texttt{wazuh-alerts-*} et devient interrogeable via l'API OpenSearch.
+
+\section{Configuration des agents Wazuh}
+
+\subsection{Agent Windows}
+
+L'agent Wazuh sur la machine Windows est configuré pour collecter les sources de journaux suivantes. Les journaux Windows Security (Event Log) fournissent les événements d'authentification (connexions réussies et échouées), les changements de politique de sécurité et les événements d'audit. Les journaux Sysmon constituent la source principale pour la détection des activités offensives, incluant la création de processus (Event ID 1), les connexions réseau (Event ID 3), les modifications de fichiers (Event ID 11), les modifications de registre (Event ID 13) et le chargement de DLL (Event ID 7). Les journaux PowerShell fournissent la journalisation des scripts et des commandes exécutées via le module de journalisation PowerShell.
+
+\begin{lstlisting}[language=XML,caption={Extrait de configuration de l'agent Wazuh Windows}]
+<ossec_config>
+  <localfile>
+    <location>Microsoft-Windows-Sysmon/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Microsoft-Windows-PowerShell/Operational</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <localfile>
+    <location>Security</location>
+    <log_format>eventchannel</log_format>
+  </localfile>
+  <syscheck>
+    <directories check_all="yes" realtime="yes">C:\Windows\System32</directories>
+  </syscheck>
+</ossec_config>
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{wazuh_agent_windows}
+\caption{Capture d'écran -- Agent Wazuh sur la machine Windows cible}
+\label{fig:wazuh_agent_windows}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{sysmon_event_log}
+\caption{Capture d'écran -- Événement Sysmon (Process Create, Event ID 1)}
+\label{fig:sysmon_event_log}
+\end{figure}
+
+La configuration Sysmon est particulièrement importante car elle détermine la granularité des événements capturés. Nous utilisons une configuration Sysmon enrichie (basée sur le template SwiftOnSecurity) qui enregistre la création de processus avec la ligne de commande complète, les hashes de fichiers et les relations parent-enfant entre les processus.
+
+\subsection{Agent Linux}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{wazuh_agent_linux}
+\caption{Capture d'écran -- Agent Wazuh sur la machine Ubuntu cible}
+\label{fig:wazuh_agent_linux}
+\end{figure}
+
+L'agent Wazuh sur la machine Ubuntu est configuré pour surveiller les journaux système via syslog (\texttt{/var/log/syslog}, \texttt{/var/log/auth.log}), les journaux d'audit Linux (\texttt{/var/log/audit/audit.log}) pour les appels système et les commandes exécutées, et les fichiers critiques via le module File Integrity Monitoring (FIM) de Wazuh.
+
+\begin{lstlisting}[language=XML,caption={Extrait de configuration de l'agent Wazuh Linux}]
+<ossec_config>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/syslog</location>
+  </localfile>
+  <localfile>
+    <log_format>syslog</log_format>
+    <location>/var/log/auth.log</location>
+  </localfile>
+  <syscheck>
+    <directories check_all="yes" realtime="yes">/etc,/usr/bin</directories>
+  </syscheck>
+</ossec_config>
+\end{lstlisting}
+
+\section{Règles de détection Wazuh}
+
+\subsection{Structure d'une règle Wazuh}
+
+Une règle Wazuh est définie en XML et comprend les éléments suivants : un identifiant unique (rule id), un niveau de sévérité (0 à 15), un ou plusieurs groupes de classification, des conditions de déclenchement (correspondance de champs, expressions régulières, décodeur source) et une description textuelle. Les règles peuvent être chaînées via le mécanisme \texttt{if\_sid} qui permet de créer des règles conditionnelles déclenchées uniquement si une règle parente a déjà été activée.
+
+\begin{lstlisting}[language=XML,caption={Exemple de règle Wazuh pour PowerShell suspect}]
+<rule id="100001" level="12">
+  <if_sid>61600</if_sid>
+  <field name="win.eventdata.commandLine" type="pcre2">
+    (?i)powershell.*(-nop|-enc|-hidden|-bypass)
+  </field>
+  <description>Suspicious PowerShell execution with evasion flags</description>
+  <mitre>
+    <id>T1059.001</id>
+  </mitre>
+  <group>powershell,sysmon,attack_execution</group>
+</rule>
+\end{lstlisting}
+
+\subsection{Catégories de règles utilisées}
+
+Notre plateforme s'appuie sur plusieurs catégories de règles Wazuh pour la détection des scénarios d'attaque.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{wazuh_rule_detection}
+\caption{Capture d'écran -- Alerte Wazuh déclenchée par un scénario d'attaque}
+\label{fig:wazuh_rule_detection}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{wazuh_alert_detail}
+\caption{Capture d'écran -- Détail d'une alerte Wazuh (champs extraits)}
+\label{fig:wazuh_alert_detail}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{opensearch_query}
+\caption{Capture d'écran -- Requête OpenSearch pour la recherche d'alertes}
+\label{fig:opensearch_query}
+\end{figure}
+
+\paragraph{Règles Sysmon.} Ces règles analysent les événements Sysmon pour détecter les créations de processus suspects, les connexions réseau anormales et les modifications de registre. Elles constituent la base de la détection des scénarios Windows (PowerShell, LOLBins, tâches planifiées).
+
+\paragraph{Règles de surveillance réseau.} Ces règles détectent les activités de balayage de ports, les tentatives de connexion anormales et les patterns de trafic suspect. Elles sont essentielles pour la détection des scénarios de reconnaissance exécutés depuis Kali.
+
+\paragraph{Règles d'audit Linux.} Ces règles analysent les logs audit et syslog pour détecter l'exécution de commandes suspectes, les tentatives d'accès non autorisées et les modifications de fichiers critiques sur les machines Linux.
+
+\paragraph{Règles personnalisées.} En complément des règles par défaut de Wazuh, des règles personnalisées ont été créées pour améliorer la détection des scénarios spécifiques de notre catalogue. Ces règles sont identifiées par des rule IDs dans la plage 100000-109999.
+
+\section{Stratégie de matching des alertes}
+
+\subsection{Modes de correspondance}
+
+La plateforme implémente quatre stratégies de matching pour déterminer si une alerte Wazuh correspond à un scénario d'attaque. La stratégie \texttt{rule\_exact} exige que l'identifiant de la règle dans l'alerte corresponde exactement à l'identifiant attendu par le scénario. La stratégie \texttt{rule\_any\_of} accepte n'importe quel identifiant d'une liste de règles attendues. La stratégie \texttt{group\_match} vérifie que l'alerte appartient à un des groupes attendus. La stratégie \texttt{rule\_or\_group} combine les deux approches en acceptant soit une correspondance de rule ID soit une correspondance de groupe.
+
+\subsection{Fenêtre de validation}
+
+Après l'exécution d'un scénario d'attaque, la plateforme ouvre une fenêtre de validation configurable (par défaut 30 secondes) avant d'interroger Wazuh. Ce délai est nécessaire pour permettre la chaîne complète de détection : l'événement doit être capturé par l'agent, transmis au manager, décodé, évalué par le moteur de règles, puis indexé dans OpenSearch. Le paramètre \texttt{DETECTION\_WINDOW\_SECONDS} dans la configuration permet d'ajuster cette fenêtre en fonction de la latence observée dans l'environnement.
+
+\subsection{Critères de détection}
+
+Pour chaque scénario, les critères de détection sont définis dans le champ \texttt{expected\_detection\_json} et incluent la liste des rule IDs attendus, les groupes de règles attendus, le nombre minimum d'alertes requises pour considérer la détection comme réussie, et la stratégie de matching à appliquer.
+
+\begin{lstlisting}[language=Python,caption={Exemple de critères de détection}]
+{
+  "ruleIds": [100001, 100002],
+  "ruleGroups": ["powershell", "sysmon"],
+  "minAlerts": 1,
+  "matchStrategy": "rule_or_group"
+}
+\end{lstlisting}
+
+\section{Classification des résultats de détection}
+
+\subsection{Statuts de détection}
+
+Chaque test exécuté par la plateforme aboutit à l'un des statuts suivants. Le statut \textbf{DETECTED} indique que les alertes observées satisfont les critères de détection du scénario. Le statut \textbf{PARTIAL} indique qu'au moins une alerte correspondante a été trouvée mais que tous les critères ne sont pas satisfaits (par exemple, un nombre insuffisant d'alertes ou des règles manquantes). Le statut \textbf{MISSED} indique qu'aucune alerte correspondante n'a été trouvée dans la fenêtre de validation. Les statuts \textbf{EXECUTION\_FAILED}, \textbf{ENV\_NOT\_COMPATIBLE}, \textbf{REJECTED\_BY\_SAFETY\_FILTER} et \textbf{NOT\_TESTABLE\_AUTOMATICALLY} correspondent à des cas où le test n'a pas pu être complété pour des raisons techniques ou de sécurité.
+
+\subsection{Calcul du délai de détection}
+
+Le délai de détection est calculé comme la différence entre le timestamp de la première alerte correspondante et le timestamp de début du test. Ce KPI est crucial pour évaluer la réactivité du système de détection. Un délai de détection élevé (supérieur à 60 secondes pour des tests locaux simples) peut indiquer un problème de performance dans la chaîne de détection ou une configuration sous-optimale de l'agent ou du manager Wazuh.
+
+\section{Seuils et indicateurs}
+
+\subsection{Seuils recommandés}
+
+La plateforme définit trois niveaux d'alerte basés sur le taux de détection. Le niveau \textbf{Vert} (taux de détection supérieur ou égal à 80\%) indique une couverture satisfaisante. Le niveau \textbf{Orange} (taux entre 50\% et 79\%) signale des améliorations nécessaires. Le niveau \textbf{Rouge} (taux inférieur à 50\%) indique des lacunes critiques dans la détection. Pour le délai de détection, un seuil de 60 secondes est considéré comme le maximum acceptable pour les tests d'exécution locale simple.
+
+\subsection{Score de bruit}
+
+Le score de bruit mesure le nombre d'alertes non pertinentes générées pendant la fenêtre de validation d'un test. Un score de bruit élevé peut indiquer des règles trop permissives qui génèrent des faux positifs. Ce KPI est utile pour identifier les règles nécessitant un ajustement de leur seuil de déclenchement ou de leurs conditions de correspondance.
+
+\section{Conclusion}
+
+Ce chapitre a détaillé les mécanismes de détection implémentés côté Blue Team, depuis la configuration des agents Wazuh jusqu'aux stratégies de validation des alertes. La combinaison de sources de logs riches (Sysmon, audit Linux, logs réseau) avec un moteur de règles flexible et des stratégies de matching configurables permet une évaluation précise de l'efficacité de la détection. Le chapitre suivant présente les résultats obtenus lors des campagnes de test et propose une analyse quantitative de la performance du système.

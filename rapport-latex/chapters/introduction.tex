@@ -1,0 +1,64 @@
+% ===== chapters/introduction.tex =====
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+\markboth{Introduction générale}{Introduction générale}
+
+\section*{Contexte général}
+
+Dans un monde de plus en plus connecté, la cybersécurité est devenue un enjeu stratégique majeur pour les entreprises et les organisations de toute taille. L'évolution rapide des menaces informatiques, combinée à la sophistication croissante des techniques d'attaque employées par les acteurs malveillants, impose aux équipes de sécurité une vigilance constante et une capacité d'adaptation permanente. Les cyberattaques modernes exploitent des vecteurs variés, allant de l'ingénierie sociale aux vulnérabilités zero-day, en passant par les mouvements latéraux au sein des réseaux compromis. Face à cette réalité, les organisations investissent massivement dans des solutions de détection et de réponse aux incidents, notamment les systèmes SIEM (Security Information and Event Management), les plateformes EDR (Endpoint Detection and Response) et les outils d'orchestration de sécurité.
+
+Cependant, le déploiement de ces outils ne suffit pas à garantir une posture de sécurité robuste. En effet, la simple mise en place de règles de détection ne permet pas de valider leur efficacité réelle face à des attaques concrètes. Il est fréquent que des règles de détection soient configurées de manière théorique sans jamais être testées contre des scénarios d'attaque réalistes. Cette situation engendre des lacunes dans la couverture de détection qui ne sont découvertes qu'au moment où une véritable intrusion se produit, souvent trop tard pour prévenir les dommages.
+
+\section*{Approche Purple Team}
+
+Pour répondre à cette problématique, l'approche Purple Team s'est imposée comme une méthodologie de référence dans le domaine de la cybersécurité opérationnelle. Contrairement aux approches traditionnelles qui séparent strictement les équipes offensives (Red Team) et défensives (Blue Team), le Purple Teaming favorise une collaboration étroite entre ces deux entités. L'objectif est de créer un cycle d'amélioration continue où les attaques simulées par la Red Team servent directement à valider et à renforcer les capacités de détection de la Blue Team.
+
+Le framework MITRE ATT\&CK (Adversarial Tactics, Techniques, and Common Knowledge) constitue le socle de cette approche. Il fournit une taxonomie exhaustive des tactiques, techniques et procédures (TTP) utilisées par les groupes d'attaquants réels. En s'appuyant sur ce référentiel, les équipes de sécurité peuvent cartographier leur couverture de détection, identifier les zones aveugles et prioriser les efforts de renforcement de manière méthodique et mesurable.
+
+\section*{Problématique et motivation}
+
+Malgré les avantages reconnus du Purple Teaming, sa mise en œuvre reste un processus largement manuel et chronophage. Les ingénieurs de sécurité doivent sélectionner manuellement les techniques d'attaque à émuler, configurer les outils d'émulation adversariale, exécuter les scénarios sur les machines cibles, puis analyser les journaux de sécurité pour déterminer si les règles de détection ont correctement identifié les activités malveillantes. Ce processus requiert une expertise technique considérable et consomme un temps précieux qui pourrait être consacré à l'amélioration des défenses.
+
+De plus, lorsque aucun scénario prédéfini n'existe pour une règle de détection spécifique, la création manuelle d'un test adapté nécessite une compréhension approfondie de la règle, du comportement qu'elle cherche à détecter et des techniques d'émulation sûres. Cette complexité constitue un frein majeur à la validation systématique de l'ensemble des règles de détection d'une organisation.
+
+C'est dans ce contexte que s'inscrit notre projet de fin d'études. Nous proposons de concevoir et de développer une plateforme Purple Team orchestrée par Intelligence Artificielle, capable d'automatiser le cycle complet de validation des détections Wazuh. L'intégration d'un modèle de langage avancé (LLM) dans la boucle d'orchestration permet non seulement d'automatiser la sélection et l'exécution des scénarios d'attaque, mais également de générer dynamiquement des payloads de test adaptés lorsque aucun scénario prédéfini n'est disponible.
+
+\section*{Objectifs du projet}
+
+Les objectifs principaux de ce projet sont les suivants :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Concevoir une architecture modulaire} intégrant les composants d'émulation adversariale (Caldera, Kali Linux), le système de détection (Wazuh) et une couche d'orchestration intelligente basée sur l'IA.
+
+  \item \textbf{Développer une plateforme web complète} avec un backend FastAPI et un frontend Angular 17 permettant aux opérateurs de sécurité de gérer les cibles, les scénarios, les règles et les campagnes de test.
+
+  \item \textbf{Implémenter un moteur de décision hybride} combinant un algorithme déterministe de priorisation et un module d'orchestration par LLM (Claude d'Anthropic) pour la sélection intelligente des prochaines actions de test.
+
+  \item \textbf{Développer un générateur de payloads} pilotée par IA capable de créer des commandes de test sécurisées pour les règles Wazuh ne disposant pas de scénarios prédéfinis, avec un validateur de sécurité intégré pour empêcher l'exécution de commandes dangereuses.
+
+  \item \textbf{Mettre en place un système de KPI} (Key Performance Indicators) permettant de mesurer quantitativement l'efficacité de la détection : taux de détection, taux de non-détection, délai de détection, couverture ATT\&CK et score de bruit.
+
+  \item \textbf{Réaliser un orchestrateur interactif} en temps réel utilisant Claude avec l'API tool-use pour permettre aux opérateurs de piloter les opérations Purple Team via une interface conversationnelle.
+\end{enumerate}
+
+\section*{Structure du rapport}
+
+Le présent rapport est structuré en dix chapitres couvrant l'ensemble du cycle de vie du projet, depuis l'analyse du contexte jusqu'à l'évaluation des résultats.
+
+Le \textbf{premier chapitre} présente le contexte général du projet et la problématique de la validation des détections en cybersécurité. Nous y exposons les limites des approches actuelles et justifions la pertinence d'une solution automatisée basée sur l'IA.
+
+Le \textbf{deuxième chapitre} dresse un état de l'art des technologies et concepts fondamentaux mobilisés dans ce projet : les systèmes SIEM, les plateformes d'émulation adversariale, les frameworks de détection, l'approche Purple Team et l'utilisation de l'IA en cybersécurité.
+
+Le \textbf{troisième chapitre} détaille la présentation du projet et l'architecture globale du système, en décrivant les différents composants, leurs interactions et les choix technologiques retenus.
+
+Le \textbf{quatrième chapitre} couvre l'implémentation technique de la plateforme, en présentant le backend FastAPI, le frontend Angular, le modèle de données, les intégrations avec Wazuh, Caldera et Kali Linux, ainsi que les modules d'Intelligence Artificielle.
+
+Le \textbf{cinquième chapitre} présente les scénarios d'attaque implémentés dans la plateforme, correspondant aux techniques MITRE ATT\&CK émulées par la Red Team.
+
+Le \textbf{sixième chapitre} décrit les mécanismes de détection mis en place côté Blue Team, notamment les règles Wazuh, la collecte de logs et les stratégies de validation des alertes.
+
+Le \textbf{septième chapitre} expose les résultats obtenus lors des campagnes de test et propose une analyse quantitative et qualitative de l'efficacité du système.
+
+Le \textbf{huitième chapitre} identifie les limites du projet et propose des pistes d'amélioration pour les travaux futurs.
+
+Enfin, une \textbf{conclusion générale} récapitule les travaux réalisés, les contributions apportées et les perspectives d'évolution de la plateforme.

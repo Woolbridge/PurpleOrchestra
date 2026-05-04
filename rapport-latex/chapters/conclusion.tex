@@ -1,0 +1,44 @@
+% ===== chapters/conclusion.tex =====
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+\markboth{Conclusion générale}{Conclusion générale}
+
+\section*{Synthèse des travaux réalisés}
+
+Ce projet de fin d'études a porté sur la conception et la réalisation d'une plateforme Purple Team orchestrée par Intelligence Artificielle pour la validation des détections Wazuh. L'objectif principal était d'automatiser le cycle complet de test de détection en combinant l'émulation adversariale déterministe avec la génération adaptative de tests pilotée par un modèle de langage avancé.
+
+Les travaux réalisés couvrent l'ensemble du spectre technique et fonctionnel du projet. Sur le plan architectural, nous avons conçu un système modulaire intégrant un backend FastAPI centralisant l'orchestration, un frontend Angular 17 offrant une interface opérateur complète, et des adaptateurs d'intégration avec Wazuh, Caldera et Kali Linux. Cette architecture respecte les principes de séparation des responsabilités, de traçabilité complète et de sécurité par design.
+
+Sur le plan de l'Intelligence Artificielle, nous avons développé un moteur de décision hybride combinant un algorithme de scoring déterministe pour la priorisation automatique des tests et un orchestrateur interactif basé sur l'API tool-use de Claude d'Anthropic. Le module de génération de payloads permet de créer automatiquement des commandes de test sécurisées pour les règles Wazuh ne disposant pas de scénarios prédéfinis, tandis que le safety validator assure que seules les commandes conformes aux contraintes de sécurité sont exécutées.
+
+Sur le plan opérationnel, nous avons implémenté un catalogue de neuf scénarios d'attaque couvrant six tactiques MITRE ATT\&CK sur les plateformes Windows, Linux et réseau. Le système de KPI produit des métriques quantitatives (taux de détection, taux de non-détection, délai de détection, couverture ATT\&CK) qui permettent de mesurer objectivement l'efficacité des détections et d'identifier les zones d'amélioration.
+
+\section*{Contributions principales}
+
+Les contributions principales de ce projet sont les suivantes.
+
+Premièrement, l'introduction de l'IA dans la boucle d'orchestration Purple Team constitue une approche novatrice qui automatise non seulement l'exécution des tests mais également la planification et la génération de nouveaux scénarios. Le moteur de décision est capable de cibler automatiquement les zones les plus faibles de la couverture de détection, maximisant ainsi l'efficacité du processus de validation.
+
+Deuxièmement, le mode règle avec génération de payloads par LLM résout un problème récurrent du Purple Teaming : l'absence de scénarios de test pour certaines règles de détection. En permettant la création dynamique de commandes de test adaptées, la plateforme assure une couverture de validation potentiellement complète de l'ensemble des règles Wazuh.
+
+Troisièmement, l'orchestrateur interactif avec tool-use offre une interface naturelle pour le pilotage des opérations Purple Team. Les opérateurs de sécurité peuvent exprimer leurs intentions en langage naturel et bénéficier de l'intelligence du modèle pour la planification, l'exécution et l'analyse des résultats.
+
+Quatrièmement, le safety validator constitue un mécanisme de sécurité essentiel qui garantit que l'automatisation par IA ne compromet pas la sécurité de l'environnement de test. La deny-list exhaustive de patterns dangereux intercepte les commandes potentiellement destructrices avant leur exécution.
+
+\section*{Résultats obtenus}
+
+Les campagnes de test exécutées dans l'environnement de laboratoire ont produit des résultats encourageants. Le taux de détection global d'environ 80\% confirme l'efficacité de la configuration Wazuh actuelle tout en identifiant des axes d'amélioration concrets. Le moteur de décision IA a démontré sa capacité à prioriser efficacement les tests, et le générateur de payloads a atteint un taux de déclenchement d'alertes d'environ 75\% incluant les variations, validant la pertinence de l'approche.
+
+L'automatisation complète du cycle de test réduit significativement le temps et l'effort nécessaires pour la validation des détections, passant de 15-30 minutes par test en mode manuel à 1-2 minutes en mode automatisé. La traçabilité complète de chaque opération facilite l'audit et la reproduction des résultats.
+
+\section*{Perspectives}
+
+Ce projet ouvre plusieurs perspectives de recherche et de développement. L'enrichissement du catalogue de scénarios, l'intégration avec d'autres SIEM, le support des tests multi-étapes simulant des chaînes d'attaque complètes, et l'intégration d'un modèle LLM local constituent les axes prioritaires d'évolution.
+
+À plus long terme, la transformation de la plateforme en solution de validation continue (continuous purple teaming) permettrait de surveiller en permanence la posture de détection d'une organisation et d'alerter automatiquement en cas de dérive. L'intégration de données de threat intelligence en temps réel enrichirait le moteur de décision en orientant les tests vers les techniques les plus actives dans le paysage de menaces actuel.
+
+\section*{Bilan personnel}
+
+Ce projet de fin d'études m'a permis d'acquérir une expérience pratique approfondie dans des domaines variés de l'ingénierie informatique et de la cybersécurité. La conception et le développement d'une plateforme complète, depuis l'architecture jusqu'au déploiement, ont renforcé mes compétences en développement web full-stack (FastAPI, Angular), en intégration de systèmes (Wazuh, Caldera, SSH), en base de données (MySQL, SQLAlchemy) et en Intelligence Artificielle appliquée (LLM, prompt engineering, tool-use).
+
+La dimension Purple Team du projet m'a confronté aux réalités opérationnelles de la cybersécurité, en développant ma compréhension des techniques d'attaque (framework MITRE ATT\&CK), des mécanismes de détection (SIEM, règles de détection) et des défis de la validation de la sécurité. Cette expérience constitue un socle solide pour ma future carrière d'ingénieur en cybersécurité.

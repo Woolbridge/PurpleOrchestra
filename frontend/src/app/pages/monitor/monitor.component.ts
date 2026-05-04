@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
   MonitorService, MonitorSettings, CatalogResponse,
-  JobStatus, MonitorAlert, MappingData,
+  JobStatus, MonitorAlert, MappingData, RuleDetectionResult,
 } from '../../core/services/monitor.service';
 import { environment } from '../../../environments/environment';
 
@@ -24,7 +24,7 @@ export class MonitorComponent implements OnInit, OnDestroy {
 
   // Catalog
   agents: { paw: string; host: string; group: string; display: string }[] = [];
-  abilities: { ability_id: string; name: string; display: string }[] = [];
+  abilities: { ability_id: string; name: string; display: string; tactic?: string; technique_id?: string }[] = [];
   adversaries: { adversary_id: string; name: string; display: string }[] = [];
 
   // Form state
@@ -35,6 +35,8 @@ export class MonitorComponent implements OnInit, OnDestroy {
   agentGroup = '';
   selectedAbility = '';
   abilityId = '';
+  abilitySearch = '';
+  showAbilityDropdown = false;
   selectedAdversary = '';
   adversaryId = '';
   obfuscator = 'plain-text';
@@ -58,6 +60,15 @@ export class MonitorComponent implements OnInit, OnDestroy {
   alerts: MonitorAlert[] = [];
   exportUrl = '';
   exportName = '';
+  ruleDetectionSummary: RuleDetectionResult[] = [];
+
+  // Suggest rules state
+  suggestingRules = false;
+  suggestedRulesMethod = '';
+  suggestedRuleDetails: { id: string; description: string; level: number }[] = [];
+
+  // Selected ability metadata (for technique KPI)
+  selectedAbilityData: { ability_id: string; name: string; display: string; tactic?: string; technique_id?: string } | null = null;
 
   // UI state
   statusMessage = 'Ready.';
@@ -78,6 +89,7 @@ export class MonitorComponent implements OnInit, OnDestroy {
         this.source = s.defaults['source'] || 'basic';
         this.jitter = s.defaults['jitter'] || '2/8';
         this.syncMonitoringFields();
+        this.refreshCatalog();
       },
       error: () => this.setStatus('Failed to load monitor settings.', true),
     });
@@ -121,6 +133,17 @@ export class MonitorComponent implements OnInit, OnDestroy {
       : 'All logs mode requires a Wazuh agent name or agent ID and returns every log in the timeframe.';
   }
 
+  get labSnapshotNote(): string {
+    const snapshot = this.settings?.lab_snapshot;
+    if (!snapshot?.enabled) {
+      return '';
+    }
+    if (!snapshot.configured) {
+      return 'Lab snapshot reset is enabled on the backend, but the VM or snapshot name is not configured yet.';
+    }
+    return `Before each CALDERA launch, the backend reverts ${snapshot.vm_name} to snapshot ${snapshot.snapshot_name}, waits up to ${snapshot.domain_timeout_seconds}s for the VM, then up to ${snapshot.agent_timeout_seconds}s for CALDERA and Wazuh agents to come back.`;
+  }
+
   // --- Catalog ---
 
   refreshCatalog(): void {
@@ -132,7 +155,14 @@ export class MonitorComponent implements OnInit, OnDestroy {
         this.agents = data.agents;
         this.abilities = data.abilities;
         this.adversaries = data.adversaries;
-        if (data.selected_paw) this.agentPaw = data.selected_paw;
+        this.selectedAgent = data.selected_paw || '';
+        this.agentPaw = data.selected_paw || '';
+        const selected = this.agents.find(agent => agent.paw === this.agentPaw);
+        this.agentGroup = selected?.group || '';
+        if (!selected) {
+          this.selectedAgent = '';
+          this.agentPaw = '';
+        }
         this.setStatus('CALDERA catalog refreshed.');
       },
       error: (err) => this.setStatus(err?.error?.detail || 'CALDERA refresh failed.', true),
@@ -150,7 +180,11 @@ export class MonitorComponent implements OnInit, OnDestroy {
       }
       // Refresh abilities for this agent
       this.monitorService.getCatalog(agent.paw).subscribe({
-        next: (data) => this.abilities = data.abilities,
+        next: (data) => {
+          this.abilities = data.abilities;
+          this.selectedAgent = data.selected_paw || agent.paw;
+          this.agentPaw = data.selected_paw || agent.paw;
+        },
       });
     }
   }
@@ -158,6 +192,33 @@ export class MonitorComponent implements OnInit, OnDestroy {
   onAbilitySelect(): void {
     this.abilityId = this.selectedAbility;
     this.loadMapping();
+  }
+
+  get filteredAbilities() {
+    const q = this.abilitySearch.toLowerCase().trim();
+    if (!q) return this.abilities;
+    return this.abilities.filter(a =>
+      a.name.toLowerCase().includes(q) ||
+      (a.tactic || '').toLowerCase().includes(q) ||
+      (a.technique_id || '').toLowerCase().includes(q) ||
+      a.ability_id.toLowerCase().includes(q)
+    );
+  }
+
+  selectAbility(a: { ability_id: string; name: string; display: string; tactic?: string; technique_id?: string }): void {
+    this.selectedAbility = a.ability_id;
+    this.abilitySearch = a.name;
+    this.selectedAbilityData = a;
+    this.showAbilityDropdown = false;
+    this.onAbilitySelect();
+  }
+
+  clearAbilitySearch(): void {
+    this.abilitySearch = '';
+    this.selectedAbility = '';
+    this.abilityId = '';
+    this.selectedAbilityData = null;
+    this.showAbilityDropdown = false;
   }
 
   onAdversarySelect(): void {
@@ -191,6 +252,35 @@ export class MonitorComponent implements OnInit, OnDestroy {
         if (data.keywords) this.keywords = data.keywords.join(', ');
         if (data.wazuh_agent_name && !this.wazuhAgentName) this.wazuhAgentName = data.wazuh_agent_name;
         if (data.wazuh_agent_id && !this.wazuhAgentId) this.wazuhAgentId = data.wazuh_agent_id;
+      },
+    });
+  }
+
+  suggestRules(): void {
+    const objectId = this.mode === 'ability' ? this.abilityId : this.adversaryId;
+    if (!objectId || this.mode === 'manual') {
+      this.formErrors = ['Select an ability or adversary before suggesting rules.'];
+      return;
+    }
+    this.suggestingRules = true;
+    this.suggestedRulesMethod = '';
+    this.formErrors = [];
+    this.monitorService.suggestRules(this.mode, objectId).subscribe({
+      next: (data) => {
+        this.suggestingRules = false;
+        this.suggestedRulesMethod = data.method;
+        this.suggestedRuleDetails = data.rule_details;
+        if (data.rule_ids.length) {
+          this.ruleIds = data.rule_ids.join(', ');
+          this.setStatus(`Suggested ${data.rule_ids.length} rule(s) via ${data.method} matching.`);
+          this.appendLocalLog(`AI suggested ${data.rule_ids.length} rule(s) via ${data.method} matching.`);
+        } else {
+          this.setStatus('No matching rules found for this ability in rules.csv.', true);
+        }
+      },
+      error: (err) => {
+        this.suggestingRules = false;
+        this.setStatus(err?.error?.detail || 'Rule suggestion failed.', true);
       },
     });
   }
@@ -236,12 +326,48 @@ export class MonitorComponent implements OnInit, OnDestroy {
 
   launchMonitor(): void {
     this.formErrors = [];
-    this.setStatus('Submitting launch...');
     this.alerts = [];
     this.logs = [];
     this.exportUrl = '';
     this.exportName = '';
+    this.ruleDetectionSummary = [];
 
+    // Auto-suggest rules when mapped mode has no rule IDs yet
+    if (this.watchMode === 'mapped' && !this.ruleIds.trim() && this.mode !== 'manual') {
+      const objectId = this.mode === 'ability' ? this.abilityId : this.adversaryId;
+      if (!objectId) {
+        this.formErrors = ['Select an ability or adversary before launching.'];
+        return;
+      }
+      this.suggestingRules = true;
+      this.setStatus('Auto-suggesting expected rules from rules.csv...');
+      this.monitorService.suggestRules(this.mode, objectId).subscribe({
+        next: (data) => {
+          this.suggestingRules = false;
+          if (data.rule_ids.length) {
+            this.ruleIds = data.rule_ids.join(', ');
+            this.suggestedRulesMethod = data.method;
+            this.suggestedRuleDetails = data.rule_details;
+            this.appendLocalLog(`Auto-suggested ${data.rule_ids.length} rule(s) via ${data.method} matching.`);
+            this._doLaunch();
+          } else {
+            this.formErrors = ['No matching rules found in rules.csv. Add rule IDs manually or switch to All Logs mode.'];
+            this.setStatus('No rules found for auto-mapping.', true);
+          }
+        },
+        error: (err) => {
+          this.suggestingRules = false;
+          this.setStatus(err?.error?.detail || 'Rule suggestion failed.', true);
+        },
+      });
+      return;
+    }
+
+    this._doLaunch();
+  }
+
+  private _doLaunch(): void {
+    this.setStatus('Submitting launch...');
     this.monitorService.launch({
       mode: this.mode,
       watch_mode: this.watchMode,
@@ -249,6 +375,8 @@ export class MonitorComponent implements OnInit, OnDestroy {
       agent_group: this.agentGroup,
       ability_id: this.abilityId,
       adversary_id: this.adversaryId,
+      technique_id: this.mode === 'ability' ? (this.selectedAbilityData?.technique_id || '') : '',
+      tactic: this.mode === 'ability' ? (this.selectedAbilityData?.tactic || '') : '',
       obfuscator: this.obfuscator,
       planner: this.planner,
       source: this.source,
@@ -289,6 +417,9 @@ export class MonitorComponent implements OnInit, OnDestroy {
         this.alerts = data.alerts || [];
         this.jobState = data.state;
         this.jobSummary = data.summary;
+        if (data.rule_detection_summary?.length) {
+          this.ruleDetectionSummary = data.rule_detection_summary;
+        }
         if (data.export_url && data.export_name) {
           this.exportUrl = `${environment.apiUrl}${data.export_url}`;
           this.exportName = data.export_name;
@@ -331,5 +462,22 @@ export class MonitorComponent implements OnInit, OnDestroy {
 
   get timingHelpText(): string {
     return 'You can override the default timing profile for this run. Detection Window controls how long we watch for alerts, Refresh Every controls polling cadence, and Final Sweep adds extra time after the main window for late-arriving alerts.';
+  }
+
+  get detectedCount(): number {
+    return this.ruleDetectionSummary.filter(r => r.status === 'DETECTED').length;
+  }
+
+  get missedCount(): number {
+    return this.ruleDetectionSummary.filter(r => r.status === 'MISSED').length;
+  }
+
+  get detectionRate(): number {
+    if (!this.ruleDetectionSummary.length) return 0;
+    return Math.round((this.detectedCount / this.ruleDetectionSummary.length) * 100);
+  }
+
+  formatDelay(delay: number | null | undefined): string {
+    return delay != null ? delay.toFixed(1) + 's' : '—';
   }
 }

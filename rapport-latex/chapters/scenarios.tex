@@ -1,0 +1,244 @@
+% ===== chapters/scenarios.tex =====
+\chapter{Scénarios d'attaque (Red Team)}
+\label{chap:scenarios}
+
+\section{Introduction}
+
+Ce chapitre présente les scénarios d'attaque implémentés dans la plateforme Purple Team. Ces scénarios correspondent aux techniques du framework MITRE ATT\&CK que la Red Team émule pour tester l'efficacité des mécanismes de détection. Chaque scénario est décrit en termes de tactique, technique, plateforme cible, prérequis techniques, payload d'exécution et critères de détection attendus. Nous distinguons les scénarios exécutés via Caldera sur les machines cibles des scénarios exécutés depuis Kali Linux pour la reconnaissance réseau externe.
+
+\section{Catalogue des scénarios prédéfinis}
+
+\subsection{Vue d'ensemble}
+
+Le catalogue initial de la plateforme comprend neuf scénarios d'attaque couvrant plusieurs tactiques ATT\&CK. Le tableau~\ref{tab:scenarios_catalogue} présente une vue synthétique du catalogue.
+
+\begin{table}[H]
+\centering
+\caption{Catalogue des scénarios d'attaque}
+\label{tab:scenarios_catalogue}
+\begin{tabularx}{\textwidth}{|l|l|l|l|X|}
+\hline
+\textbf{Code} & \textbf{Technique} & \textbf{Tactique} & \textbf{Plateforme} & \textbf{Exécuteur} \\
+\hline
+WIN-T1059-001-PS & T1059.001 & Execution & Windows & Caldera \\
+\hline
+WIN-T1059-001-ENC & T1059.001 & Execution & Windows & Caldera \\
+\hline
+WIN-T1218-LOLBIN & T1218 & Defense Evasion & Windows & Caldera \\
+\hline
+WIN-T1053-SCHTASK & T1053.005 & Persistence & Windows & Caldera \\
+\hline
+LIN-T1059-004-BASH & T1059.004 & Execution & Linux & Caldera \\
+\hline
+LIN-T1105-CURL & T1105 & Command \& Control & Linux & Caldera \\
+\hline
+NET-T1046-NMAP & T1046 & Discovery & Network & Kali \\
+\hline
+NET-T1595-NUCLEI & T1595 & Reconnaissance & Network & Kali \\
+\hline
+NET-T1595-NETTACKER & T1595 & Reconnaissance & Network & Kali \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Scénarios d'exécution Windows}
+
+\subsection{Exécution PowerShell (T1059.001)}
+
+\paragraph{Description.} Ce scénario émule l'exécution de commandes via PowerShell, l'une des techniques les plus couramment utilisées par les attaquants sur les systèmes Windows. PowerShell offre un accès complet aux API Windows et au framework .NET, ce qui en fait un outil de choix pour la post-exploitation.
+
+\paragraph{Payload d'exécution.} La commande exécutée via Caldera lance une session PowerShell avec des flags suspects (\texttt{-nop} pour NoProfile, \texttt{-c} pour Command) et effectue des opérations bénignes mais détectables par les règles Wazuh configurées pour surveiller l'activité PowerShell suspecte.
+
+\begin{lstlisting}[language=bash,caption={Payload du scénario PowerShell}]
+powershell -nop -c "Write-Output 'Purple Team Test';
+  Get-Process | Select-Object -First 5;
+  Get-Service | Select-Object -First 5"
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{scenario_powershell_exec}
+\caption{Capture d'écran -- Exécution du scénario PowerShell via Caldera}
+\label{fig:scenario_powershell_exec}
+\end{figure}
+
+\paragraph{Détection attendue.} Les règles Wazuh de la catégorie \textit{powershell} et \textit{sysmon} doivent déclencher des alertes pour l'exécution de PowerShell avec des flags suspects. L'agent Sysmon installé sur la machine Windows enregistre l'événement de création de processus (Event ID 1) avec la ligne de commande complète, qui est ensuite analysée par le décodeur Wazuh.
+
+\paragraph{Prérequis.} La cible Windows doit disposer de l'agent Wazuh, de l'agent Caldera, de PowerShell et de Sysmon installé et configuré pour la journalisation des événements de création de processus.
+
+\subsection{PowerShell encodé (T1059.001 -- variante encodée)}
+
+\paragraph{Description.} Ce scénario est une variante du précédent qui utilise l'encodage Base64 pour obfusquer la commande PowerShell. Les attaquants utilisent fréquemment le flag \texttt{-EncodedCommand} pour contourner les détections basées sur la recherche de mots-clés dans la ligne de commande.
+
+\begin{lstlisting}[language=bash,caption={Payload PowerShell encodé}]
+powershell -EncodedCommand <base64_encoded_command>
+\end{lstlisting}
+
+\paragraph{Détection attendue.} Les règles Wazuh doivent détecter l'utilisation du flag \texttt{-EncodedCommand} comme indicateur d'activité suspecte, indépendamment du contenu de la commande encodée. Cette détection repose sur l'analyse de la ligne de commande du processus PowerShell capturée par Sysmon.
+
+\subsection{Exécution de LOLBins (T1218)}
+
+\paragraph{Description.} Les LOLBins (Living Off the Land Binaries) sont des binaires légitimes du système Windows utilisés de manière détournée par les attaquants pour exécuter du code malveillant tout en contournant les politiques de whitelisting d'applications. Ce scénario émule l'utilisation de binaires tels que \texttt{certutil.exe}, \texttt{mshta.exe} ou \texttt{regsvr32.exe} pour des opérations suspectes.
+
+\begin{lstlisting}[language=bash,caption={Payload LOLBin -- certutil}]
+certutil -urlcache -split -f http://localhost/test.txt C:\Temp\test.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{scenario_lolbin_exec}
+\caption{Capture d'écran -- Exécution du scénario LOLBin (certutil)}
+\label{fig:scenario_lolbin_exec}
+\end{figure}
+
+\paragraph{Détection attendue.} Les règles Wazuh dédiées à la surveillance des LOLBins doivent identifier l'utilisation de \texttt{certutil.exe} avec le flag \texttt{-urlcache} comme un comportement suspect de téléchargement de fichier.
+
+\subsection{Création de tâche planifiée (T1053.005)}
+
+\paragraph{Description.} Ce scénario émule la création d'une tâche planifiée Windows, une technique couramment utilisée pour la persistance et l'exécution différée. Dans notre émulation sécurisée, la tâche est créée puis immédiatement supprimée pour éviter toute persistance réelle.
+
+\begin{lstlisting}[language=bash,caption={Payload tâche planifiée (simulation sécurisée)}]
+schtasks /create /tn "PurpleTeamTest" /tr "cmd /c echo test"
+  /sc once /st 23:59 /f
+schtasks /delete /tn "PurpleTeamTest" /f
+\end{lstlisting}
+
+\paragraph{Détection attendue.} Wazuh doit détecter l'événement de création de tâche planifiée via les logs Windows Security ou Sysmon Event ID 1. La suppression subséquente garantit qu'aucun mécanisme de persistance ne reste actif après le test.
+
+\section{Scénarios d'exécution Linux}
+
+\subsection{Exécution Bash suspecte (T1059.004)}
+
+\paragraph{Description.} Ce scénario émule l'exécution de commandes Bash avec des patterns suspects sur les systèmes Linux. Les commandes ciblées simulent des comportements typiques de la phase de découverte post-exploitation, tels que l'énumération des utilisateurs, des processus et de la configuration réseau.
+
+\begin{lstlisting}[language=bash,caption={Payload Bash suspect}]
+bash -c "whoami; id; uname -a; cat /etc/passwd | head -5;
+  netstat -tlnp 2>/dev/null || ss -tlnp"
+\end{lstlisting}
+
+\paragraph{Détection attendue.} Les règles Wazuh pour la surveillance des commandes Linux doivent déclencher des alertes pour l'exécution de commandes de reconnaissance système, notamment la lecture de \texttt{/etc/passwd} et l'énumération des connexions réseau.
+
+\subsection{Pattern curl/wget suspect (T1105)}
+
+\paragraph{Description.} Ce scénario émule un pattern de téléchargement suspect via \texttt{curl} ou \texttt{wget} sur Linux. Les attaquants utilisent ces outils pour télécharger des payloads malveillants, des outils de post-exploitation ou des scripts de commande et contrôle.
+
+\begin{lstlisting}[language=bash,caption={Payload curl suspect}]
+curl -s -o /tmp/purple_team_test.txt http://localhost/test.txt
+wget -q -O /tmp/purple_team_test2.txt http://localhost/test.txt
+rm -f /tmp/purple_team_test.txt /tmp/purple_team_test2.txt
+\end{lstlisting}
+
+\paragraph{Détection attendue.} Les règles Wazuh de surveillance des téléchargements doivent identifier l'utilisation de \texttt{curl} et \texttt{wget} avec des options de téléchargement silencieux comme des indicateurs d'activité suspecte.
+
+\section{Scénarios de reconnaissance réseau (Kali)}
+
+\subsection{Découverte de services via Nmap (T1046)}
+
+\paragraph{Description.} Ce scénario exécute un balayage de ports et de services depuis le nœud Kali Linux vers les machines cibles du laboratoire. Nmap est l'outil de référence pour la découverte de services réseau et l'identification des versions logicielles exposées.
+
+\begin{lstlisting}[language=bash,caption={Commande Nmap depuis Kali}]
+nmap -sV -sC -p 1-1000 --open -oN /tmp/nmap_result.txt <target_ip>
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{scenario_nmap_exec}
+\caption{Capture d'écran -- Exécution du scénario Nmap depuis Kali}
+\label{fig:scenario_nmap_exec}
+\end{figure}
+
+\paragraph{Détection attendue.} Le balayage de ports génère un volume élevé de tentatives de connexion sur les ports de la machine cible. L'agent Wazuh doit détecter cette activité via les logs du pare-feu ou les règles de détection de balayage de ports intégrées à Wazuh.
+
+\subsection{Sondage HTTP via Nuclei (T1595)}
+
+\paragraph{Description.} Nuclei est un scanner de vulnérabilités basé sur des templates YAML développé par ProjectDiscovery. Il permet la détection rapide de vulnérabilités connues, de mauvaises configurations et de fuites d'information dans les services web.
+
+\begin{lstlisting}[language=bash,caption={Commande Nuclei depuis Kali}]
+nuclei -u http://<target_ip> -t cves/ -severity critical,high
+  -o /tmp/nuclei_result.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{scenario_nuclei_exec}
+\caption{Capture d'écran -- Exécution du scénario Nuclei depuis Kali}
+\label{fig:scenario_nuclei_exec}
+\end{figure}
+
+\paragraph{Détection attendue.} Les requêtes HTTP générées par Nuclei contiennent des patterns caractéristiques d'activité de reconnaissance que les règles Wazuh pour la surveillance des logs web doivent détecter.
+
+\subsection{Reconnaissance automatisée via Nettacker (T1595)}
+
+\paragraph{Description.} OWASP Nettacker est un framework automatisé de test de sécurité qui combine la reconnaissance, le balayage de vulnérabilités et les tests d'authentification. Il cible les services réseau exposés et les applications web.
+
+\begin{lstlisting}[language=bash,caption={Commande Nettacker depuis Kali}]
+nettacker -i <target_ip> -m port_scan,dir_scan
+  -o /tmp/nettacker_result.json
+\end{lstlisting}
+
+\paragraph{Détection attendue.} L'activité de reconnaissance intensive de Nettacker doit déclencher les règles de détection de balayage et de tentatives d'accès non autorisées configurées dans Wazuh.
+
+\section{Scénarios générés par l'IA}
+
+\subsection{Processus de génération}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{caldera_operation_running}
+\caption{Capture d'écran -- Opération Caldera en cours d'exécution}
+\label{fig:caldera_operation_running}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{kali_ssh_execution}
+\caption{Capture d'écran -- Exécution de commande via SSH sur Kali Linux}
+\label{fig:kali_ssh_execution}
+\end{figure}
+
+Au-delà des scénarios prédéfinis, la plateforme est capable de générer automatiquement des payloads de test pour les règles Wazuh ne disposant pas de scénarios existants. Ce processus implique l'analyse de la règle Wazuh par le LLM, la génération d'une commande sécurisée censée déclencher la règle, la validation par le safety validator, puis l'exécution et la vérification.
+
+\subsection{Exemples de payloads générés}
+
+Le LLM peut générer des payloads pour une grande variété de règles Wazuh. Par exemple, pour une règle détectant les tentatives de connexion SSH échouées, le LLM génère une commande \texttt{ssh} avec des identifiants invalides vers la machine cible. Pour une règle détectant les modifications de fichiers critiques, le LLM génère une commande \texttt{touch} ou \texttt{echo} vers un fichier surveillé dans \texttt{/tmp}.
+
+\subsection{Workflow de variation}
+
+Lorsque la première tentative de génération ne déclenche pas d'alerte Wazuh, le module de retry demande au LLM de proposer une variante du payload. Le prompt de retry inclut la commande originale, les détails de la règle et les résultats de l'exécution précédente, permettant au LLM d'ajuster la commande de manière informée.
+
+\section{Matrice de couverture ATT\&CK}
+
+\subsection{Couverture par tactique}
+
+Le tableau~\ref{tab:attack_coverage} présente la couverture ATT\&CK du catalogue de scénarios par tactique.
+
+\begin{table}[H]
+\centering
+\caption{Couverture ATT\&CK par tactique}
+\label{tab:attack_coverage}
+\begin{tabularx}{\textwidth}{|l|c|c|X|}
+\hline
+\textbf{Tactique} & \textbf{Techniques couvertes} & \textbf{Scénarios} & \textbf{Notes} \\
+\hline
+Reconnaissance & T1595 & 2 & Nuclei et Nettacker depuis Kali \\
+\hline
+Execution & T1059.001, T1059.004 & 3 & PowerShell, PowerShell encodé, Bash \\
+\hline
+Persistence & T1053.005 & 1 & Tâche planifiée (simulation sécurisée) \\
+\hline
+Defense Evasion & T1218 & 1 & LOLBins (certutil, mshta) \\
+\hline
+Discovery & T1046 & 1 & Nmap depuis Kali \\
+\hline
+Command \& Control & T1105 & 1 & Patterns curl/wget suspects \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Extensibilité du catalogue}
+
+Le catalogue de scénarios est conçu pour être facilement extensible. De nouveaux scénarios peuvent être ajoutés via l'API REST ou directement en base de données. Chaque scénario est auto-descriptif avec ses prérequis, son payload et ses critères de validation, ce qui permet l'ajout de techniques sans modification du code de la plateforme.
+
+\section{Conclusion}
+
+Ce chapitre a présenté les scénarios d'attaque implémentés dans la plateforme, couvrant les principales tactiques MITRE ATT\&CK sur les plateformes Windows, Linux et réseau. La combinaison de scénarios prédéfinis exécutés via Caldera et Kali avec la capacité de génération dynamique par l'IA assure une couverture de test évolutive et adaptable. Le chapitre suivant décrit les mécanismes de détection côté Blue Team et la validation des alertes Wazuh.

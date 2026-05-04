@@ -1,0 +1,200 @@
+% ===== chapters/contexte.tex =====
+\chapter{Contexte et problématique}
+\label{chap:contexte}
+
+\section{Introduction}
+
+Dans ce chapitre, nous plaçons le projet dans son cadre global. Nous commençons par une présentation de l'environnement professionnel dans lequel s'inscrit notre stage de fin d'études. Nous poursuivons avec une analyse du contexte général de la cybersécurité opérationnelle et des défis auxquels font face les équipes de sécurité modernes. Nous exposons ensuite la problématique spécifique à laquelle notre projet apporte une réponse, avant de détailler la solution envisagée et la méthodologie de travail adoptée.
+
+\section{Présentation de l'organisme d'accueil}
+
+\subsection{Présentation générale}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.35\textwidth]{logo_entreprise}
+\caption{Logo de l'entreprise d'accueil}
+\label{fig:logo_entreprise}
+\end{figure}
+
+Notre stage de fin d'études s'est déroulé au sein d'une entreprise spécialisée dans les technologies de l'information et la cybersécurité. L'organisme d'accueil dispose d'une infrastructure de laboratoire dédiée aux tests de sécurité, comprenant plusieurs machines virtuelles configurées pour simuler un environnement d'entreprise réaliste. Cette infrastructure constitue le terrain d'expérimentation principal pour le développement et la validation de notre plateforme Purple Team.
+
+L'entreprise a exprimé un intérêt particulier pour ce projet, reconnaissant l'importance croissante de la validation continue des capacités de détection dans un paysage de menaces en constante évolution. Elle a mis à notre disposition les ressources matérielles et logicielles nécessaires à la réalisation du projet, notamment l'accès aux serveurs Wazuh, Caldera et Kali Linux constituant l'infrastructure de test.
+
+\subsection{Services et activités}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{architecture_reseau_entreprise}
+\caption{Architecture réseau de l'entreprise d'accueil}
+\label{fig:architecture_reseau_entreprise}
+\end{figure}
+
+L'organisme d'accueil opère dans le domaine de la cybersécurité et propose des services couvrant plusieurs aspects de la sécurité informatique. Parmi les activités principales, on retrouve l'audit de sécurité des systèmes d'information, la mise en place de solutions de surveillance et de détection des menaces, la réponse aux incidents de sécurité et le conseil en architecture de sécurité. L'entreprise accompagne ses clients dans la mise en conformité avec les normes et réglementations en vigueur, notamment les standards ISO 27001 pour la gestion de la sécurité de l'information.
+
+\section{Cadre général du projet}
+
+\subsection{Le paysage actuel des cybermenaces}
+
+Le paysage des cybermenaces a connu une transformation profonde au cours de la dernière décennie. Les attaques sont devenues plus ciblées, plus sophistiquées et plus difficiles à détecter. Les groupes APT (Advanced Persistent Threat) emploient des techniques d'évasion avancées pour contourner les mécanismes de détection traditionnels. Selon les rapports annuels des principaux éditeurs de solutions de sécurité, le temps moyen de détection d'une intrusion reste élevé, souvent mesuré en semaines voire en mois, ce qui laisse aux attaquants un temps considérable pour compromettre les systèmes et exfiltrer des données sensibles.
+
+Les techniques d'attaque répertoriées dans le framework MITRE ATT\&CK illustrent cette diversité et cette complexité. Ce référentiel recense plus de 200 techniques réparties en 14 tactiques, allant de la reconnaissance initiale à l'exfiltration de données, en passant par l'exécution de code, le mouvement latéral et l'élévation de privilèges. Chaque technique peut être implémentée de multiples manières, ce qui multiplie les vecteurs d'attaque potentiels que les défenseurs doivent surveiller.
+
+\subsection{Les défis de la détection des menaces}
+
+La détection des menaces dans un environnement d'entreprise repose principalement sur les systèmes SIEM qui collectent, agrègent et analysent les journaux de sécurité provenant de multiples sources. Le système Wazuh, que nous utilisons dans ce projet, est une plateforme open-source de détection des menaces qui combine les capacités d'un HIDS (Host-based Intrusion Detection System), d'un système de gestion des logs et d'un outil de conformité. Wazuh utilise des règles de détection basées sur des signatures et des patterns pour identifier les comportements suspects dans les logs collectés par ses agents déployés sur les machines cibles.
+
+Cependant, la qualité de la détection dépend directement de la pertinence et de la complétude des règles configurées. Plusieurs défis majeurs se posent aux équipes de sécurité :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Le gap de couverture} : l'ensemble des règles de détection ne couvre généralement qu'une fraction des techniques ATT\&CK. Des pans entiers du framework restent non surveillés, créant des angles morts exploitables par les attaquants.
+
+  \item \textbf{L'absence de validation} : les règles sont souvent déployées sans être testées contre des émulations d'attaque réalistes. Leur efficacité réelle reste donc inconnue jusqu'à ce qu'une véritable attaque se produise.
+
+  \item \textbf{La dérive de configuration} : au fil du temps, les modifications de l'infrastructure, les mises à jour des systèmes et les changements de configuration peuvent rendre certaines règles obsolètes ou inefficaces sans que les équipes en soient informées.
+
+  \item \textbf{Les faux positifs et faux négatifs} : des règles mal calibrées peuvent générer un volume excessif d'alertes non pertinentes (faux positifs), saturant les analystes, ou au contraire manquer des activités réellement malveillantes (faux négatifs).
+
+  \item \textbf{Le manque de métriques} : sans indicateurs de performance quantitatifs, il est impossible de mesurer objectivement l'efficacité du système de détection et de prioriser les efforts d'amélioration.
+\end{enumerate}
+
+\subsection{L'approche Purple Team comme solution}
+
+L'approche Purple Team est née de la nécessité de combler le fossé entre les équipes offensives et défensives. Dans un exercice Purple Team, les attaquants (Red Team) exécutent des techniques d'attaque contrôlées tandis que les défenseurs (Blue Team) vérifient en temps réel si ces activités sont correctement détectées. Les résultats sont partagés immédiatement, permettant des ajustements itératifs des règles de détection.
+
+Cette approche présente plusieurs avantages significatifs par rapport aux tests de pénétration traditionnels. Premièrement, elle est orientée vers l'amélioration continue plutôt que vers la simple identification de vulnérabilités. Deuxièmement, elle fournit des métriques précises sur la couverture de détection, le délai de détection et le taux de succès. Troisièmement, elle favorise le transfert de connaissances entre les équipes offensives et défensives, enrichissant la compréhension mutuelle des techniques d'attaque et de défense.
+
+\section{Problématique}
+
+\subsection{Énoncé de la problématique}
+
+Malgré ses avantages, la mise en œuvre du Purple Teaming reste confrontée à des obstacles opérationnels majeurs qui limitent son adoption et son efficacité. La problématique centrale de notre projet peut être formulée de la manière suivante :
+
+\textbf{Comment automatiser et optimiser le processus de validation des détections Wazuh en intégrant l'Intelligence Artificielle dans la boucle d'orchestration Purple Team, afin de maximiser la couverture de détection tout en minimisant l'effort humain requis ?}
+
+Cette problématique se décline en plusieurs sous-questions :
+
+\begin{itemize}[label=--]
+  \item Comment sélectionner automatiquement les prochains scénarios d'attaque à exécuter en fonction des lacunes identifiées dans la couverture de détection ?
+  \item Comment générer des payloads de test sécurisés pour les règles Wazuh ne disposant pas de scénarios d'attaque prédéfinis ?
+  \item Comment garantir la sécurité des tests générés par l'IA dans un environnement de laboratoire contrôlé ?
+  \item Comment mesurer quantitativement l'efficacité de la détection et produire des indicateurs exploitables par les équipes de sécurité ?
+  \item Comment concevoir une interface utilisateur qui permette aux opérateurs de piloter le processus tout en bénéficiant de l'automatisation par l'IA ?
+\end{itemize}
+
+\subsection{Étude de l'existant}
+
+Avant de proposer notre solution, il est essentiel d'analyser les outils et approches existants dans le domaine de la validation de la détection. Plusieurs catégories de solutions sont disponibles sur le marché :
+
+\paragraph{Les plateformes d'émulation adversariale} telles que MITRE Caldera, Atomic Red Team et SCYTHE permettent d'exécuter des techniques ATT\&CK de manière automatisée sur des machines cibles. Caldera, que nous intégrons dans notre plateforme, est un framework open-source développé par MITRE qui propose un catalogue d'abilities (capacités d'attaque) mappées sur le framework ATT\&CK. Cependant, ces outils se concentrent sur l'exécution des attaques sans offrir de boucle de rétroaction intégrée avec le SIEM pour valider la détection.
+
+\paragraph{Les outils de Breach and Attack Simulation (BAS)} comme AttackIQ, SafeBreach et Cymulate proposent des solutions commerciales complètes pour la simulation d'attaques et la validation de la détection. Ces plateformes offrent des catalogues de scénarios étendus et des tableaux de bord de couverture. Néanmoins, leur coût élevé les rend inaccessibles pour de nombreuses organisations, et leur nature propriétaire limite la personnalisation et l'intégration avec des outils spécifiques comme Wazuh.
+
+\paragraph{Les scripts et outils manuels} constituent la solution la plus courante dans les organisations de taille moyenne. Les ingénieurs de sécurité créent des scripts personnalisés pour émuler des techniques d'attaque et vérifient manuellement les alertes dans le SIEM. Cette approche, bien que flexible, est chronophage, non reproductible et ne fournit pas de métriques systématiques.
+
+\subsection{Critique de l'existant}
+
+L'analyse de l'existant révèle plusieurs lacunes que notre projet vise à combler :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Absence d'orchestration intelligente} : aucune solution existante ne propose un moteur de décision basé sur l'IA capable de sélectionner automatiquement les prochaines actions de test en fonction des KPI de détection.
+
+  \item \textbf{Pas de génération dynamique de tests} : lorsque aucun scénario prédéfini n'existe pour une règle de détection, les outils existants ne sont pas capables de créer automatiquement un payload de test adapté.
+
+  \item \textbf{Intégration limitée avec Wazuh} : les plateformes BAS commerciales sont souvent optimisées pour des SIEM propriétaires (Splunk, QRadar) et ne proposent pas d'intégration native avec Wazuh.
+
+  \item \textbf{Coût prohibitif} : les solutions commerciales de BAS représentent un investissement important qui n'est pas justifié pour des environnements de laboratoire ou des organisations aux budgets limités.
+
+  \item \textbf{Manque de traçabilité} : les processus manuels ne garantissent pas une traçabilité complète des tests exécutés, des résultats obtenus et des mesures correctives appliquées.
+\end{enumerate}
+
+\section{Solution envisagée}
+
+\subsection{Vue d'ensemble}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{solution_envisagee}
+\caption{Schéma de la solution envisagée}
+\label{fig:solution_envisagee}
+\end{figure}
+
+Pour répondre à la problématique identifiée, nous proposons la conception et le développement d'une plateforme Purple Team orchestrée par Intelligence Artificielle. Cette plateforme intègre trois composantes principales : un plan de contrôle centralisé développé en Python avec FastAPI, des adaptateurs d'exécution pour Caldera, Kali Linux et les scripts générés, et une couche d'Intelligence Artificielle basée sur les modèles Claude d'Anthropic.
+
+La plateforme supporte deux modes de fonctionnement complémentaires. En \textbf{mode scénario}, elle exécute des scénarios d'attaque prédéfinis via Caldera ou Kali Linux, correspondant à des techniques ATT\&CK connues. En \textbf{mode règle}, lorsque aucun scénario prédéfini n'existe, le module d'IA analyse la règle Wazuh, génère un payload de test sécurisé, le soumet à un validateur de sécurité avant exécution, puis vérifie la détection dans Wazuh.
+
+Un moteur de KPI agrège les résultats de chaque test pour produire des indicateurs de performance : taux de détection, taux de non-détection, délai moyen de détection, couverture ATT\&CK par tactique et par technique, et score de bruit. Ces métriques alimentent le moteur de décision qui priorise automatiquement les prochains tests en ciblant les zones les plus faibles de la couverture de détection.
+
+\subsection{Technologies retenues}
+
+Le choix des technologies a été guidé par les principes de modularité, de performance et de compatibilité avec l'écosystème Python de l'IA et de la cybersécurité. Le tableau~\ref{tab:technologies} résume les principales technologies utilisées dans le projet.
+
+\begin{table}[H]
+\centering
+\caption{Technologies principales du projet}
+\label{tab:technologies}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Composant} & \textbf{Technologie} & \textbf{Justification} \\
+\hline
+Backend API & FastAPI & Framework Python asynchrone, performant, avec validation automatique via Pydantic \\
+\hline
+Frontend & Angular 17 & Framework robuste pour applications web complexes avec architecture modulaire \\
+\hline
+Base de données & MySQL & SGBD relationnel mature, compatible avec SQLAlchemy et les migrations Alembic \\
+\hline
+ORM & SQLAlchemy 2.0 & ORM Python de référence avec support asynchrone natif \\
+\hline
+SIEM / Détection & Wazuh & Plateforme open-source de détection HIDS avec indexeur OpenSearch \\
+\hline
+Émulation adversariale & MITRE Caldera & Framework open-source d'émulation ATT\&CK avec API REST v2 \\
+\hline
+Nœud d'attaque & Kali Linux & Distribution de test de pénétration avec Nmap, Nuclei, Nettacker \\
+\hline
+IA / LLM & Claude (Anthropic) & Modèle de langage avec API tool-use pour l'orchestration interactive \\
+\hline
+Communication SSH & Paramiko & Bibliothèque Python pour l'exécution de commandes SSH sur Kali \\
+\hline
+HTTP asynchrone & httpx & Client HTTP asynchrone pour les communications avec Wazuh et Caldera \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Méthodologie de travail}
+
+\subsection{Choix de la méthodologie}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{methodologie_agile}
+\caption{Processus de la méthodologie Agile/Scrum adoptée}
+\label{fig:methodologie_agile}
+\end{figure}
+
+Pour la conduite de ce projet, nous avons opté pour une méthodologie agile inspirée de Scrum, adaptée au contexte d'un projet de fin d'études individuel. Cette approche itérative et incrémentale nous permet de livrer des fonctionnalités opérationnelles à chaque sprint, de recueillir les retours de notre encadrant et d'ajuster le périmètre du projet en fonction des contraintes rencontrées.
+
+Le choix d'une méthodologie agile se justifie par la nature exploratoire du projet. L'intégration de l'IA dans la boucle d'orchestration Purple Team est un domaine relativement nouveau, et les exigences exactes ne pouvaient pas être entièrement définies en amont. L'approche itérative nous permet d'expérimenter, de valider des hypothèses et de pivoter si nécessaire.
+
+\subsection{Planification du projet}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{diagramme_gantt}
+\caption{Diagramme de Gantt du projet}
+\label{fig:diagramme_gantt}
+\end{figure}
+
+Le projet a été découpé en six phases principales, chacune correspondant à un ensemble cohérent de fonctionnalités :
+
+\begin{enumerate}[label=\textbf{Phase \arabic* :}]
+  \item \textbf{Fondation} -- Mise en place de la structure du projet, configuration de la base de données MySQL, validation de la connectivité avec Wazuh, Caldera et Kali Linux.
+  \item \textbf{MVP statique} -- Implémentation des modules FastAPI pour les cibles, scénarios, règles, runs et persistance des KPI. Développement du dashboard Angular de base.
+  \item \textbf{Orchestration des scénarios} -- Implémentation des adaptateurs Caldera et Kali SSH, support du lancement manuel de scénarios et validation Wazuh.
+  \item \textbf{Orchestration par IA} -- Implémentation du moteur de décision IA, intégration du parsing des sorties LLM et du fallback déterministe.
+  \item \textbf{Génération basée sur les règles} -- Implémentation du classifieur de règles, du générateur rule-to-attack, du validateur de sécurité et de l'exécution des tests générés.
+  \item \textbf{Campagnes et analytics} -- Support des campagnes, vue des règles les plus faibles, résumés de couverture ATT\&CK et exports.
+\end{enumerate}
+
+\section{Conclusion}
+
+Ce chapitre a permis de poser les fondations de notre projet en présentant le contexte de la cybersécurité opérationnelle, les défis de la validation des détections, la problématique centrale et la solution envisagée. L'analyse de l'existant a mis en évidence les lacunes des solutions actuelles, justifiant la pertinence d'une plateforme Purple Team orchestrée par IA. Dans le chapitre suivant, nous dressons un état de l'art approfondi des technologies et concepts mobilisés dans ce projet.

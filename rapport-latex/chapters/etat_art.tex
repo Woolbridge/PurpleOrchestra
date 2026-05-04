@@ -1,0 +1,267 @@
+% ===== chapters/etat_art.tex =====
+\chapter{État de l'art}
+\label{chap:etat_art}
+
+\section{Introduction}
+
+Ce chapitre présente un état de l'art des concepts fondamentaux et des technologies mobilisés dans notre projet. Nous abordons successivement les systèmes de détection d'intrusion, les plateformes SIEM, le framework MITRE ATT\&CK, les outils d'émulation adversariale, l'approche Purple Team, et enfin l'application de l'Intelligence Artificielle dans le domaine de la cybersécurité. Cette revue de littérature fournit le socle théorique nécessaire à la compréhension des choix techniques et architecturaux de notre plateforme.
+
+\section{Les systèmes de détection d'intrusion}
+
+\subsection{Définition et classification}
+
+Un système de détection d'intrusion (IDS, Intrusion Detection System) est un dispositif logiciel ou matériel conçu pour surveiller les activités d'un réseau ou d'un système informatique afin d'identifier les comportements malveillants ou les violations de politique de sécurité. Les IDS sont classés en deux catégories principales selon leur positionnement dans l'infrastructure.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{hids_vs_nids}
+\caption{Comparaison entre les approches HIDS et NIDS}
+\label{fig:hids_vs_nids}
+\end{figure}
+
+Les systèmes HIDS (Host-based Intrusion Detection System) sont déployés directement sur les machines à surveiller. Ils analysent les journaux système, les modifications de fichiers, les appels système et les processus en cours d'exécution pour détecter les activités suspectes. Leur avantage principal réside dans leur capacité à observer les activités internes à la machine, notamment les tentatives d'élévation de privilèges, les modifications de fichiers critiques et les exécutions de commandes suspectes. Wazuh, que nous utilisons dans ce projet, appartient à cette catégorie.
+
+Les systèmes NIDS (Network-based Intrusion Detection System) sont positionnés sur le réseau et analysent le trafic transitant entre les machines. Ils excellent dans la détection des tentatives de balayage de ports, des attaques par déni de service et des communications avec des serveurs de commande et contrôle (C2). Cependant, ils sont confrontés aux limitations imposées par le chiffrement du trafic réseau qui rend l'inspection approfondie des paquets de plus en plus difficile.
+
+\subsection{Méthodes de détection}
+
+Les IDS emploient généralement deux méthodes de détection complémentaires. La détection par signatures repose sur la comparaison des événements observés avec une base de règles prédéfinies décrivant des patterns d'attaque connus. Cette approche offre un faible taux de faux positifs pour les attaques connues mais est incapable de détecter les attaques inédites ou les variantes de techniques existantes.
+
+La détection par anomalies, quant à elle, établit un profil de comportement normal du système puis identifie les écarts significatifs par rapport à ce profil. Cette méthode peut théoriquement détecter des attaques inconnues, mais elle génère souvent un nombre élevé de faux positifs, car toute activité inhabituelle est signalée comme potentiellement malveillante.
+
+Wazuh combine ces deux approches en utilisant des règles de détection basées sur des signatures pour les comportements connus et des capacités d'analyse comportementale pour les activités anormales. Les règles Wazuh sont organisées en groupes et niveaux de sévérité, et chaque règle est identifiée par un identifiant unique (rule ID) et peut être associée à une ou plusieurs techniques MITRE ATT\&CK.
+
+\subsection{Tableau comparatif des solutions HIDS}
+
+Le tableau~\ref{tab:hids_comparison} présente une comparaison des principales solutions HIDS disponibles sur le marché.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des solutions HIDS}
+\label{tab:hids_comparison}
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Solution} & \textbf{Open Source} & \textbf{ATT\&CK} & \textbf{API REST} & \textbf{Caractéristiques principales} \\
+\hline
+Wazuh & Oui & Oui & Oui & HIDS complet, gestion des logs, conformité, agents multi-plateforme \\
+\hline
+OSSEC & Oui & Non & Non & HIDS historique, base de Wazuh, communauté active \\
+\hline
+Velociraptor & Oui & Oui & Oui & Investigation endpoint, collecte forensique, requêtes VQL \\
+\hline
+CrowdStrike Falcon & Non & Oui & Oui & EDR commercial leader, IA intégrée, threat intelligence \\
+\hline
+Microsoft Defender & Non & Oui & Oui & EDR intégré à Windows, corrélation cloud, auto-investigation \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{logo_wazuh}
+\caption{Logo Wazuh}
+\label{fig:logo_wazuh}
+\end{figure}
+
+Le choix de Wazuh pour notre projet se justifie par sa nature open-source, son support natif du mapping MITRE ATT\&CK, la richesse de son API REST, et sa compatibilité avec l'indexeur OpenSearch pour les requêtes avancées sur les alertes.
+
+\section{Les systèmes SIEM}
+
+\subsection{Définition et rôle}
+
+Un système SIEM (Security Information and Event Management) est une solution qui combine la gestion des informations de sécurité (SIM) et la gestion des événements de sécurité (SEM). Le SIEM collecte les journaux de sécurité provenant de multiples sources (serveurs, pare-feu, IDS, applications), les normalise, les corrèle et les analyse pour produire des alertes exploitables par les analystes de sécurité.
+
+Le rôle principal d'un SIEM est de fournir une vue centralisée et consolidée de l'état de sécurité de l'infrastructure. Il permet aux équipes SOC (Security Operations Center) de détecter les incidents de sécurité, d'investiguer les alertes et de produire des rapports de conformité. Les SIEM modernes intègrent également des capacités d'analyse comportementale (UEBA, User and Entity Behavior Analytics) et de réponse automatisée aux incidents (SOAR).
+
+\subsection{Architecture d'un SIEM}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{architecture_siem}
+\caption{Architecture générique d'un SIEM}
+\label{fig:architecture_siem}
+\end{figure}
+
+L'architecture d'un SIEM repose généralement sur quatre composantes principales. La couche de collecte est responsable de l'acquisition des logs depuis les sources hétérogènes. La couche de normalisation transforme les formats de logs disparates en un modèle de données unifié. Le moteur de corrélation applique les règles de détection sur les événements normalisés pour identifier les patterns suspects. Enfin, la couche de présentation fournit les tableaux de bord, les alertes et les outils d'investigation.
+
+Dans le contexte de Wazuh, cette architecture se concrétise par les composants suivants : les agents Wazuh déployés sur les machines cibles collectent les événements système et les transmettent au manager Wazuh. Le manager applique les règles de détection et transmet les alertes à l'indexeur (OpenSearch) qui les stocke et les rend disponibles pour les requêtes. Le dashboard Wazuh fournit l'interface de visualisation et d'investigation.
+
+\subsection{Comparaison des solutions SIEM}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des solutions SIEM}
+\label{tab:siem_comparison}
+\begin{tabularx}{\textwidth}{|l|c|c|c|X|}
+\hline
+\textbf{Solution} & \textbf{Open Source} & \textbf{SOAR intégré} & \textbf{Coût} & \textbf{Points forts} \\
+\hline
+Wazuh & Oui & Partiel & Gratuit & Léger, multi-plateforme, riche en règles \\
+\hline
+Splunk & Non & Oui & Élevé & Leader du marché, écosystème riche \\
+\hline
+IBM QRadar & Non & Oui & Élevé & Corrélation avancée, threat intelligence \\
+\hline
+Elastic SIEM & Oui & Partiel & Variable & Basé sur Elasticsearch, détection ML \\
+\hline
+Microsoft Sentinel & Non & Oui & Variable & Cloud-natif Azure, automatisation KQL \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Le framework MITRE ATT\&CK}
+
+\subsection{Présentation}
+
+Le framework MITRE ATT\&CK (Adversarial Tactics, Techniques, and Common Knowledge) est une base de connaissances accessible publiquement qui documente les tactiques, techniques et procédures (TTP) utilisées par les groupes d'attaquants observés dans le monde réel. Développé et maintenu par la MITRE Corporation, ce framework est devenu un standard de facto dans l'industrie de la cybersécurité pour la description et la classification des comportements adversariaux.
+
+\subsection{Structure du framework}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{mitre_attack_matrix}
+\caption{Matrice MITRE ATT\&CK -- Vue d'ensemble des tactiques et techniques}
+\label{fig:mitre_attack_matrix}
+\end{figure}
+
+Le framework ATT\&CK est organisé en trois niveaux hiérarchiques. Les \textbf{tactiques} représentent les objectifs stratégiques de l'attaquant (par exemple : accès initial, exécution, persistance, élévation de privilèges, évasion de défense, accès aux identifiants, découverte, mouvement latéral, collecte, commande et contrôle, exfiltration, impact). Les \textbf{techniques} décrivent les méthodes concrètes employées pour atteindre ces objectifs. Les \textbf{sous-techniques} détaillent les variantes spécifiques d'une technique.
+
+Chaque technique est identifiée par un code unique (par exemple T1059.001 pour l'exécution via PowerShell) et est accompagnée d'une description détaillée, de procédures d'implémentation, de recommandations de détection et de mesures d'atténuation. Cette richesse documentaire fait du framework ATT\&CK un outil précieux tant pour les attaquants (modélisation des chemins d'attaque) que pour les défenseurs (conception des règles de détection).
+
+\subsection{Utilisation dans le Purple Teaming}
+
+Dans le contexte du Purple Teaming, le framework ATT\&CK sert de langage commun entre les équipes offensives et défensives. Les scénarios d'attaque sont définis en termes de techniques ATT\&CK, et la couverture de détection est mesurée par rapport à l'ensemble des techniques du framework. Cette standardisation permet de produire des métriques comparables et de suivre l'évolution de la posture de sécurité dans le temps.
+
+Notre plateforme exploite le framework ATT\&CK à plusieurs niveaux. Chaque scénario d'attaque est mappé sur une technique ATT\&CK spécifique. Les KPI de détection sont calculés par technique et par tactique. Le moteur de décision utilise la couverture ATT\&CK comme critère de priorisation pour sélectionner les prochains tests à exécuter.
+
+\section{Les outils d'émulation adversariale}
+
+\subsection{MITRE Caldera}
+
+Caldera est un framework d'émulation adversariale développé par MITRE. Il permet d'exécuter des techniques ATT\&CK de manière automatisée sur des machines cibles via des agents (appelés \textit{pawns}) déployés sur ces machines. Caldera propose un catalogue d'abilities (capacités d'attaque) organisées par tactique et technique ATT\&CK, ainsi qu'un système d'adversary profiles permettant de chaîner plusieurs abilities en séquence pour simuler des campagnes d'attaque complètes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{logo_caldera}
+\caption{Logo MITRE Caldera}
+\label{fig:logo_caldera}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{caldera_architecture}
+\caption{Architecture de MITRE Caldera}
+\label{fig:caldera_architecture}
+\end{figure}
+
+L'architecture de Caldera repose sur un serveur central (C2) qui communique avec les agents via un protocole HTTP. Les agents supportent les plateformes Windows et Linux et peuvent exécuter des commandes via PowerShell (Windows) ou shell (Linux). L'API REST v2 de Caldera permet l'intégration programmatique pour la gestion des agents, des abilities, des adversaires et des opérations.
+
+Dans notre plateforme, nous utilisons l'API Caldera pour lister les agents disponibles, récupérer le catalogue d'abilities, lancer des opérations ciblées sur des agents spécifiques, surveiller la progression des opérations, et créer des abilities temporaires pour les tests générés par l'IA.
+
+\subsection{Kali Linux comme nœud d'attaque externe}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.3\textwidth]{logo_kali}
+\caption{Logo Kali Linux}
+\label{fig:logo_kali}
+\end{figure}
+
+Kali Linux est une distribution GNU/Linux spécialisée dans le test de pénétration et l'audit de sécurité. Elle intègre une collection complète d'outils de reconnaissance, d'exploitation et de post-exploitation. Dans notre architecture, Kali Linux joue le rôle de nœud d'attaque externe, simulant un attaquant opérant depuis l'extérieur du périmètre réseau.
+
+Nous utilisons Kali Linux principalement pour les opérations de reconnaissance réseau et de sondage de services, à travers trois outils principaux. \textbf{Nmap} est utilisé pour la découverte de services et le balayage de ports. \textbf{Nuclei} est un scanner de vulnérabilités basé sur des templates permettant la détection rapide de vulnérabilités connues dans les services web. \textbf{OWASP Nettacker} est un framework automatisé de test de sécurité couvrant la reconnaissance, le balayage et l'audit de vulnérabilités.
+
+L'exécution des commandes sur Kali Linux se fait via SSH en utilisant la bibliothèque Paramiko en Python. Cette approche maintient la séparation attaquant-cible même lorsque la plateforme API s'exécute sur un autre nœud du réseau.
+
+\subsection{Autres outils d'émulation}
+
+\begin{table}[H]
+\centering
+\caption{Comparaison des outils d'émulation adversariale}
+\label{tab:emulation_comparison}
+\begin{tabularx}{\textwidth}{|l|c|c|X|}
+\hline
+\textbf{Outil} & \textbf{Open Source} & \textbf{ATT\&CK natif} & \textbf{Caractéristiques} \\
+\hline
+MITRE Caldera & Oui & Oui & API REST, agents Windows/Linux, adversary profiles \\
+\hline
+Atomic Red Team & Oui & Oui & Tests atomiques, scripts simples, large couverture \\
+\hline
+SCYTHE & Non & Oui & BAS commercial, payloads personnalisables \\
+\hline
+AttackIQ & Non & Oui & BAS commercial, validation continue, dashboard \\
+\hline
+Infection Monkey & Oui & Partiel & Simulation de mouvement latéral, auto-propagation \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{L'approche Purple Team}
+
+\subsection{Définition et principes}
+
+Le Purple Teaming est une approche collaborative de test de sécurité qui intègre les perspectives offensives (Red Team) et défensives (Blue Team) dans un processus unifié et itératif. Contrairement aux exercices de Red Team traditionnels où l'équipe offensive opère de manière indépendante et confronte les défenseurs à des attaques surprises, le Purple Teaming favorise la transparence et la coopération. Les deux équipes travaillent ensemble avec un objectif commun : améliorer la posture de sécurité de l'organisation en identifiant et en comblant les lacunes de détection.
+
+\subsection{Cycle de validation Purple Team}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\textwidth]{purple_team_cycle}
+\caption{Cycle de validation Purple Team}
+\label{fig:purple_team_cycle}
+\end{figure}
+
+Le cycle de validation Purple Team suit un processus itératif en quatre étapes. Premièrement, la \textbf{planification} consiste à sélectionner les techniques ATT\&CK à tester en fonction des priorités de l'organisation et des lacunes identifiées dans la couverture de détection. Deuxièmement, l'\textbf{exécution} implique la réalisation des émulations d'attaque sur les machines cibles en utilisant les outils appropriés (Caldera, Kali Linux, scripts personnalisés). Troisièmement, la \textbf{validation} vérifie si le SIEM (dans notre cas, Wazuh) a correctement détecté les activités malveillantes en analysant les alertes générées. Quatrièmement, l'\textbf{amélioration} consiste à ajuster les règles de détection en fonction des résultats obtenus, à corriger les faux négatifs et à réduire les faux positifs.
+
+Notre plateforme automatise ce cycle en intégrant l'IA dans la phase de planification (sélection intelligente des prochains tests) et en automatisant les phases d'exécution et de validation grâce aux intégrations Caldera, Kali et Wazuh.
+
+\subsection{Métriques Purple Team}
+
+La mesure de l'efficacité d'un programme Purple Team repose sur des indicateurs clés de performance (KPI) quantitatifs. Les principaux KPI utilisés dans notre plateforme sont présentés dans le tableau~\ref{tab:kpi_definitions}.
+
+\begin{table}[H]
+\centering
+\caption{Définition des KPI Purple Team}
+\label{tab:kpi_definitions}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{KPI} & \textbf{Formule} & \textbf{Description} \\
+\hline
+Taux de détection & $\frac{\text{runs détectés}}{\text{total runs}}$ & Mesure l'efficacité globale de la détection \\
+\hline
+Taux de non-détection & $\frac{\text{runs manqués}}{\text{total runs}}$ & Identifie les angles morts de la détection \\
+\hline
+Taux partiel & $\frac{\text{détections partielles}}{\text{total runs}}$ & Mesure les détections incomplètes \\
+\hline
+Délai moyen & $\overline{t_{\text{alerte}} - t_{\text{exécution}}}$ & Mesure la réactivité de la détection \\
+\hline
+Couverture ATT\&CK & $\frac{\text{techniques détectées}}{\text{techniques testées}}$ & Mesure l'étendue de la couverture \\
+\hline
+Score de bruit & alertes non liées & Mesure la qualité du signal \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Intelligence Artificielle et cybersécurité}
+
+\subsection{Les LLM dans la cybersécurité}
+
+L'émergence des grands modèles de langage (LLM, Large Language Models) a ouvert de nouvelles perspectives dans le domaine de la cybersécurité. Ces modèles, entraînés sur de vastes corpus de données textuelles incluant de la documentation technique, des rapports de vulnérabilités et du code source, possèdent une compréhension approfondie des concepts et des pratiques de la cybersécurité.
+
+Plusieurs applications des LLM en cybersécurité ont été explorées par la communauté de recherche et l'industrie. L'analyse automatisée des alertes de sécurité utilise les LLM pour trier et prioriser les alertes SIEM, réduisant ainsi la charge de travail des analystes SOC. La génération de règles de détection exploite les connaissances des LLM sur les techniques d'attaque pour créer automatiquement des signatures de détection adaptées. L'investigation assistée par IA guide les analystes dans le processus d'investigation des incidents en suggérant des hypothèses et des actions à entreprendre.
+
+\subsection{L'API tool-use des LLM}
+
+Une avancée significative dans l'utilisation des LLM est l'introduction de l'API tool-use (ou function calling), qui permet au modèle d'invoquer des fonctions externes de manière structurée. Au lieu de se limiter à la génération de texte, le LLM peut décider d'appeler un outil spécifique avec des paramètres précis, recevoir le résultat de l'outil, puis continuer son raisonnement.
+
+Dans notre plateforme, nous exploitons cette capacité pour créer un orchestrateur interactif où Claude d'Anthropic peut directement interagir avec Caldera (lister les agents, exécuter des abilities, créer des abilities temporaires), Kali Linux (exécuter des commandes de reconnaissance) et Wazuh (rechercher des alertes). L'opérateur de sécurité peut ainsi piloter les opérations Purple Team via une interface conversationnelle, bénéficiant de l'intelligence du modèle pour la planification et l'analyse des résultats.
+
+\subsection{Considérations de sécurité pour l'IA}
+
+L'utilisation de l'IA dans un contexte de sécurité offensive impose des contraintes de sécurité strictes. Les payloads générés par le LLM ne doivent en aucun cas être exécutés sans validation préalable. Notre plateforme implémente un validateur de sécurité basé sur une liste de motifs interdits (deny-list) qui bloque automatiquement les commandes contenant des patterns dangereux : suppression de fichiers critique, arrêt du système, création de comptes, reverse shells, élévation de privilèges, dumping de credentials, téléchargement de malware et exfiltration de données.
+
+Ce validateur constitue une couche de sécurité indispensable entre la génération par l'IA et l'exécution effective, garantissant que même en cas de hallucination ou de réponse inappropriée du modèle, aucune commande dangereuse ne sera exécutée dans l'environnement de laboratoire.
+
+\section{Conclusion}
+
+Cet état de l'art a permis de dresser un panorama complet des concepts et technologies fondamentaux mobilisés dans notre projet. La combinaison d'un HIDS comme Wazuh, d'outils d'émulation adversariale comme Caldera et Kali Linux, du framework MITRE ATT\&CK comme référentiel de classification, et de l'Intelligence Artificielle comme moteur d'orchestration, constitue le socle technologique de notre plateforme Purple Team. Le chapitre suivant présente en détail l'architecture du système et les interactions entre ces différents composants.

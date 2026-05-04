@@ -18,12 +18,14 @@ from app.schemas.monitor import (
     LaunchResponse,
     MappingSaveRequest,
     MonitorSettingsResponse,
+    SuggestRulesResponse,
     TestConnectionsResponse,
 )
 from app.services.monitor import (
     DEFAULT_INDEX,
     EXPORTS_DIR,
     MONITOR_POLL_SECONDS,
+    _build_lab_snapshot_settings,
     _build_monitor_settings,
     build_url,
     extract_wazuh_agent_id,
@@ -35,6 +37,7 @@ from app.services.monitor import (
     parse_csv,
     run_monitor_job,
     save_mapping,
+    suggest_rules_for_launch,
     test_connections,
     AsyncWazuhClient,
 )
@@ -48,6 +51,7 @@ router = APIRouter(prefix="/api/monitor", tags=["Live Monitor"])
 async def get_monitor_settings():
     """Return current connection targets and monitoring defaults."""
     ms = _build_monitor_settings()
+    lab_snapshot = _build_lab_snapshot_settings()
     return MonitorSettingsResponse(
         caldera_url=build_url(ms["caldera"]),
         wazuh_url=build_url(ms["wazuh"]),
@@ -65,6 +69,7 @@ async def get_monitor_settings():
             "jitter": "2/8",
             "job_refresh_ms": MONITOR_POLL_SECONDS * 1000,
         },
+        lab_snapshot=lab_snapshot,
     )
 
 
@@ -114,6 +119,24 @@ async def wazuh_agent_lookup(body: AgentLookupRequest):
         wazuh = AsyncWazuhClient(ms)
         result = await wazuh.lookup_agent(ms["wazuh"].get("index_pattern", DEFAULT_INDEX), name)
         return AgentLookupResponse(**result)
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@router.get("/suggest-rules", response_model=SuggestRulesResponse)
+async def suggest_rules_endpoint(mode: str = "", object_id: str = ""):
+    """Use keyword+MITRE scoring to suggest expected Wazuh rule IDs for a CALDERA object."""
+    if not mode or not object_id or mode not in ("ability", "adversary"):
+        return SuggestRulesResponse(rule_ids=[], rule_details=[], method="none")
+    ms = _build_monitor_settings()
+    try:
+        result = await suggest_rules_for_launch(
+            ms,
+            mode,
+            ability_id=object_id if mode == "ability" else "",
+            adversary_id=object_id if mode == "adversary" else "",
+        )
+        return SuggestRulesResponse(**result)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=str(exc))
 
@@ -180,6 +203,8 @@ async def launch_monitor(body: LaunchRequest):
         "agent_group": body.agent_group.strip(),
         "ability_id": body.ability_id.strip(),
         "adversary_id": body.adversary_id.strip(),
+        "technique_id": body.technique_id.strip(),
+        "tactic": body.tactic.strip(),
         "obfuscator": body.obfuscator or "plain-text",
         "planner": body.planner or "batch",
         "source": body.source or "basic",

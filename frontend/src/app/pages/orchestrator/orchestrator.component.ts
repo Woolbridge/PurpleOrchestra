@@ -13,6 +13,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
+  ModelOption,
   OrchestratorChatMessageApi,
   OrchestratorProvider,
   OrchestratorService,
@@ -241,7 +242,24 @@ export class OrchestratorComponent implements OnInit, OnDestroy, AfterViewChecke
 
   providerLabel(provider: OrchestratorProvider | null | undefined): string {
     const match = this.settingsSummary?.available_providers.find(option => option.value === provider);
-    return match?.label ?? (provider === 'anthropic' ? 'Anthropic' : 'OpenRouter');
+    if (match) return match.label;
+    const defaults: Record<string, string> = {
+      anthropic: 'Anthropic', openrouter: 'OpenRouter',
+      gemini: 'Gemini', nvidia_nim: 'NVIDIA NIM',
+    };
+    return defaults[provider ?? ''] ?? String(provider ?? '');
+  }
+
+  get modelsForCurrentProvider(): ModelOption[] {
+    const provider = this.settingsForm.provider;
+    return this.settingsSummary?.available_models?.[provider] ?? [];
+  }
+
+  onProviderChange(): void {
+    const models = this.modelsForCurrentProvider;
+    if (models.length > 0) {
+      this.settingsForm.model = models[0].value;
+    }
   }
 
   formatSessionTimestamp(value: string): string {
@@ -467,11 +485,15 @@ export class OrchestratorComponent implements OnInit, OnDestroy, AfterViewChecke
 
   private buildMessage(partial: { role: MessageRole; content: string }): ChatMessage {
     return {
-      id: crypto.randomUUID(),
+      id: this.makeId(),
       timestamp: new Date(),
       toolCalls: undefined,
       ...partial,
     };
+  }
+
+  private makeId(): string {
+    return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
   }
 
   private fromApiMessage(message: OrchestratorChatMessageApi): ChatMessage {

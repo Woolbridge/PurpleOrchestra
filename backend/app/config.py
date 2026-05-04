@@ -19,6 +19,15 @@ class Settings(BaseSettings):
     KALI_PASSWORD: str = ""
     KALI_PORT: int = 22
 
+    LIBVIRT_REVERT_ENABLED: bool = False
+    LIBVIRT_URI: str = "qemu:///system"
+    LIBVIRT_DOMAIN_NAME: str = ""
+    LIBVIRT_SNAPSHOT_NAME: str = ""
+    LIBVIRT_DOMAIN_TIMEOUT_SECONDS: int = 120
+    LIBVIRT_AGENT_TIMEOUT_SECONDS: int = 420
+    LIBVIRT_BOOT_WAIT_SECONDS: int = 20
+    LIBVIRT_POLL_SECONDS: int = 10
+
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-4-6"
     ANTHROPIC_BASE_URL: str = ""

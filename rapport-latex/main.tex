@@ -1,0 +1,371 @@
+% ===== main.tex =====
+% Rapport de Projet de Fin d'Études — Purple Team Platform
+% Plateforme Purple Team orchestrée par IA pour la validation des détections Wazuh
+% Auteur : GHABA Yosri
+% Année Universitaire : 2025-2026
+% École : TEK-UP University
+
+\documentclass[a4paper,12pt,oneside]{report}
+
+% ──────────────────────────────────────────────
+% Encodage et langue
+% ──────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% Note: installer texlive-lang-french pour le support complet du français
+% Sur le système de compilation final, utiliser: \usepackage[french]{babel}
+\usepackage[english]{babel} % fallback — remplacer par [french] avec texlive-lang-french
+\usepackage{lmodern}
+
+% ──────────────────────────────────────────────
+% Mise en page
+% ──────────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\leftmark}
+\fancyhead[R]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyfoot[C]{}
+
+% ──────────────────────────────────────────────
+% Packages graphiques et tableaux
+% ──────────────────────────────────────────────
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{xcolor}
+
+% ──────────────────────────────────────────────
+% Code source
+% ──────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{red},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=8pt,
+  backgroundcolor=\color{gray!5},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+  literate=
+    {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+    {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+    {ô}{{\^o}}1 {î}{{\^i}}1 {ç}{{\c{c}}}1
+}
+
+% ──────────────────────────────────────────────
+% Hyperliens et PDF metadata
+% ──────────────────────────────────────────────
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={PFE - Plateforme Purple Team orchestrée par IA pour Wazuh},
+  pdfauthor={GHABA Yosri},
+  pdfsubject={Cybersécurité - Purple Team},
+  pdfkeywords={Purple Team, Wazuh, Caldera, SIEM, IA, Cybersécurité}
+}
+
+% ──────────────────────────────────────────────
+% Acronymes (gérés manuellement dans la liste des abréviations)
+% ──────────────────────────────────────────────
+
+% ──────────────────────────────────────────────
+% Bibliographie (natbib pour compatibilité maximale)
+% ──────────────────────────────────────────────
+\usepackage[numbers]{natbib}
+\bibliographystyle{ieeetr}
+
+% ──────────────────────────────────────────────
+% Divers
+% ──────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{pdfpages}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+% Style des chapitres
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-20pt}{40pt}
+
+% ══════════════════════════════════════════════
+% DÉBUT DU DOCUMENT
+% ══════════════════════════════════════════════
+\begin{document}
+
+% ──────────────────────────────────────────────
+% Page de titre
+% ──────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{0.5cm}
+
+  % Logos en haut de la page de titre
+  \begin{minipage}{0.3\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{logo_tekup}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.3\textwidth}
+    \centering
+    \includegraphics[width=0.8\textwidth]{logo_entreprise}
+  \end{minipage}
+  \vspace{0.5cm}
+
+  {\small République Tunisienne\\
+  Ministère de l'Enseignement Supérieur\\
+  et de la Recherche Scientifique\\[0.3cm]}
+
+  {\large \textbf{École Supérieure Privée d'Ingénierie et de Technologie}\\
+  \textbf{TEK-UP University}\\[1cm]}
+
+  \rule{\textwidth}{1.5pt}\\[0.4cm]
+  {\Large \textsc{Rapport de Projet de Fin d'Études}}\\[0.2cm]
+  \rule{\textwidth}{1.5pt}\\[0.8cm]
+
+  {\small Présenté en vue de l'obtention du\\[0.2cm]}
+  {\normalsize \textbf{Diplôme National d'Ingénieur en Sciences Appliquées et Technologiques}\\
+  \textbf{Spécialité : Sécurité des Systèmes Informatiques et Réseaux}\\[1cm]}
+
+  {\small Réalisé par\\[0.2cm]}
+  {\Large \textbf{GHABA Yosri}\\[1.5cm]}
+
+  \rule{0.8\textwidth}{2pt}\\[0.4cm]
+  {\LARGE \textbf{Conception et réalisation d'une plateforme\\
+  Purple Team orchestrée par Intelligence Artificielle\\
+  pour la validation des détections Wazuh}}\\[0.4cm]
+  \rule{0.8\textwidth}{2pt}\\[1.5cm]
+
+  \begin{tabular}{ll}
+    \textbf{Encadrant professionnel :} & M. \textit{[Nom de l'encadrant entreprise]}\\
+    \textbf{Encadrant académique :}    & M. \textit{[Nom de l'encadrant académique]}\\
+    \textbf{Entreprise d'accueil :}    & \textit{[Nom de l'entreprise]}\\
+  \end{tabular}
+
+  \vfill
+  {\large \textbf{Année Universitaire 2025--2026}}
+\end{titlepage}
+
+% ──────────────────────────────────────────────
+% Pages préliminaires (numérotation romaine)
+% ──────────────────────────────────────────────
+\pagenumbering{roman}
+
+% Dédicace
+\chapter*{Dédicace}
+\addcontentsline{toc}{chapter}{Dédicace}
+\thispagestyle{empty}
+\vspace*{3cm}
+\begin{center}
+\textit{À mes chers parents,}\\[0.5cm]
+\end{center}
+Je dédie ce travail à vous, qui m'avez toujours soutenu et encouragé dans mes études. Votre amour inconditionnel, vos sacrifices et vos précieux conseils m'ont permis d'atteindre ce point. Merci d'avoir cru en moi et d'avoir toujours été à mes côtés. Ce mémoire est le reflet de votre dévouement et de votre affection.\\[1cm]
+
+\begin{center}
+\textit{À ma famille et mes amis,}\\[0.5cm]
+\end{center}
+Vous avez été un soutien inestimable tout au long de ce parcours. Vos encouragements, votre écoute et votre bienveillance m'ont donné la force nécessaire pour surmonter les obstacles. Ce travail vous est dédié, à vous toutes et tous qui avez contribué, de près ou de loin, à sa réalisation.
+
+\newpage
+
+% Remerciements
+\chapter*{Remerciements}
+\addcontentsline{toc}{chapter}{Remerciements}
+\thispagestyle{empty}
+
+Je souhaite exprimer ma sincère gratitude à toutes les personnes qui ont contribué à la réalisation de ce projet de fin d'études.
+
+Je tiens à remercier chaleureusement mon encadrant académique pour ses conseils précieux, son soutien indéfectible et sa disponibilité tout au long de ce projet. Son expertise et ses connaissances ont été d'une aide inestimable pour mener à bien ce travail.
+
+Je souhaite aussi exprimer ma reconnaissance envers mon encadrant professionnel et toute l'équipe de l'entreprise d'accueil pour leur accueil chaleureux, leur encadrement et leur accompagnement durant mon stage. Leur expertise et leur savoir-faire m'ont permis d'acquérir une expérience riche et formatrice.
+
+Enfin, je remercie tous les membres du jury pour l'attention qu'ils porteront à ce rapport et pour leurs remarques précieuses, qui contribueront à améliorer mon travail.
+
+Je suis profondément reconnaissant envers toutes ces personnes pour leur implication et leur soutien, qui ont grandement facilité la réussite de ce projet de fin d'études.
+
+\newpage
+
+% ──────────────────────────────────────────────
+% Tables des matières, figures, tableaux
+% ──────────────────────────────────────────────
+\tableofcontents
+\newpage
+\listoffigures
+\addcontentsline{toc}{chapter}{Table des figures}
+\newpage
+\listoftables
+\addcontentsline{toc}{chapter}{Liste des tableaux}
+\newpage
+
+% ──────────────────────────────────────────────
+% Liste des abréviations
+% ──────────────────────────────────────────────
+\chapter*{Liste des abréviations}
+\addcontentsline{toc}{chapter}{Liste des abréviations}
+\begin{longtable}{@{}p{3cm}p{1cm}p{10cm}@{}}
+\textbf{API}     & = & Application Programming Interface\\
+\textbf{ATT\&CK} & = & Adversarial Tactics, Techniques, and Common Knowledge\\
+\textbf{C2}      & = & Command and Control\\
+\textbf{CORS}    & = & Cross-Origin Resource Sharing\\
+\textbf{CRUD}    & = & Create, Read, Update, Delete\\
+\textbf{EDR}     & = & Endpoint Detection and Response\\
+\textbf{HIDS}    & = & Host-based Intrusion Detection System\\
+\textbf{IA}      & = & Intelligence Artificielle\\
+\textbf{IDS}     & = & Intrusion Detection System\\
+\textbf{IoC}     & = & Indicator of Compromise\\
+\textbf{JWT}     & = & JSON Web Token\\
+\textbf{KPI}     & = & Key Performance Indicator\\
+\textbf{LLM}     & = & Large Language Model\\
+\textbf{MITRE}   & = & MITRE Corporation\\
+\textbf{MVP}     & = & Minimum Viable Product\\
+\textbf{NIDS}    & = & Network Intrusion Detection System\\
+\textbf{ORM}     & = & Object-Relational Mapping\\
+\textbf{OS}      & = & Operating System\\
+\textbf{OWASP}   & = & Open Web Application Security Project\\
+\textbf{REST}    & = & Representational State Transfer\\
+\textbf{SIEM}    & = & Security Information and Event Management\\
+\textbf{SOAR}    & = & Security Orchestration, Automation and Response\\
+\textbf{SOC}     & = & Security Operations Center\\
+\textbf{SSH}     & = & Secure Shell\\
+\textbf{TTP}     & = & Tactics, Techniques, and Procedures\\
+\textbf{VM}      & = & Virtual Machine\\
+\textbf{XDR}     & = & Extended Detection and Response\\
+\end{longtable}
+
+\newpage
+
+% ──────────────────────────────────────────────
+% Contenu principal (numérotation arabe)
+% ──────────────────────────────────────────────
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% Chapitre 1 : Introduction générale
+\input{chapters/introduction}
+
+% Chapitre 2 : Contexte et problématique
+\input{chapters/contexte}
+
+% Chapitre 3 : État de l'art
+\input{chapters/etat_art}
+
+% Chapitre 4 : Présentation du projet et architecture
+\input{chapters/architecture}
+
+% Chapitre 5 : Implémentation technique
+\input{chapters/implementation}
+
+% Chapitre 6 : Scénarios d'attaque (Red Team)
+\input{chapters/scenarios}
+
+% Chapitre 7 : Mécanismes de détection (Blue Team / Wazuh)
+\input{chapters/detection}
+
+% Chapitre 8 : Résultats et analyse
+\input{chapters/resultats}
+
+% Chapitre 9 : Limites et améliorations
+\input{chapters/limites}
+
+% Chapitre 10 : Conclusion générale
+\input{chapters/conclusion}
+
+% ──────────────────────────────────────────────
+% Bibliographie
+% ──────────────────────────────────────────────
+\bibliography{references}
+\addcontentsline{toc}{chapter}{Bibliographie}
+
+% ──────────────────────────────────────────────
+% Annexes
+% ──────────────────────────────────────────────
+\appendix
+\chapter{Annexes techniques}
+\label{appendix:annexes}
+
+\section{Configuration de l'environnement}
+
+Le fichier de configuration \texttt{.env} du backend FastAPI contient les variables suivantes nécessaires au fonctionnement de la plateforme :
+
+\begin{lstlisting}[language=bash,caption={Extrait du fichier .env}]
+DATABASE_URL=mysql+asyncmy://user:pass@localhost/purpleteam
+WAZUH_BASE_URL=https://192.168.x.x:55000
+WAZUH_INDEXER_URL=https://192.168.x.x:9200
+WAZUH_USERNAME=admin
+WAZUH_PASSWORD=*****
+CALDERA_BASE_URL=http://192.168.x.x:8888
+CALDERA_API_KEY=*****
+KALI_HOST=192.168.x.x
+KALI_USER=kali
+KALI_PORT=22
+ANTHROPIC_API_KEY=*****
+ANTHROPIC_MODEL=claude-sonnet-4-6
+\end{lstlisting}
+
+\section{Structure du projet}
+
+\begin{lstlisting}[caption={Arborescence du projet}]
+purple-team-platform/
+  backend/
+    app/
+      main.py
+      config.py
+      database.py
+      ai/
+        decision_engine.py
+        prompts.py
+        response_parser.py
+        rule_generator.py
+        safety_validator.py
+      integrations/
+        wazuh.py
+        caldera.py
+        kali.py
+      models/
+      routers/
+      schemas/
+      services/
+    alembic/
+    requirements.txt
+  frontend/
+    src/app/
+      pages/
+        dashboard/
+        targets/
+        scenarios/
+        rules/
+        runs/
+        campaigns/
+        kpis/
+        coverage/
+        monitor/
+        orchestrator/
+        review-queue/
+      core/
+      shared/
+\end{lstlisting}
+
+\end{document}

@@ -1,0 +1,445 @@
+% ===== chapters/implementation.tex =====
+\chapter{Implémentation technique}
+\label{chap:implementation}
+
+\section{Introduction}
+
+Ce chapitre détaille l'implémentation technique de la plateforme Purple Team. Nous présentons les choix de développement pour chaque composant, les extraits de code significatifs, les configurations nécessaires et les mécanismes d'intégration entre les différents modules. L'objectif est de fournir une compréhension complète de la réalisation technique du projet, depuis la configuration de l'infrastructure jusqu'aux modules d'Intelligence Artificielle.
+
+\section{Configuration de l'environnement de développement}
+
+\subsection{Stack technique du backend}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.28\textwidth]{logo_fastapi}
+\hfill
+\includegraphics[width=0.22\textwidth]{logo_mysql}
+\hfill
+\includegraphics[width=0.22\textwidth]{logo_angular}
+\caption{Logos des technologies principales : FastAPI, MySQL, Angular}
+\label{fig:logos_technologies}
+\end{figure}
+
+Le backend est développé en Python 3.11+ avec FastAPI comme framework web. Les dépendances principales incluent FastAPI et Uvicorn pour le serveur ASGI, Pydantic v2 pour la validation des données, SQLAlchemy 2.0 avec le driver asyncmy pour l'accès asynchrone à MySQL, Alembic pour les migrations de schéma, httpx pour les requêtes HTTP asynchrones vers Wazuh et Caldera, Paramiko pour l'exécution SSH sur Kali, et le SDK Anthropic pour l'intégration avec Claude.
+
+\begin{lstlisting}[language=Python,caption={Point d'entrée du backend (main.py)}]
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.routers import (targets, scenarios, rules, runs,
+                          campaigns, kpis, ai, monitor,
+                          generated_tests, orchestrator)
+
+app = FastAPI(
+    title="Purple Team Platform API",
+    version="1.0.0",
+    description="AI-Orchestrated Purple Team Platform for Wazuh."
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Register all routers
+app.include_router(targets.router)
+app.include_router(scenarios.router)
+app.include_router(rules.router)
+app.include_router(runs.router)
+app.include_router(campaigns.router)
+app.include_router(kpis.router)
+app.include_router(ai.router)
+app.include_router(monitor.router)
+app.include_router(generated_tests.router)
+app.include_router(orchestrator.router)
+\end{lstlisting}
+
+\subsection{Configuration centralisée}
+
+La configuration de la plateforme est centralisée dans un module utilisant Pydantic Settings, qui charge automatiquement les variables d'environnement depuis un fichier \texttt{.env}. Cette approche garantit que les secrets (clés API, mots de passe) ne sont jamais codés en dur dans le code source.
+
+\begin{lstlisting}[language=Python,caption={Module de configuration (config.py)}]
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+class Settings(BaseSettings):
+    DATABASE_URL: str = "mysql+asyncmy://user:pass@localhost/purpleteam"
+    WAZUH_BASE_URL: str = "https://localhost:55000"
+    WAZUH_USERNAME: str = "admin"
+    WAZUH_PASSWORD: str = "admin"
+    WAZUH_INDEXER_URL: str = "https://localhost:9200"
+    CALDERA_BASE_URL: str = "http://localhost:8888"
+    CALDERA_API_KEY: str = ""
+    KALI_HOST: str = "192.168.1.100"
+    KALI_USER: str = "kali"
+    KALI_PORT: int = 22
+    ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_MODEL: str = "claude-sonnet-4-6"
+    DETECTION_WINDOW_SECONDS: int = 30
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+settings = Settings()
+\end{lstlisting}
+
+\subsection{Stack technique du frontend}
+
+Le frontend est développé avec Angular 17 en mode standalone components, utilisant le lazy loading pour optimiser le chargement initial. Les routes sont définies dans un fichier central qui charge chaque page à la demande.
+
+\begin{lstlisting}[language=Java,caption={Définition des routes Angular (app.routes.ts)}]
+export const routes: Routes = [
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'dashboard',
+    loadComponent: () =>
+      import('./pages/dashboard/dashboard.component')
+      .then(m => m.DashboardComponent) },
+  { path: 'targets',
+    loadComponent: () =>
+      import('./pages/targets/targets-list/targets-list.component')
+      .then(m => m.TargetsListComponent) },
+  { path: 'orchestrator',
+    loadComponent: () =>
+      import('./pages/orchestrator/orchestrator.component')
+      .then(m => m.OrchestratorComponent) },
+  // ... autres routes
+];
+\end{lstlisting}
+
+\section{Implémentation du modèle de données}
+
+\subsection{Modèles SQLAlchemy}
+
+Les entités de la base de données sont définies comme des classes SQLAlchemy utilisant le style de mapping déclaratif moderne (Mapped columns). Chaque modèle correspond à une table MySQL.
+
+\begin{lstlisting}[language=Python,caption={Modèle Run (models/run.py)}]
+from sqlalchemy import Integer, String, Float, DateTime, Text, func
+from sqlalchemy.orm import Mapped, mapped_column
+from app.database import Base
+
+class Run(Base):
+    __tablename__ = "runs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_uuid: Mapped[str] = mapped_column(String(64), unique=True)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    scenario_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rule_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    target_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now())
+    ended_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    status: Mapped[str] = mapped_column(String(64), default="PENDING")
+    detection_delay_seconds: Mapped[float | None] = mapped_column(Float)
+    execution_log: Mapped[str | None] = mapped_column(Text)
+    notes: Mapped[str | None] = mapped_column(Text)
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Modèle Scenario (models/scenario.py)}]
+class Scenario(Base):
+    __tablename__ = "scenarios"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    scenario_code: Mapped[str] = mapped_column(String(128), unique=True)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+    technique_id: Mapped[str | None] = mapped_column(String(32))
+    tactic: Mapped[str | None] = mapped_column(String(128))
+    platform: Mapped[str | None] = mapped_column(String(64))
+    executor_type: Mapped[str] = mapped_column(String(32), default="kali")
+    requirements_json: Mapped[dict | None] = mapped_column(JSON)
+    execution_payload_json: Mapped[dict | None] = mapped_column(JSON)
+    expected_detection_json: Mapped[dict | None] = mapped_column(JSON)
+    validation_json: Mapped[dict | None] = mapped_column(JSON)
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+\end{lstlisting}
+
+\section{Implémentation des intégrations}
+
+\subsection{Client Wazuh}
+
+Le client Wazuh implémente deux modes d'accès : l'API REST du manager pour la gestion des agents (authentification JWT) et l'indexeur OpenSearch pour la recherche d'alertes (requêtes Elasticsearch DSL).
+
+\begin{lstlisting}[language=Python,caption={Recherche d'alertes Wazuh (integrations/wazuh.py)}]
+async def get_alerts(self, agent_name: str,
+                     start_time: datetime, end_time: datetime,
+                     rule_ids: list[str] | None = None
+                     ) -> list[dict]:
+    must_clauses = [
+        {"range": {"timestamp": {
+            "gte": start_time.strftime("%Y-%m-%dT%H:%M:%S.000Z"),
+            "lte": end_time.strftime("%Y-%m-%dT%H:%M:%S.999Z"),
+        }}},
+        {"match": {"agent.name": agent_name}},
+    ]
+    if rule_ids:
+        must_clauses.append({"terms": {"rule.id": rule_ids}})
+
+    query = {
+        "query": {"bool": {"must": must_clauses}},
+        "sort": [{"timestamp": {"order": "asc"}}],
+        "size": 200,
+    }
+
+    async with httpx.AsyncClient(verify=self._verify_ssl) as client:
+        resp = await client.post(
+            f"{self._indexer_url}/{WAZUH_ALERTS_INDEX}/_search",
+            json=query, auth=self._auth, timeout=30.0,
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("hits", {}).get("hits", [])
+        return [h["_source"] for h in hits]
+\end{lstlisting}
+
+\subsection{Client Caldera}
+
+Le client Caldera interagit avec l'API REST v2 pour la gestion des agents, des abilities et des opérations. L'opération de lancement d'une ability sur un agent suit un processus en trois étapes : création d'un adversary profile, création d'un groupe ciblé et lancement de l'opération.
+
+\begin{lstlisting}[language=Python,caption={Lancement d'une opération Caldera (integrations/caldera.py)}]
+async def run_ability(self, paw: str, ability_id: str,
+                      operation_name: str | None = None) -> dict:
+    op_name = operation_name or f"purple-team-{uuid.uuid4().hex[:8]}"
+
+    # 1. Create temporary adversary
+    adversary_payload = {
+        "name": op_name,
+        "description": "Auto-generated purple team adversary",
+        "atomic_ordering": [ability_id],
+    }
+    adv_resp = await client.post(
+        f"{self._base_url}/api/v2/adversaries",
+        headers=self._headers, json=adversary_payload)
+    adversary_id = adv_resp.json().get("adversary_id")
+
+    # 2. Launch operation
+    op_payload = {
+        "name": op_name,
+        "adversary": {"adversary_id": adversary_id},
+        "group": group_name,
+        "auto_close": True,
+        "state": "running",
+    }
+    op_resp = await client.post(
+        f"{self._base_url}/api/v2/operations",
+        headers=self._headers, json=op_payload)
+    return op_resp.json()
+\end{lstlisting}
+
+\subsection{Exécuteur Kali SSH}
+
+L'exécuteur Kali utilise Paramiko pour établir des connexions SSH et exécuter des commandes sur le nœud d'attaque. Chaque commande est soumise à un timeout de 60 secondes pour éviter les blocages.
+
+\begin{lstlisting}[language=Python,caption={Exécution SSH sur Kali (integrations/kali.py)}]
+class KaliExecutor:
+    def execute_command(self, command: str) -> dict:
+        client = self._build_client()
+        try:
+            stdin, stdout, stderr = client.exec_command(
+                command, timeout=COMMAND_TIMEOUT)
+            stdin.close()
+            out = stdout.read().decode("utf-8", errors="replace")
+            err = stderr.read().decode("utf-8", errors="replace")
+            rc = stdout.channel.recv_exit_status()
+            return {
+                "stdout": out, "stderr": err,
+                "returncode": rc, "command": command,
+                "success": rc == 0,
+            }
+        finally:
+            client.close()
+\end{lstlisting}
+
+\section{Implémentation des modules d'IA}
+
+\subsection{Moteur de décision déterministe}
+
+Le moteur de décision évalue chaque combinaison (scénario/règle, cible) et attribue un score composite pour sélectionner l'action optimale. L'algorithme est délibérément déterministe pour garantir la reproductibilité et l'observabilité, même en l'absence du LLM.
+
+\begin{lstlisting}[language=Python,caption={Algorithme de décision (ai/decision\_engine.py)}]
+async def decide_next_action(context: dict) -> dict:
+    candidates = _build_candidates(context)
+    if not candidates:
+        return _fallback_decision(context)
+    best = max(candidates, key=lambda c: c["score"])
+    return {
+        "mode": best["mode"],
+        "scenario_id": best["scenario_id"],
+        "rule_id": best["rule_id"],
+        "target_id": best["target_id"],
+        "reason": best["reason"],
+    }
+\end{lstlisting}
+
+Le scoring des candidats intègre les facteurs suivants : base scénario (+35) ou règle (+15), couverture de la technique (jusqu'à +40 pour les techniques non testées), pénalité de répétition (-12 par répétition récente), disponibilité des agents (+8 si Wazuh est connecté, +8 si le chemin d'exécution est disponible), et statut de testabilité pour les règles (+10 si automatable, -80 si not\_automatable).
+
+\subsection{Générateur de payloads par IA}
+
+Le générateur utilise le SDK Anthropic pour communiquer avec Claude. Les prompts sont structurés avec un système de contraintes strictes pour garantir la sécurité des commandes générées.
+
+\begin{lstlisting}[language=Python,caption={Générateur rule-to-attack (ai/rule\_generator.py)}]
+async def generate_rule_test(rule: dict, target: dict,
+                              constraints: dict = None) -> dict:
+    user_prompt = RULE_GENERATOR_PROMPT.format(
+        rule=json.dumps(rule, default=str, indent=2),
+        target=json.dumps(target, default=str, indent=2),
+        constraints=json.dumps(constraints or {}, indent=2),
+    )
+    raw_text = await _generate(RULE_GENERATOR_SYSTEM, user_prompt)
+    return parse_rule_generator(raw_text)
+\end{lstlisting}
+
+\subsection{Validateur de sécurité}
+
+Le validateur de sécurité implémente une deny-list exhaustive de patterns dangereux vérifiés par expressions régulières. Il constitue la dernière ligne de défense avant l'exécution de tout payload généré par l'IA.
+
+\begin{lstlisting}[language=Python,caption={Extrait du safety validator (ai/safety\_validator.py)}]
+_DENY_PATTERNS = [
+    (r"rm\s+-[rRfF]{1,4}\s*/", "destructive rm -rf"),
+    (r"\bformat\s+[a-z]:", "disk format"),
+    (r"\buseradd\b", "useradd"),
+    (r"bash\s+-i\s+>&?\s*/dev/tcp", "bash reverse shell"),
+    (r"\bmimikatz\b", "mimikatz"),
+    (r"curl\s+.*\|\s*sh", "curl pipe to shell"),
+    (r"Invoke-Expression.*DownloadString", "IEX DownloadString"),
+    # ... 30+ patterns
+]
+
+def validate_payload(payload: dict) -> tuple[bool, str]:
+    command = payload.get("command", "")
+    if len(command) > _MAX_COMMAND_LENGTH:
+        return False, "Command exceeds maximum length."
+    for pattern, label in _COMPILED:
+        if pattern.search(command):
+            return False, f"Blocked: {label!r} pattern matched."
+    return True, ""
+\end{lstlisting}
+
+\subsection{Orchestrateur interactif}
+
+L'orchestrateur interactif utilise l'API tool-use de Claude pour permettre une interaction en temps réel. Il maintient un historique de conversation complet et peut invoquer huit outils d'intégration.
+
+\begin{lstlisting}[language=Python,caption={Boucle d'orchestration (services/orchestrator.py)}]
+async def process_message(self, user_message: str):
+    self._messages.append({"role": "user", "content": user_message})
+
+    for _ in range(10):  # max 10 tool-use rounds
+        response = await self._client.messages.create(
+            model=self._model,
+            system=_SYSTEM_PROMPT,
+            messages=self._messages,
+            tools=self._tools,
+            max_tokens=settings.ORCHESTRATOR_MAX_TOKENS,
+        )
+        self._messages.append({
+            "role": "assistant",
+            "content": self._serialize_response_blocks(response.content)
+        })
+        if response.stop_reason != "tool_use":
+            break
+
+        # Execute tool calls
+        tool_results = []
+        for block in response.content:
+            if block.type == "tool_use":
+                result = await _dispatch_tool(block.name, block.input)
+                tool_results.append({
+                    "type": "tool_result",
+                    "tool_use_id": block.id,
+                    "content": json.dumps(result, default=str),
+                })
+                yield {"type": "tool_result", "name": block.name,
+                       "output": result}
+        self._messages.append({"role": "user", "content": tool_results})
+\end{lstlisting}
+
+Les outils disponibles pour l'orchestrateur incluent : \texttt{caldera\_list\_agents} (lister les agents connectés), \texttt{caldera\_list\_abilities} (catalogue de abilities par tactique), \texttt{caldera\_run\_ability} (exécuter une ability sur un agent), \texttt{caldera\_create\_ability} (créer une ability personnalisée), \texttt{caldera\_delete\_ability} (nettoyer les abilities temporaires), \texttt{kali\_execute} (exécuter une commande sur Kali avec validation de sécurité), \texttt{wazuh\_search\_alerts} (rechercher les alertes par agent et fenêtre temporelle), et les health checks pour Caldera et Kali.
+
+\section{Implémentation du frontend}
+
+\subsection{Architecture des pages}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_dashboard}
+\caption{Capture d'écran -- Dashboard principal de la plateforme}
+\label{fig:screenshot_dashboard}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_targets}
+\caption{Capture d'écran -- Page de gestion des cibles}
+\label{fig:screenshot_targets}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_scenarios}
+\caption{Capture d'écran -- Catalogue des scénarios d'attaque}
+\label{fig:screenshot_scenarios}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_rules}
+\caption{Capture d'écran -- Catalogue des règles de détection Wazuh}
+\label{fig:screenshot_rules}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_runs}
+\caption{Capture d'écran -- Historique des tests exécutés (Runs)}
+\label{fig:screenshot_runs}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_kpis}
+\caption{Capture d'écran -- Page KPI Analytics}
+\label{fig:screenshot_kpis}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_coverage}
+\caption{Capture d'écran -- Matrice de couverture ATT\&CK}
+\label{fig:screenshot_coverage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_campaign_builder}
+\caption{Capture d'écran -- Constructeur de campagnes}
+\label{fig:screenshot_campaign_builder}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_orchestrator}
+\caption{Capture d'écran -- Interface de l'orchestrateur IA interactif}
+\label{fig:screenshot_orchestrator}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_review_queue}
+\caption{Capture d'écran -- File de révision des tests générés par l'IA}
+\label{fig:screenshot_review_queue}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{screenshot_swagger}
+\caption{Capture d'écran -- Documentation API Swagger UI}
+\label{fig:screenshot_swagger}
+\end{figure}
+
+Le frontend Angular 17 est organisé en onze pages fonctionnelles, chacune implémentée comme un standalone component avec lazy loading. La page \textbf{Dashboard} fournit une vue d'ensemble des métriques clés et de l'état de santé de la plateforme. La page \textbf{Orchestrator} implémente l'interface conversationnelle avec Claude via WebSocket, affichant les messages, les appels d'outils et leurs résultats en temps réel. La page \textbf{Coverage} visualise la matrice de couverture ATT\&CK avec un code couleur (vert pour les techniques bien détectées, jaune pour les détections partielles, rouge pour les non-détections).
+
+\subsection{Communication avec le backend}
+
+Le frontend communique avec le backend via des services Angular qui encapsulent les appels HTTP. Pour l'orchestrateur interactif, une connexion WebSocket est utilisée pour supporter le streaming en temps réel des événements (thinking, tool\_call, tool\_result, assistant\_message, done, error).
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'implémentation technique détaillée de la plateforme Purple Team, couvrant le backend FastAPI, les intégrations avec Wazuh, Caldera et Kali, les modules d'Intelligence Artificielle et le frontend Angular. Chaque composant a été conçu pour maximiser la modularité, la sécurité et la traçabilité. Le chapitre suivant présente les scénarios d'attaque implémentés dans la plateforme.

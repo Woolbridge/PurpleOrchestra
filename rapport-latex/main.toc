@@ -1,0 +1,232 @@
+\babel@toc {english}{}\relax 
+\contentsline {chapter}{Dédicace}{i}{chapter*.1}%
+\contentsline {chapter}{Remerciements}{ii}{chapter*.2}%
+\contentsline {chapter}{Table des figures}{x}{chapter*.4}%
+\contentsline {chapter}{Liste des tableaux}{xi}{chapter*.5}%
+\contentsline {chapter}{Liste des abréviations}{xii}{chapter*.6}%
+\contentsline {chapter}{Introduction générale}{1}{chapter*.7}%
+\contentsline {chapter}{\numberline {1}Contexte et problématique}{4}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introduction}{4}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Présentation de l'organisme d'accueil}{4}{section.1.2}%
+\contentsline {subsection}{\numberline {1.2.1}Présentation générale}{4}{subsection.1.2.1}%
+\contentsline {subsection}{\numberline {1.2.2}Services et activités}{5}{subsection.1.2.2}%
+\contentsline {section}{\numberline {1.3}Cadre général du projet}{5}{section.1.3}%
+\contentsline {subsection}{\numberline {1.3.1}Le paysage actuel des cybermenaces}{5}{subsection.1.3.1}%
+\contentsline {subsection}{\numberline {1.3.2}Les défis de la détection des menaces}{6}{subsection.1.3.2}%
+\contentsline {subsection}{\numberline {1.3.3}L'approche Purple Team comme solution}{7}{subsection.1.3.3}%
+\contentsline {section}{\numberline {1.4}Problématique}{7}{section.1.4}%
+\contentsline {subsection}{\numberline {1.4.1}Énoncé de la problématique}{7}{subsection.1.4.1}%
+\contentsline {subsection}{\numberline {1.4.2}Étude de l'existant}{8}{subsection.1.4.2}%
+\contentsline {paragraph}{Les plateformes d'émulation adversariale}{8}{subsection.1.4.2}%
+\contentsline {paragraph}{Les outils de Breach and Attack Simulation (BAS)}{8}{subsection.1.4.2}%
+\contentsline {paragraph}{Les scripts et outils manuels}{8}{subsection.1.4.2}%
+\contentsline {subsection}{\numberline {1.4.3}Critique de l'existant}{8}{subsection.1.4.3}%
+\contentsline {section}{\numberline {1.5}Solution envisagée}{9}{section.1.5}%
+\contentsline {subsection}{\numberline {1.5.1}Vue d'ensemble}{9}{subsection.1.5.1}%
+\contentsline {subsection}{\numberline {1.5.2}Technologies retenues}{10}{subsection.1.5.2}%
+\contentsline {section}{\numberline {1.6}Méthodologie de travail}{11}{section.1.6}%
+\contentsline {subsection}{\numberline {1.6.1}Choix de la méthodologie}{11}{subsection.1.6.1}%
+\contentsline {subsection}{\numberline {1.6.2}Planification du projet}{12}{subsection.1.6.2}%
+\contentsline {section}{\numberline {1.7}Conclusion}{12}{section.1.7}%
+\contentsline {chapter}{\numberline {2}État de l'art}{14}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Introduction}{14}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Les systèmes de détection d'intrusion}{14}{section.2.2}%
+\contentsline {subsection}{\numberline {2.2.1}Définition et classification}{14}{subsection.2.2.1}%
+\contentsline {subsection}{\numberline {2.2.2}Méthodes de détection}{15}{subsection.2.2.2}%
+\contentsline {subsection}{\numberline {2.2.3}Tableau comparatif des solutions HIDS}{15}{subsection.2.2.3}%
+\contentsline {section}{\numberline {2.3}Les systèmes SIEM}{17}{section.2.3}%
+\contentsline {subsection}{\numberline {2.3.1}Définition et rôle}{17}{subsection.2.3.1}%
+\contentsline {subsection}{\numberline {2.3.2}Architecture d'un SIEM}{17}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.3}Comparaison des solutions SIEM}{18}{subsection.2.3.3}%
+\contentsline {section}{\numberline {2.4}Le framework MITRE ATT\&CK}{18}{section.2.4}%
+\contentsline {subsection}{\numberline {2.4.1}Présentation}{18}{subsection.2.4.1}%
+\contentsline {subsection}{\numberline {2.4.2}Structure du framework}{19}{subsection.2.4.2}%
+\contentsline {subsection}{\numberline {2.4.3}Utilisation dans le Purple Teaming}{19}{subsection.2.4.3}%
+\contentsline {section}{\numberline {2.5}Les outils d'émulation adversariale}{20}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}MITRE Caldera}{20}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Kali Linux comme nœud d'attaque externe}{21}{subsection.2.5.2}%
+\contentsline {subsection}{\numberline {2.5.3}Autres outils d'émulation}{22}{subsection.2.5.3}%
+\contentsline {section}{\numberline {2.6}L'approche Purple Team}{22}{section.2.6}%
+\contentsline {subsection}{\numberline {2.6.1}Définition et principes}{22}{subsection.2.6.1}%
+\contentsline {subsection}{\numberline {2.6.2}Cycle de validation Purple Team}{23}{subsection.2.6.2}%
+\contentsline {subsection}{\numberline {2.6.3}Métriques Purple Team}{23}{subsection.2.6.3}%
+\contentsline {section}{\numberline {2.7}Intelligence Artificielle et cybersécurité}{24}{section.2.7}%
+\contentsline {subsection}{\numberline {2.7.1}Les LLM dans la cybersécurité}{24}{subsection.2.7.1}%
+\contentsline {subsection}{\numberline {2.7.2}L'API tool-use des LLM}{24}{subsection.2.7.2}%
+\contentsline {subsection}{\numberline {2.7.3}Considérations de sécurité pour l'IA}{25}{subsection.2.7.3}%
+\contentsline {section}{\numberline {2.8}Conclusion}{25}{section.2.8}%
+\contentsline {chapter}{\numberline {3}Présentation du projet et architecture du système}{26}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Introduction}{26}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Vision du projet}{26}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}Objectif principal}{26}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}Modes de fonctionnement}{26}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}Principes architecturaux}{27}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}Architecture globale}{27}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}Diagramme d'architecture}{27}{subsection.3.3.1}%
+\contentsline {subsection}{\numberline {3.3.2}Description des couches}{28}{subsection.3.3.2}%
+\contentsline {paragraph}{Couche de présentation (Frontend Angular 17)}{28}{subsection.3.3.2}%
+\contentsline {paragraph}{Couche métier (Backend FastAPI)}{28}{subsection.3.3.2}%
+\contentsline {paragraph}{Couche d'intégration}{28}{subsection.3.3.2}%
+\contentsline {paragraph}{Couche de persistance}{29}{subsection.3.3.2}%
+\contentsline {section}{\numberline {3.4}Environnement de laboratoire}{29}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Infrastructure physique et virtuelle}{29}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Règle architecturale importante}{31}{subsection.3.4.2}%
+\contentsline {section}{\numberline {3.5}Modèle de données}{32}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Schéma de la base de données}{32}{subsection.3.5.1}%
+\contentsline {subsection}{\numberline {3.5.2}Diagramme entité-relation simplifié}{33}{subsection.3.5.2}%
+\contentsline {section}{\numberline {3.6}Contrats d'API REST}{33}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Organisation des routes}{33}{subsection.3.6.1}%
+\contentsline {section}{\numberline {3.7}Architecture du module d'IA}{34}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Moteur de décision hybride}{34}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Pipeline de génération de payloads}{35}{subsection.3.7.2}%
+\contentsline {section}{\numberline {3.8}Flux de données}{36}{section.3.8}%
+\contentsline {subsection}{\numberline {3.8.1}Flux d'un test en mode scénario}{36}{subsection.3.8.1}%
+\contentsline {subsection}{\numberline {3.8.2}Flux d'un test en mode règle}{37}{subsection.3.8.2}%
+\contentsline {section}{\numberline {3.9}Conclusion}{37}{section.3.9}%
+\contentsline {chapter}{\numberline {4}Implémentation technique}{38}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Introduction}{38}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Configuration de l'environnement de développement}{38}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Stack technique du backend}{38}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}Configuration centralisée}{39}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Stack technique du frontend}{40}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}Implémentation du modèle de données}{41}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Modèles SQLAlchemy}{41}{subsection.4.3.1}%
+\contentsline {section}{\numberline {4.4}Implémentation des intégrations}{42}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Client Wazuh}{42}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Client Caldera}{43}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Exécuteur Kali SSH}{44}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Implémentation des modules d'IA}{45}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Moteur de décision déterministe}{45}{subsection.4.5.1}%
+\contentsline {subsection}{\numberline {4.5.2}Générateur de payloads par IA}{45}{subsection.4.5.2}%
+\contentsline {subsection}{\numberline {4.5.3}Validateur de sécurité}{46}{subsection.4.5.3}%
+\contentsline {subsection}{\numberline {4.5.4}Orchestrateur interactif}{46}{subsection.4.5.4}%
+\contentsline {section}{\numberline {4.6}Implémentation du frontend}{48}{section.4.6}%
+\contentsline {subsection}{\numberline {4.6.1}Architecture des pages}{48}{subsection.4.6.1}%
+\contentsline {subsection}{\numberline {4.6.2}Communication avec le backend}{53}{subsection.4.6.2}%
+\contentsline {section}{\numberline {4.7}Conclusion}{53}{section.4.7}%
+\contentsline {chapter}{\numberline {5}Scénarios d'attaque (Red Team)}{54}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction}{54}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Catalogue des scénarios prédéfinis}{54}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Vue d'ensemble}{54}{subsection.5.2.1}%
+\contentsline {section}{\numberline {5.3}Scénarios d'exécution Windows}{55}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Exécution PowerShell (T1059.001)}{55}{subsection.5.3.1}%
+\contentsline {paragraph}{Description.}{55}{subsection.5.3.1}%
+\contentsline {paragraph}{Payload d'exécution.}{55}{subsection.5.3.1}%
+\contentsline {paragraph}{Détection attendue.}{55}{figure.caption.48}%
+\contentsline {paragraph}{Prérequis.}{56}{figure.caption.48}%
+\contentsline {subsection}{\numberline {5.3.2}PowerShell encodé (T1059.001 -- variante encodée)}{56}{subsection.5.3.2}%
+\contentsline {paragraph}{Description.}{56}{subsection.5.3.2}%
+\contentsline {paragraph}{Détection attendue.}{56}{lstnumber.5.2.1}%
+\contentsline {subsection}{\numberline {5.3.3}Exécution de LOLBins (T1218)}{56}{subsection.5.3.3}%
+\contentsline {paragraph}{Description.}{56}{subsection.5.3.3}%
+\contentsline {paragraph}{Détection attendue.}{57}{figure.caption.49}%
+\contentsline {subsection}{\numberline {5.3.4}Création de tâche planifiée (T1053.005)}{57}{subsection.5.3.4}%
+\contentsline {paragraph}{Description.}{57}{subsection.5.3.4}%
+\contentsline {paragraph}{Détection attendue.}{57}{lstnumber.5.4.3}%
+\contentsline {section}{\numberline {5.4}Scénarios d'exécution Linux}{58}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Exécution Bash suspecte (T1059.004)}{58}{subsection.5.4.1}%
+\contentsline {paragraph}{Description.}{58}{subsection.5.4.1}%
+\contentsline {paragraph}{Détection attendue.}{58}{lstnumber.5.5.2}%
+\contentsline {subsection}{\numberline {5.4.2}Pattern curl/wget suspect (T1105)}{58}{subsection.5.4.2}%
+\contentsline {paragraph}{Description.}{58}{subsection.5.4.2}%
+\contentsline {paragraph}{Détection attendue.}{58}{lstnumber.5.6.3}%
+\contentsline {section}{\numberline {5.5}Scénarios de reconnaissance réseau (Kali)}{58}{section.5.5}%
+\contentsline {subsection}{\numberline {5.5.1}Découverte de services via Nmap (T1046)}{58}{subsection.5.5.1}%
+\contentsline {paragraph}{Description.}{58}{subsection.5.5.1}%
+\contentsline {paragraph}{Détection attendue.}{59}{figure.caption.50}%
+\contentsline {subsection}{\numberline {5.5.2}Sondage HTTP via Nuclei (T1595)}{59}{subsection.5.5.2}%
+\contentsline {paragraph}{Description.}{59}{subsection.5.5.2}%
+\contentsline {paragraph}{Détection attendue.}{60}{figure.caption.51}%
+\contentsline {subsection}{\numberline {5.5.3}Reconnaissance automatisée via Nettacker (T1595)}{60}{subsection.5.5.3}%
+\contentsline {paragraph}{Description.}{60}{subsection.5.5.3}%
+\contentsline {paragraph}{Détection attendue.}{60}{lstnumber.5.9.2}%
+\contentsline {section}{\numberline {5.6}Scénarios générés par l'IA}{61}{section.5.6}%
+\contentsline {subsection}{\numberline {5.6.1}Processus de génération}{61}{subsection.5.6.1}%
+\contentsline {subsection}{\numberline {5.6.2}Exemples de payloads générés}{62}{subsection.5.6.2}%
+\contentsline {subsection}{\numberline {5.6.3}Workflow de variation}{62}{subsection.5.6.3}%
+\contentsline {section}{\numberline {5.7}Matrice de couverture ATT\&CK}{62}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Couverture par tactique}{62}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Extensibilité du catalogue}{63}{subsection.5.7.2}%
+\contentsline {section}{\numberline {5.8}Conclusion}{63}{section.5.8}%
+\contentsline {chapter}{\numberline {6}Mécanismes de détection (Blue Team / Wazuh)}{64}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Introduction}{64}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Architecture de détection Wazuh}{64}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}Composants principaux}{64}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Flux de détection}{65}{subsection.6.2.2}%
+\contentsline {section}{\numberline {6.3}Configuration des agents Wazuh}{65}{section.6.3}%
+\contentsline {subsection}{\numberline {6.3.1}Agent Windows}{65}{subsection.6.3.1}%
+\contentsline {subsection}{\numberline {6.3.2}Agent Linux}{68}{subsection.6.3.2}%
+\contentsline {section}{\numberline {6.4}Règles de détection Wazuh}{69}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Structure d'une règle Wazuh}{69}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Catégories de règles utilisées}{69}{subsection.6.4.2}%
+\contentsline {paragraph}{Règles Sysmon.}{71}{figure.caption.61}%
+\contentsline {paragraph}{Règles de surveillance réseau.}{71}{figure.caption.61}%
+\contentsline {paragraph}{Règles d'audit Linux.}{71}{figure.caption.61}%
+\contentsline {paragraph}{Règles personnalisées.}{71}{figure.caption.61}%
+\contentsline {section}{\numberline {6.5}Stratégie de matching des alertes}{71}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Modes de correspondance}{71}{subsection.6.5.1}%
+\contentsline {subsection}{\numberline {6.5.2}Fenêtre de validation}{72}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}Critères de détection}{72}{subsection.6.5.3}%
+\contentsline {section}{\numberline {6.6}Classification des résultats de détection}{72}{section.6.6}%
+\contentsline {subsection}{\numberline {6.6.1}Statuts de détection}{72}{subsection.6.6.1}%
+\contentsline {subsection}{\numberline {6.6.2}Calcul du délai de détection}{73}{subsection.6.6.2}%
+\contentsline {section}{\numberline {6.7}Seuils et indicateurs}{73}{section.6.7}%
+\contentsline {subsection}{\numberline {6.7.1}Seuils recommandés}{73}{subsection.6.7.1}%
+\contentsline {subsection}{\numberline {6.7.2}Score de bruit}{73}{subsection.6.7.2}%
+\contentsline {section}{\numberline {6.8}Conclusion}{73}{section.6.8}%
+\contentsline {chapter}{\numberline {7}Résultats et analyse}{74}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Introduction}{74}{section.7.1}%
+\contentsline {section}{\numberline {7.2}Protocole de test}{74}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}Configuration des campagnes}{74}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Environnement de test}{74}{subsection.7.2.2}%
+\contentsline {section}{\numberline {7.3}Résultats par scénario}{74}{section.7.3}%
+\contentsline {subsection}{\numberline {7.3.1}Scénarios Windows}{74}{subsection.7.3.1}%
+\contentsline {paragraph}{Analyse des résultats Windows.}{75}{figure.caption.63}%
+\contentsline {subsection}{\numberline {7.3.2}Scénarios Linux}{76}{subsection.7.3.2}%
+\contentsline {paragraph}{Analyse des résultats Linux.}{76}{table.caption.64}%
+\contentsline {subsection}{\numberline {7.3.3}Scénarios réseau (Kali)}{76}{subsection.7.3.3}%
+\contentsline {paragraph}{Analyse des résultats réseau.}{76}{table.caption.65}%
+\contentsline {section}{\numberline {7.4}Analyse des KPI globaux}{77}{section.7.4}%
+\contentsline {subsection}{\numberline {7.4.1}Taux de détection global}{77}{subsection.7.4.1}%
+\contentsline {subsection}{\numberline {7.4.2}Analyse par tactique ATT\&CK}{78}{subsection.7.4.2}%
+\contentsline {section}{\numberline {7.5}Analyse du moteur de décision IA}{79}{section.7.5}%
+\contentsline {subsection}{\numberline {7.5.1}Performance du moteur déterministe}{79}{subsection.7.5.1}%
+\contentsline {subsection}{\numberline {7.5.2}Performance de la génération de payloads}{79}{subsection.7.5.2}%
+\contentsline {subsection}{\numberline {7.5.3}Performance de l'orchestrateur interactif}{79}{subsection.7.5.3}%
+\contentsline {section}{\numberline {7.6}Analyse comparative}{80}{section.7.6}%
+\contentsline {subsection}{\numberline {7.6.1}Comparaison avec les approches manuelles}{80}{subsection.7.6.1}%
+\contentsline {subsection}{\numberline {7.6.2}Identification des axes d'amélioration}{80}{subsection.7.6.2}%
+\contentsline {section}{\numberline {7.7}Conclusion}{81}{section.7.7}%
+\contentsline {chapter}{\numberline {8}Limites et améliorations}{82}{chapter.8}%
+\contentsline {section}{\numberline {8.1}Introduction}{82}{section.8.1}%
+\contentsline {section}{\numberline {8.2}Limites techniques}{82}{section.8.2}%
+\contentsline {subsection}{\numberline {8.2.1}Dépendance au LLM externe}{82}{subsection.8.2.1}%
+\contentsline {paragraph}{Amélioration proposée.}{82}{subsection.8.2.1}%
+\contentsline {subsection}{\numberline {8.2.2}Scalabilité de l'architecture}{83}{subsection.8.2.2}%
+\contentsline {paragraph}{Amélioration proposée.}{83}{subsection.8.2.2}%
+\contentsline {subsection}{\numberline {8.2.3}Couverture des plateformes}{83}{subsection.8.2.3}%
+\contentsline {paragraph}{Amélioration proposée.}{83}{subsection.8.2.3}%
+\contentsline {section}{\numberline {8.3}Limites fonctionnelles}{83}{section.8.3}%
+\contentsline {subsection}{\numberline {8.3.1}Catalogue de scénarios}{83}{subsection.8.3.1}%
+\contentsline {paragraph}{Amélioration proposée.}{83}{subsection.8.3.1}%
+\contentsline {subsection}{\numberline {8.3.2}Gestion des campagnes}{84}{subsection.8.3.2}%
+\contentsline {paragraph}{Amélioration proposée.}{84}{subsection.8.3.2}%
+\contentsline {subsection}{\numberline {8.3.3}Rapports et exports}{84}{subsection.8.3.3}%
+\contentsline {paragraph}{Amélioration proposée.}{84}{subsection.8.3.3}%
+\contentsline {section}{\numberline {8.4}Limites méthodologiques}{84}{section.8.4}%
+\contentsline {subsection}{\numberline {8.4.1}Validité des résultats en laboratoire}{84}{subsection.8.4.1}%
+\contentsline {paragraph}{Amélioration proposée.}{84}{subsection.8.4.1}%
+\contentsline {subsection}{\numberline {8.4.2}Fiabilité de la génération par IA}{85}{subsection.8.4.2}%
+\contentsline {paragraph}{Amélioration proposée.}{85}{subsection.8.4.2}%
+\contentsline {subsection}{\numberline {8.4.3}Sécurité du safety validator}{85}{subsection.8.4.3}%
+\contentsline {paragraph}{Amélioration proposée.}{85}{subsection.8.4.3}%
+\contentsline {section}{\numberline {8.5}Perspectives d'évolution}{86}{section.8.5}%
+\contentsline {subsection}{\numberline {8.5.1}Court terme (3-6 mois)}{86}{subsection.8.5.1}%
+\contentsline {subsection}{\numberline {8.5.2}Moyen terme (6-12 mois)}{86}{subsection.8.5.2}%
+\contentsline {subsection}{\numberline {8.5.3}Long terme (12+ mois)}{86}{subsection.8.5.3}%
+\contentsline {section}{\numberline {8.6}Conclusion}{87}{section.8.6}%
+\contentsline {chapter}{Conclusion générale}{88}{chapter*.73}%
+\contentsline {chapter}{Bibliographie}{91}{chapter*.74}%
+\contentsline {chapter}{\numberline {A}Annexes techniques}{92}{appendix.A}%
+\contentsline {section}{\numberline {A.1}Configuration de l'environnement}{92}{section.A.1}%
+\contentsline {section}{\numberline {A.2}Structure du projet}{92}{section.A.2}%

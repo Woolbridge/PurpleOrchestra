@@ -1,0 +1,94 @@
+% ===== chapters/limites.tex =====
+\chapter{Limites et améliorations}
+\label{chap:limites}
+
+\section{Introduction}
+
+Ce chapitre identifie les limites du projet dans sa version actuelle et propose des pistes d'amélioration pour les travaux futurs. L'objectif est de fournir une analyse critique et constructive qui oriente les développements ultérieurs de la plateforme. Les limites identifiées couvrent les aspects techniques, fonctionnels et méthodologiques du projet.
+
+\section{Limites techniques}
+
+\subsection{Dépendance au LLM externe}
+
+La plateforme dépend d'un service LLM externe (Claude d'Anthropic) pour la génération de payloads et l'orchestration interactive. Cette dépendance introduit plusieurs contraintes. La latence des appels API (1-5 secondes par requête) rallonge le temps d'exécution des tests en mode règle. La disponibilité du service est soumise aux conditions de service du fournisseur, et toute interruption du service impacte les fonctionnalités de génération et d'orchestration. Le coût d'utilisation de l'API, bien que modéré pour un usage de laboratoire, pourrait devenir significatif dans un déploiement à grande échelle.
+
+Le moteur de décision déterministe (decision\_engine.py) a été conçu comme solution de fallback pour atténuer cette dépendance. En cas d'indisponibilité du LLM, la plateforme peut continuer à fonctionner en mode scénario avec le moteur de priorisation déterministe. Toutefois, les fonctionnalités de génération de payloads et d'orchestration interactive sont suspendues.
+
+\paragraph{Amélioration proposée.} L'intégration d'un modèle LLM local (via Ollama ou vLLM) comme alternative au service cloud permettrait de garantir la disponibilité, de réduire la latence et d'éliminer les coûts d'API. Les modèles open-source comme Llama 3 ou Mistral pourraient être évalués pour leur capacité à générer des payloads de test sécurisés.
+
+\subsection{Scalabilité de l'architecture}
+
+L'architecture monolithique FastAPI actuelle est adaptée à un environnement de laboratoire avec un nombre limité de cibles et de tests simultanés. Cependant, elle pourrait rencontrer des limitations de performance dans un environnement de production avec des dizaines de cibles et des campagnes de tests intensives.
+
+\paragraph{Amélioration proposée.} L'introduction de workers Python asynchrones (via Celery ou des tâches de fond FastAPI) pour l'exécution des tests et l'interrogation de Wazuh permettrait de paralléliser les opérations et de supporter un plus grand nombre de tests simultanés. L'ajout d'un cache Redis pour les requêtes fréquentes (catalogue de scénarios, état des agents) réduirait la charge sur les systèmes externes.
+
+\subsection{Couverture des plateformes}
+
+La version actuelle de la plateforme cible principalement Windows et Ubuntu Linux comme systèmes cibles. D'autres systèmes d'exploitation et environnements ne sont pas couverts, notamment macOS, les conteneurs Docker/Kubernetes, les environnements cloud (AWS, Azure, GCP) et les équipements réseau (routeurs, switches, pare-feu).
+
+\paragraph{Amélioration proposée.} L'extension du modèle de cibles pour supporter des plateformes additionnelles, avec des adaptateurs d'exécution spécialisés pour chaque environnement, permettrait d'élargir la couverture de test. L'intégration avec des agents Wazuh déployés dans des environnements cloud étendrait la validation à l'infrastructure cloud.
+
+\section{Limites fonctionnelles}
+
+\subsection{Catalogue de scénarios}
+
+Le catalogue initial comprend neuf scénarios couvrant six tactiques ATT\&CK. Cette couverture, bien que suffisante pour démontrer le concept, reste limitée par rapport à l'étendue du framework ATT\&CK qui compte plus de 200 techniques. De nombreuses tactiques ne sont pas représentées dans le catalogue, notamment la collecte de données (Collection), le mouvement latéral (Lateral Movement) et l'impact (Impact).
+
+\paragraph{Amélioration proposée.} L'enrichissement progressif du catalogue de scénarios, avec l'ajout de techniques couvrant les tactiques manquantes, est essentiel pour une utilisation en production. L'import automatique de tests depuis Atomic Red Team, qui propose une large collection de tests atomiques mappés sur ATT\&CK, constituerait une source d'enrichissement significative.
+
+\subsection{Gestion des campagnes}
+
+La fonctionnalité de campagnes, bien qu'implémentée au niveau de l'API et du modèle de données, n'est pas encore complètement finalisée côté frontend. L'exécution automatisée d'une séquence ordonnée de tests avec agrégation des résultats nécessite des développements supplémentaires.
+
+\paragraph{Amélioration proposée.} Le développement complet de l'interface de gestion des campagnes, incluant un constructeur visuel de séquences de tests, un moteur d'exécution orchestré avec gestion des dépendances entre tests, et des rapports de campagne exportables, constitue une priorité pour les développements futurs.
+
+\subsection{Rapports et exports}
+
+La plateforme fournit des métriques KPI via les endpoints API et les pages du dashboard, mais ne propose pas encore de fonctionnalité d'export de rapports structurés (PDF, Excel) pour la communication avec le management ou les auditeurs.
+
+\paragraph{Amélioration proposée.} L'ajout d'un module de génération de rapports automatisés, produisant des documents PDF incluant les résumés KPI, les détails des tests, les recommandations d'amélioration et la matrice de couverture ATT\&CK, répondrait aux besoins de reporting des organisations.
+
+\section{Limites méthodologiques}
+
+\subsection{Validité des résultats en laboratoire}
+
+Les résultats obtenus dans notre environnement de laboratoire ne sont pas directement transposables à un environnement de production. Les conditions contrôlées du laboratoire (réseau isolé, charge système minimale, absence de trafic légitime concurrent) produisent des résultats potentiellement optimistes par rapport à un environnement réel où les faux positifs sont plus fréquents et les performances de détection peuvent être dégradées par la charge.
+
+\paragraph{Amélioration proposée.} La validation de la plateforme dans un environnement de pré-production, avec du trafic légitime simulé et une charge système réaliste, fournirait des métriques plus représentatives des performances en conditions réelles.
+
+\subsection{Fiabilité de la génération par IA}
+
+La génération de payloads par le LLM, bien que prometteuse, présente des limitations inhérentes aux modèles de langage. Les hallucinations (génération de commandes non fonctionnelles ou non pertinentes), la variabilité des réponses (le même prompt peut produire des résultats différents) et la dépendance à la qualité du prompt engineering constituent des facteurs de risque.
+
+\paragraph{Amélioration proposée.} L'enrichissement du dataset de prompts avec des exemples de payloads validés (few-shot learning), l'implémentation d'un mécanisme de feedback loop où les résultats des tests sont utilisés pour affiner les prompts, et l'évaluation systématique de la qualité des payloads générés contribueraient à améliorer la fiabilité de la génération.
+
+\subsection{Sécurité du safety validator}
+
+Le safety validator repose sur une deny-list de patterns regex. Bien que cette approche soit efficace pour bloquer les patterns dangereux connus, elle est par nature incomplète et peut être contournée par des techniques d'obfuscation sophistiquées. Un payload malveillant construit de manière créative pourrait théoriquement échapper à la deny-list.
+
+\paragraph{Amélioration proposée.} L'ajout d'une couche de validation par sandbox (exécution dans un environnement confiné avec analyse comportementale) et d'une allow-list de patterns autorisés (approche whitelist complémentaire à la blacklist) renforcerait la sécurité du validateur. L'intégration d'un deuxième avis LLM pour la revue de sécurité des payloads générés constituerait une couche de vérification supplémentaire.
+
+\section{Perspectives d'évolution}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{roadmap_evolution}
+\caption{Roadmap d'évolution de la plateforme}
+\label{fig:roadmap_evolution}
+\end{figure}
+
+\subsection{Court terme (3-6 mois)}
+
+Les évolutions prioritaires à court terme incluent l'enrichissement du catalogue de scénarios avec au moins 20 techniques ATT\&CK supplémentaires, la finalisation de l'interface de gestion des campagnes, l'ajout de l'export de rapports PDF, et l'optimisation des performances du moteur de KPI pour supporter des volumes de données plus importants.
+
+\subsection{Moyen terme (6-12 mois)}
+
+À moyen terme, les évolutions envisagées comprennent l'intégration avec d'autres SIEM (Elastic SIEM, Splunk) pour rendre la plateforme indépendante de Wazuh, le support des tests multi-étapes simulant des chaînes d'attaque complètes (kill chains), l'intégration d'un modèle LLM local pour l'autonomie opérationnelle, et le développement d'un module de recommandation automatique de règles de détection basé sur les résultats des tests.
+
+\subsection{Long terme (12+ mois)}
+
+Les perspectives à long terme incluent la transformation de la plateforme en solution SaaS multi-tenant, l'intégration de capacités de threat intelligence pour alimenter le moteur de décision avec des données de menaces en temps réel, et le développement d'un mode de test continu (continuous validation) exécutant automatiquement des campagnes de test à intervalles réguliers pour surveiller la dérive des détections.
+
+\section{Conclusion}
+
+Ce chapitre a identifié les limites du projet et proposé des pistes d'amélioration concrètes pour chaque limitation. La nature itérative du développement agile permet d'intégrer progressivement ces améliorations dans les versions futures de la plateforme. Les limitations identifiées ne remettent pas en cause la viabilité de l'approche mais constituent des axes de travail pour transformer le prototype en solution de production.

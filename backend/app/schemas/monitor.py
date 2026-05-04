@@ -1,4 +1,5 @@
 """Pydantic schemas for the Live Monitor feature."""
+from typing import Any
 from pydantic import BaseModel, Field
 
 
@@ -48,6 +49,8 @@ class LaunchRequest(BaseModel):
     agent_group: str = ""
     ability_id: str = ""
     adversary_id: str = ""
+    technique_id: str = ""
+    tactic: str = ""
     obfuscator: str = "plain-text"
     planner: str = "batch"
     source: str = "basic"
@@ -67,6 +70,18 @@ class LaunchResponse(BaseModel):
     job_id: str
 
 
+class RuleDetectionResult(BaseModel):
+    rule_id: str
+    status: str
+    detection_delay: float | None = None
+
+
+class SuggestRulesResponse(BaseModel):
+    rule_ids: list[str]
+    rule_details: list[dict[str, Any]]
+    method: str
+
+
 class JobStatusResponse(BaseModel):
     id: str
     mode: str
@@ -80,6 +95,18 @@ class JobStatusResponse(BaseModel):
     summary: str
     export_name: str
     export_url: str
+    rule_detection_summary: list[dict] = []
+
+
+class LabSnapshotSettingsResponse(BaseModel):
+    enabled: bool
+    configured: bool
+    vm_name: str = ""
+    snapshot_name: str = ""
+    domain_timeout_seconds: int
+    agent_timeout_seconds: int
+    boot_wait_seconds: int
+    poll_seconds: int
 
 
 class MonitorSettingsResponse(BaseModel):
@@ -88,3 +115,4 @@ class MonitorSettingsResponse(BaseModel):
     index_pattern: str
     monitoring_profiles: dict
     defaults: dict
+    lab_snapshot: LabSnapshotSettingsResponse

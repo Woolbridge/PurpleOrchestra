@@ -1,0 +1,232 @@
+% ===== chapters/architecture.tex =====
+\chapter{Présentation du projet et architecture du système}
+\label{chap:architecture}
+
+\section{Introduction}
+
+Ce chapitre présente la vision globale du projet et détaille l'architecture du système. Nous décrivons les différents composants de la plateforme, leurs responsabilités respectives et les interactions qui les relient. L'architecture a été conçue selon les principes de modularité, de séparation des responsabilités et de traçabilité complète des opérations, afin de garantir un système maintenable, extensible et sécurisé.
+
+\section{Vision du projet}
+
+\subsection{Objectif principal}
+
+Notre plateforme est un système hybride de validation Purple Team piloté par Intelligence Artificielle. Elle combine l'émulation adversariale déterministe avec la génération adaptative de tests basée sur les règles pour valider la qualité de détection de Wazuh, mesurer des KPI opérationnels et exposer les zones faibles de détection dans un environnement de laboratoire contrôlé.
+
+\subsection{Modes de fonctionnement}
+
+La plateforme supporte deux modes de fonctionnement complémentaires qui constituent le cœur de l'approche Purple Team automatisée.
+
+Le \textbf{mode scénario} (scenario mode) exécute des scénarios d'attaque prédéfinis correspondant à des techniques ATT\&CK connues. Chaque scénario est associé à un type d'exécuteur (Caldera, Kali ou script), une plateforme cible (Windows ou Linux), des prérequis techniques et des critères de validation attendus. Ce mode offre une reproductibilité totale et constitue la voie privilégiée lorsque des scénarios existent pour la technique à tester.
+
+Le \textbf{mode règle} (rule mode) intervient lorsque aucun scénario prédéfini n'est disponible pour une règle de détection donnée. Dans ce mode, le module d'IA analyse la règle Wazuh, détermine si elle est automatiquement testable, génère un payload de test sécurisé, le soumet au validateur de sécurité, puis l'exécute via l'adaptateur approprié. Ce mode assure une couverture de test même pour les règles orphelines.
+
+\subsection{Principes architecturaux}
+
+L'architecture du système repose sur les principes suivants :
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+  \item \textbf{Scénario-first, rule-fallback} : les scénarios prédéfinis sont toujours privilégiés car ils sont reproductibles et validés. La génération par IA n'intervient qu'en dernier recours.
+  \item \textbf{L'IA décide, le code exécute} : le LLM fournit des recommandations structurées mais n'exécute jamais directement de commandes. Un pipeline de validation intercepte et filtre toutes les sorties de l'IA.
+  \item \textbf{Sécurité et déterminisme avant autonomie} : chaque payload généré est validé par le safety validator. Les opérations destructrices, persistantes ou d'élévation de privilèges sont interdites.
+  \item \textbf{Traçabilité complète} : chaque test exécuté est persisté avec sa cible, son scénario ou sa règle source, le payload utilisé, le journal d'exécution, les alertes observées, le statut final et les métriques de détection.
+  \item \textbf{Backend monolithique FastAPI} : le plan de contrôle est regroupé dans un seul service Python pour que les schémas, validateurs, logique d'orchestration et clients d'intégration restent alignés.
+\end{enumerate}
+
+\section{Architecture globale}
+
+\subsection{Diagramme d'architecture}
+
+L'architecture du système suit un modèle en couches avec une séparation claire entre la couche de présentation (frontend Angular), la couche métier et d'orchestration (backend FastAPI), et la couche d'intégration (Wazuh, Caldera, Kali Linux).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{architecture_globale}
+\caption{Architecture globale de la plateforme Purple Team}
+\label{fig:architecture_globale}
+\end{figure}
+
+\subsection{Description des couches}
+
+\paragraph{Couche de présentation (Frontend Angular 17)} Le frontend est une application Angular 17 monopage (SPA) utilisant le chargement paresseux (lazy loading) des composants pour optimiser les performances. Il expose les pages suivantes : Dashboard (vue d'ensemble), Targets (gestion des cibles), Scenarios (catalogue de scénarios), Rules (catalogue de règles), Runs (historique des tests), Campaigns (constructeur de campagnes), KPIs (analytique), Coverage (couverture ATT\&CK), Monitor (surveillance en temps réel), Review Queue (file de révision des tests générés) et Orchestrator (interface conversationnelle avec l'IA).
+
+\paragraph{Couche métier (Backend FastAPI)} Le backend FastAPI constitue le cœur de la plateforme. Il regroupe les routes REST, les schémas Pydantic de validation, les services métier, les modules d'IA et les clients d'intégration dans un seul déploiement Python. Cette approche monolithique est délibérée : elle maintient l'alignement entre les contrats d'API, la logique d'orchestration et les modèles de données, simplifiant le développement et le déploiement du MVP.
+
+\paragraph{Couche d'intégration} Les adaptateurs d'intégration encapsulent les communications avec les systèmes externes. Le client Wazuh utilise httpx pour interroger l'API REST du manager Wazuh (authentification JWT, listing des agents) et l'indexeur OpenSearch (recherche d'alertes par agent et fenêtre temporelle). Le client Caldera utilise httpx avec authentification par clé API pour la gestion des agents, des abilities et des opérations. L'exécuteur Kali utilise Paramiko pour les sessions SSH avec timeout de 60 secondes par commande.
+
+\paragraph{Couche de persistance} La base de données MySQL est accédée via SQLAlchemy 2.0 en mode asynchrone (asyncmy driver). Les migrations sont gérées par Alembic, assurant l'évolution contrôlée du schéma. Les champs JSON natifs de MySQL sont utilisés pour stocker les données semi-structurées (prérequis des scénarios, payloads de détection attendus, features des cibles).
+
+\section{Environnement de laboratoire}
+
+\subsection{Infrastructure physique et virtuelle}
+
+L'environnement de laboratoire est constitué de plusieurs machines virtuelles interconnectées dans un réseau isolé. Le tableau~\ref{tab:lab_nodes} décrit les nœuds de l'infrastructure.
+
+\begin{table}[H]
+\centering
+\caption{Nœuds de l'infrastructure de laboratoire}
+\label{tab:lab_nodes}
+\begin{tabularx}{\textwidth}{|l|l|l|X|}
+\hline
+\textbf{Nœud} & \textbf{OS/Rôle} & \textbf{Composants} & \textbf{Notes} \\
+\hline
+Windows VM & Cible & Agent Wazuh, Agent Caldera, Sysmon & Cible de détection Windows principale \\
+\hline
+Ubuntu VM & Cible & Agent Wazuh, Agent Caldera & Cible de détection Linux principale \\
+\hline
+Kali VM & Nœud d'exécution & Nmap, Nuclei, Nettacker & Nœud attaquant et reconnaissance externe \\
+\hline
+Wazuh Server & Plateforme de détection & Manager, Indexer, Dashboard & Stockage et exposition des alertes \\
+\hline
+Caldera Server & Émulation adversariale & Core Caldera, agents & Exécution des abilities et opérations \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{infrastructure_lab}
+\caption{Infrastructure du laboratoire de test}
+\label{fig:infrastructure_lab}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{diagramme_deploiement}
+\caption{Diagramme de déploiement de la plateforme}
+\label{fig:diagramme_deploiement}
+\end{figure}
+
+\subsection{Règle architecturale importante}
+
+Même lorsque le backend FastAPI s'exécute sur un nœud Ubuntu ou un autre nœud de contrôle, les opérations de reconnaissance et de sondage externes sont toujours exécutées depuis Kali Linux via SSH. Cette règle préserve la séparation attaquant-cible et simule un scénario d'attaque réaliste où le nœud d'attaque est distinct du plan de contrôle.
+
+\section{Modèle de données}
+
+\subsection{Schéma de la base de données}
+
+Le modèle de données a été conçu pour supporter la traçabilité complète du cycle Purple Team. Il comprend sept entités principales interconnectées.
+
+L'entité \textbf{Target} représente une machine cible dans le laboratoire. Elle stocke les métadonnées de la machine (nom, adresse IP, plateforme), les identifiants d'intégration (nom d'agent Wazuh, PAW Caldera) et les capacités techniques (features JSON : wazuh\_agent, caldera\_agent, powershell, sysmon, etc.).
+
+L'entité \textbf{Scenario} représente un scénario d'attaque prédéfini. Chaque scénario est identifié par un code unique et est associé à une technique ATT\&CK, une tactique, une plateforme et un type d'exécuteur. Les prérequis techniques, le payload d'exécution et les critères de détection attendus sont stockés en JSON.
+
+L'entité \textbf{Rule} représente une règle de détection Wazuh. Elle contient l'identifiant de la règle Wazuh, son titre, sa description, ses groupes, son niveau de sévérité, sa plateforme, la technique ATT\&CK associée et son statut de testabilité (automatable, partially\_automatable, not\_automatable).
+
+L'entité \textbf{Run} représente l'exécution d'un test individuel. Elle enregistre le mode (scenario ou rule), les références au scénario ou à la règle source, la cible, les timestamps de début et de fin, le statut final (PENDING, RUNNING, DETECTED, PARTIAL, MISSED, EXECUTION\_FAILED, ENV\_NOT\_COMPATIBLE, REJECTED\_BY\_SAFETY\_FILTER, NOT\_TESTABLE\_AUTOMATICALLY), le délai de détection, le journal d'exécution et les notes.
+
+L'entité \textbf{ObservedAlert} capture les alertes Wazuh observées pendant la fenêtre de validation d'un run. Elle stocke l'identifiant de la règle Wazuh qui a déclenché l'alerte, le niveau de la règle, les groupes, le timestamp de l'alerte et le JSON brut.
+
+L'entité \textbf{GeneratedTest} enregistre les payloads générés par l'IA pour le mode règle. Elle référence la règle source et la cible, stocke le prompt de génération, le payload JSON généré, le statut de révision de sécurité et le modèle LLM utilisé.
+
+Les entités \textbf{RuleKPI} et \textbf{TechniqueKPI} agrègent les statistiques de performance par règle et par technique respectivement, incluant le nombre total de runs, les runs détectés, partiels et manqués, le délai moyen de détection et le score de bruit.
+
+\subsection{Diagramme entité-relation simplifié}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{diagramme_er}
+\caption{Diagramme entité-relation de la base de données}
+\label{fig:er_diagram}
+\end{figure}
+
+\section{Contrats d'API REST}
+
+\subsection{Organisation des routes}
+
+Le backend expose une API REST organisée en modules fonctionnels. Chaque module est implémenté comme un routeur FastAPI avec un préfixe et des tags dédiés. Le tableau~\ref{tab:api_routes} résume les principaux endpoints.
+
+\begin{table}[H]
+\centering
+\caption{Principaux endpoints de l'API REST}
+\label{tab:api_routes}
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\textbf{Méthode} & \textbf{Endpoint} & \textbf{Description} \\
+\hline
+GET/POST/PUT & /api/targets & CRUD des cibles \\
+\hline
+GET & /api/targets/readiness & Vérification de la disponibilité des cibles \\
+\hline
+GET/POST/PUT & /api/scenarios & CRUD des scénarios d'attaque \\
+\hline
+GET/POST/PUT & /api/rules & CRUD des règles de détection \\
+\hline
+POST & /api/runs/scenario/\{id\}/target/\{id\} & Lancement d'un test en mode scénario \\
+\hline
+POST & /api/runs/rule/\{id\}/target/\{id\} & Lancement d'un test en mode règle \\
+\hline
+GET & /api/runs & Historique des tests \\
+\hline
+POST & /api/campaigns & Création de campagne \\
+\hline
+POST & /api/campaigns/\{id\}/run & Exécution d'une campagne \\
+\hline
+GET & /api/kpis/overview & Vue d'ensemble des KPI \\
+\hline
+GET & /api/kpis/rules & KPI par règle \\
+\hline
+GET & /api/kpis/techniques & KPI par technique ATT\&CK \\
+\hline
+POST & /api/ai/decide & Décision IA de la prochaine action \\
+\hline
+POST & /api/ai/generate-rule-test & Génération de payload par IA \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Architecture du module d'IA}
+
+\subsection{Moteur de décision hybride}
+
+Le module d'IA implémente une architecture hybride combinant un moteur de décision déterministe et un orchestrateur interactif basé sur le LLM Claude.
+
+Le \textbf{moteur déterministe} (decision\_engine.py) est utilisé pour la sélection automatisée des prochaines actions. Il évalue chaque combinaison (scénario/règle, cible) en attribuant un score composite basé sur les critères suivants : priorité scénario-first (+35 points de base pour les scénarios, +15 pour les règles), couverture de la technique associée (bonus pour les techniques non testées ou faiblement détectées), historique récent (pénalité pour les actions déjà exécutées récemment), compatibilité cible-scénario (vérification de la plateforme et des features requises), et disponibilité du chemin d'exécution (bonus si l'agent Caldera ou l'agent Wazuh est disponible).
+
+L'\textbf{orchestrateur interactif} (orchestrator.py) utilise l'API tool-use de Claude pour permettre une interaction en temps réel via WebSocket. L'opérateur pose des questions ou donne des instructions en langage naturel, et Claude répond en invoquant les outils d'intégration disponibles : caldera\_list\_agents, caldera\_list\_abilities, caldera\_run\_ability, caldera\_create\_ability, caldera\_delete\_ability, kali\_execute, wazuh\_search\_alerts, et les health checks.
+
+\subsection{Pipeline de génération de payloads}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{architecture_ai_module}
+\caption{Architecture du module d'Intelligence Artificielle}
+\label{fig:architecture_ai_module}
+\end{figure}
+
+Le pipeline de génération de payloads pour le mode règle suit les étapes suivantes :
+
+\begin{enumerate}[label=\textbf{Étape \arabic* :}]
+  \item \textbf{Classification de testabilité} : le classifieur (classify\_rule\_testability) demande au LLM d'évaluer si la règle est automatiquement testable et avec quel niveau de confiance.
+  \item \textbf{Génération du payload} : le générateur (generate\_rule\_test) construit un prompt structuré incluant les détails de la règle, les métadonnées de la cible et les contraintes de sécurité, puis parse la réponse JSON du LLM.
+  \item \textbf{Validation de sécurité} : le safety validator applique la deny-list de patterns interdits sur la commande générée. Si un pattern dangereux est détecté, le payload est rejeté et le run est marqué REJECTED\_BY\_SAFETY\_FILTER.
+  \item \textbf{Exécution} : si validé, le payload est exécuté via l'adaptateur approprié (Caldera ability temporaire ou commande Kali SSH).
+  \item \textbf{Variation en cas d'échec} : si la première tentative ne déclenche pas d'alerte Wazuh, le module de retry (generate\_retry\_variation) demande au LLM de proposer une variante du payload.
+\end{enumerate}
+
+\section{Flux de données}
+
+\subsection{Flux d'un test en mode scénario}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{diagramme_sequence_scenario}
+\caption{Diagramme de séquence -- Mode scénario}
+\label{fig:diagramme_sequence_scenario}
+\end{figure}
+
+Le flux complet d'un test en mode scénario suit la séquence suivante. L'opérateur (ou le moteur de décision) sélectionne un scénario et une cible via l'API. Le service de run vérifie la compatibilité de la cible avec les prérequis du scénario. Si compatible, le run est créé avec le statut PENDING puis passe à RUNNING. L'adaptateur d'exécution correspondant (Caldera ou Kali) exécute le payload du scénario. Après exécution, une fenêtre de validation est ouverte (par défaut 30 secondes). Le client Wazuh interroge l'indexeur OpenSearch pour rechercher les alertes de l'agent cible dans la fenêtre temporelle. Les alertes observées sont comparées aux critères de détection attendus du scénario (rule IDs, groupes, nombre minimum d'alertes). Le statut du run est mis à jour (DETECTED, PARTIAL ou MISSED) et les KPI sont recalculés.
+
+\subsection{Flux d'un test en mode règle}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{diagramme_sequence_rule}
+\caption{Diagramme de séquence -- Mode règle (avec génération IA)}
+\label{fig:diagramme_sequence_rule}
+\end{figure}
+
+Le flux en mode règle ajoute les étapes de génération par IA. Le module d'IA est invoqué pour générer un payload de test. Le payload passe par le safety validator. Si rejeté, le run est marqué REJECTED\_BY\_SAFETY\_FILTER. Si validé, l'exécution suit le même chemin que le mode scénario, avec en plus la persistance du payload généré dans la table generated\_tests pour audit et revue.
+
+\section{Conclusion}
+
+Ce chapitre a présenté l'architecture complète de la plateforme Purple Team, depuis la vision globale jusqu'aux flux de données détaillés. L'architecture modulaire adoptée permet une séparation claire des responsabilités entre l'orchestration, l'exécution, la détection et l'analyse, tout en maintenant une traçabilité complète de chaque opération. Le chapitre suivant détaille l'implémentation technique de chaque composant.

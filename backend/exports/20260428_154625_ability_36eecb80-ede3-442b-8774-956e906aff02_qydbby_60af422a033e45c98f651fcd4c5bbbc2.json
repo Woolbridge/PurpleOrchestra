@@ -1,0 +1,214 @@
+{
+  "alerts": [],
+  "job": {
+    "created_at": "2026-04-28T15:46:25Z",
+    "error": "",
+    "id": "60af422a033e45c98f651fcd4c5bbbc2",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 0 mapped detection(s) in the monitoring timeframe.",
+    "title": "36eecb80-ede3-442b-8774-956e906aff02",
+    "updated_at": "2026-04-28T15:51:35Z"
+  },
+  "launch_config": {
+    "ability_id": "36eecb80-ede3-442b-8774-956e906aff02",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "qydbby",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [
+      "19150",
+      "19151",
+      "19152",
+      "19153",
+      "91838",
+      "91839"
+    ],
+    "source": "basic",
+    "tactic": "defense-evasion",
+    "technique_id": "",
+    "watch_mode": "mapped",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "CALDERA submitted ability 36eecb80-ede3-442b-8774-956e906aff02.",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Monitoring from 2026-04-28T15:46:25Z to 2026-04-28T15:51:25Z with a 10s refresh cadence.",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-04-28T15:46:25Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:46:25Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-04-28T15:46:35Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:46:35Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-04-28T15:46:45Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:46:46Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-04-28T15:46:56Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:46:56Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-04-28T15:47:06Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:06Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-04-28T15:47:16Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:16Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-04-28T15:47:26Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:26Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-04-28T15:47:36Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:37Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-04-28T15:47:47Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:47Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-04-28T15:47:57Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:47:57Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-04-28T15:48:07Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:07Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-04-28T15:48:17Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:17Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-04-28T15:48:27Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:28Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-04-28T15:48:38Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:38Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-04-28T15:48:48Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:48Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-04-28T15:48:58Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:48:58Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-04-28T15:49:08Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:49:09Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-04-28T15:49:19Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:49:19Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-04-28T15:49:29Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:49:29Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-04-28T15:49:39Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:49:39Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-04-28T15:49:49Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:49:49Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-04-28T15:49:59Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:00Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-04-28T15:50:10Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:10Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-04-28T15:50:20Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:20Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-04-28T15:50:30Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:30Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-04-28T15:50:40Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:40Z"
+    },
+    {
+      "message": "Wazuh refresh #27 at 2026-04-28T15:50:50Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:50:51Z"
+    },
+    {
+      "message": "Wazuh refresh #28 at 2026-04-28T15:51:01Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:51:01Z"
+    },
+    {
+      "message": "Wazuh refresh #29 at 2026-04-28T15:51:11Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:51:11Z"
+    },
+    {
+      "message": "Wazuh refresh #30 at 2026-04-28T15:51:21Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:51:21Z"
+    },
+    {
+      "message": "Wazuh refresh #31 at 2026-04-28T15:51:25Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:51:31Z"
+    },
+    {
+      "message": "Wazuh refresh #32 at 2026-04-28T15:51:25Z: 0 new mapped detection(s), 0 total.",
+      "timestamp": "2026-04-28T15:51:35Z"
+    },
+    {
+      "message": "Completed. Collected 0 mapped detection(s) in the monitoring timeframe.",
+      "timestamp": "2026-04-28T15:51:35Z"
+    },
+    {
+      "message": "Detection summary: 0/6 expected rules triggered.",
+      "timestamp": "2026-04-28T15:51:35Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}
