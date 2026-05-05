@@ -48,7 +48,9 @@
       "Bash(git -C \"D:/PFE-FULL\" status --short)",
       "Bash(ssh -p 22 -o ConnectTimeout=5 ubuntu@51.210.44.54 echo ok)",
       "Bash(git show *)",
-      "Bash(python3 *)"
+      "Bash(python3 *)",
+      "Bash(git log *)",
+      "Bash(xargs grep *)"
     ]
   }
 }

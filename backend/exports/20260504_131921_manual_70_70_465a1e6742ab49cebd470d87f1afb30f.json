@@ -1,0 +1,87 @@
+{
+  "alerts": [],
+  "job": {
+    "created_at": "2026-05-04T13:19:21Z",
+    "error": "",
+    "id": "465a1e6742ab49cebd470d87f1afb30f",
+    "mode": "manual",
+    "state": "completed",
+    "summary": "Completed. Collected 0 alert(s) in the monitoring timeframe.",
+    "title": "70",
+    "updated_at": "2026-05-04T13:20:35Z"
+  },
+  "launch_config": {
+    "ability_id": "",
+    "adversary_id": "",
+    "agent_group": "",
+    "agent_paw": "",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "manual",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [],
+    "source": "basic",
+    "tactic": "",
+    "technique_id": "",
+    "watch_mode": "all",
+    "wazuh_agent_id": "70",
+    "wazuh_agent_name": "",
+    "window_seconds": 60
+  },
+  "logs": [
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-05-04T13:19:21Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-05-04T13:19:21Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-05-04T13:19:25Z"
+    },
+    {
+      "message": "Manual mode \u2014 skipping CALDERA launch, watching Wazuh only.",
+      "timestamp": "2026-05-04T13:19:25Z"
+    },
+    {
+      "message": "Monitoring from 2026-05-04T13:19:25Z to 2026-05-04T13:20:25Z with a 10s refresh cadence.",
+      "timestamp": "2026-05-04T13:19:25Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-05-04T13:19:25Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-04T13:19:29Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-05-04T13:19:39Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-04T13:19:44Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-05-04T13:19:54Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-04T13:19:58Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-05-04T13:20:08Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-04T13:20:12Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-05-04T13:20:22Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-04T13:20:27Z"
+    },
+    {
+      "message": "Completed. Collected 0 alert(s) in the monitoring timeframe.",
+      "timestamp": "2026-05-04T13:20:35Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}

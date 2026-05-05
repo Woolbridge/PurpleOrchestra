@@ -38,7 +38,7 @@ class WazuhClient:
             return self._jwt_token
         async with httpx.AsyncClient(verify=self._verify_ssl) as client:
             resp = await client.post(
-                f"{self._base_url}/security/user/authenticate",
+                f"{self._base_url}/api/security/user/authenticate",
                 auth=self._auth,
                 timeout=15.0,
             )

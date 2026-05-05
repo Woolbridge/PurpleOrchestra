@@ -119,8 +119,8 @@ set -euo pipefail
 APP_ROOT="__APP_ROOT__"
 BACKEND_ROOT="$APP_ROOT/backend"
 FRONTEND_STAGING="__FRONTEND_STAGING__"
-GUNICORN_PATTERN="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 -b 0.0.0.0:8002 app.main:app"
-GUNICORN_CMD="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 -b 0.0.0.0:8002 app.main:app"
+GUNICORN_PATTERN="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
+GUNICORN_CMD="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
 
 cd "$BACKEND_ROOT"
 source "$APP_ROOT/.venv/bin/activate"
