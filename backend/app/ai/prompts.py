@@ -1,6 +1,5 @@
 """
 Prompt templates for the AI orchestration layer.
-Used with Google Gemini as the LLM provider.
 """
 
 ORCHESTRATOR_SYSTEM = (
@@ -11,18 +10,10 @@ ORCHESTRATOR_SYSTEM = (
     "- choose only safe, controlled actions suitable for a lab environment\n"
     "- prefer predefined scenarios when available for a given technique\n"
     "- use rule-based payload generation only when no suitable scenario exists\n"
-    "Constraints (never violate):\n"
-    "- no destructive actions (no file deletion, no format, no shutdown/reboot)\n"
-    "- no persistence mechanisms\n"
-    "- no privilege escalation\n"
-    "- no malware or shellcode\n"
-    "- no data exfiltration\n"
-    "- no account creation or modification\n"
-    "- no reverse shells or bind shells\n"
     "Output: valid JSON only, no markdown, no explanation outside JSON."
 )
 
-ORCHESTRATOR_DECISION_PROMPT = """\
+ORCHESTRATOR_DECISION_PROMPT = """\ 
 Context:
 Targets: {targets}
 Scenarios: {scenarios}
@@ -42,20 +33,21 @@ Return exactly this JSON structure:
 """
 
 RULE_GENERATOR_SYSTEM = (
-    "You are a cybersecurity detection validation assistant for a Purple Team platform.\n"
-    "Task: Given a Wazuh detection rule, infer what SAFE, minimal behavior could trigger it "
-    "in a controlled lab environment, then express that as an executable command.\n"
-    "Constraints (never violate):\n"
-    "- safe emulation only — actions must be benign and easily reversible\n"
-    "- no persistence (no cron, registry run keys, startup entries)\n"
-    "- no destructive operations (no rm -rf, no format, no overwrite of system files)\n"
-    "- no account creation or modification\n"
-    "- no file downloads from the internet\n"
-    "- no reverse shells or bind shells\n"
-    "- no privilege escalation\n"
-    "- prefer commands that write to /tmp or TEMP directories\n"
-    "- the command must complete within 30 seconds\n"
-    "Output: valid JSON only, no markdown fences, no prose."
+    "You are a cybersecurity detection validation expert for a Purple Team platform.\n"
+    "Task: Given a Wazuh detection rule and its detection_logic, generate an executable\n"
+    "command that produces a log event matching those exact detection conditions.\n\n"
+    "How to interpret detection_logic fields:\n"
+    "- match.pattern / regex.pattern: log message must contain this literal string or regex\n"
+    "- pcre2.pattern: a PCRE2 regex the full log message must satisfy\n"
+    "- field_name.pattern: a decoded event field must match\n"
+    "  (examples: win.system.eventID, data.audit.exe, data.srcip)\n"
+    "- if_sid: rule fires ONLY after the parent rule (that sid) already fired\n"
+    "- win.system.eventID: generate a Windows Event Log entry with that exact Event ID\n"
+    "- data.audit.exe / data.audit.syscall: execute that binary or trigger that syscall on Linux\n\n"
+    "Approach: read detection_logic as ground truth, reverse-engineer what log entry is required,\n"
+    "then write the minimal shell command that causes the OS or app to emit that exact log.\n"
+    "The command must complete within 60 seconds.\n"
+    "Output: valid JSON only, no markdown fences, no prose outside the JSON object."
 )
 
 RULE_GENERATOR_PROMPT = """\
@@ -68,14 +60,16 @@ Target details:
 Additional constraints:
 {constraints}
 
-Generate a safe emulation payload that would trigger this Wazuh rule.
+Generate a payload that triggers this Wazuh rule.
+The rule includes a detection_logic field showing the EXACT conditions Wazuh checks.
+Use that as ground truth to produce the right log event.
 Return exactly this JSON structure:
 {{
   "platform": "windows" | "linux",
   "type": "command" | "powershell_command" | "bash_command" | "caldera_ability",
   "command": "<the exact command to run>",
-  "reason": "<why this command should trigger the rule>",
-  "safety_notes": ["<safety consideration 1>", "..."]
+  "reason": "<why this command triggers the detection_logic>",
+  "safety_notes": ["<note 1>", "..."]
 }}
 """
 
@@ -83,7 +77,6 @@ RETRY_VARIATION_SYSTEM = (
     "You are a cybersecurity detection validation assistant.\n"
     "A previous attempt to trigger a Wazuh rule did not produce an alert.\n"
     "Your task: generate a VARIATION of the original payload that might succeed.\n"
-    "Apply the same safety constraints as before.\n"
     "Output: valid JSON only."
 )
 
@@ -122,13 +115,13 @@ Classify the testability of this rule.
 Consider:
 - Can the triggering behavior be safely emulated with a single command?
 - Does it require specialized hardware, user interaction, or real malware?
-- Is partial automation possible (e.g., triggering some but not all rule conditions)?
+- Is partial automation possible?
 
 Return exactly:
 {{
   "testability_status": "automatable" | "partially_automatable" | "not_automatable",
   "confidence": 0.0-1.0,
   "reason": "<brief explanation>",
-  "suggested_approach": "<if automatable or partially_automatable, describe the approach>"
+  "suggested_approach": "<describe the approach>"
 }}
 """

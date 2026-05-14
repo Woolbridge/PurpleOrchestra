@@ -1,0 +1,203 @@
+{
+  "alerts": [],
+  "job": {
+    "created_at": "2026-05-12T08:07:04Z",
+    "error": "",
+    "id": "3104b99fc4c542b9b9eb5b5134f8716d",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 0 alert(s) in the monitoring timeframe.",
+    "title": "2cef8bdaa82b0487e8e8456867a9decf",
+    "updated_at": "2026-05-12T08:12:15Z"
+  },
+  "launch_config": {
+    "ability_id": "2cef8bdaa82b0487e8e8456867a9decf",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "rvevzt",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [
+      "65060",
+      "65061"
+    ],
+    "run_ids": {},
+    "source": "basic",
+    "tactic": "defense-evasion",
+    "technique_id": "",
+    "watch_mode": "all",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-05-12T08:07:04Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-05-12T08:07:04Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-05-12T08:07:04Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-05-12T08:07:05Z"
+    },
+    {
+      "message": "CALDERA submitted ability 2cef8bdaa82b0487e8e8456867a9decf.",
+      "timestamp": "2026-05-12T08:07:05Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-05-12T08:07:05Z"
+    },
+    {
+      "message": "Monitoring from 2026-05-12T08:07:05Z to 2026-05-12T08:12:05Z with a 10s refresh cadence.",
+      "timestamp": "2026-05-12T08:07:05Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-05-12T08:07:05Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:05Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-05-12T08:07:15Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:15Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-05-12T08:07:25Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:25Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-05-12T08:07:35Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:36Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-05-12T08:07:46Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:46Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-05-12T08:07:56Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:07:56Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-05-12T08:08:06Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:06Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-05-12T08:08:16Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:16Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-05-12T08:08:26Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:27Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-05-12T08:08:37Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:37Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-05-12T08:08:47Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:47Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-05-12T08:08:57Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:08:57Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-05-12T08:09:07Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:08Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-05-12T08:09:18Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:18Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-05-12T08:09:28Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:28Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-05-12T08:09:38Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:38Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-05-12T08:09:48Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:49Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-05-12T08:09:59Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:09:59Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-05-12T08:10:09Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:10:09Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-05-12T08:10:19Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:10:20Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-05-12T08:10:30Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:10:30Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-05-12T08:10:40Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:10:40Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-05-12T08:10:50Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:10:50Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-05-12T08:11:00Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:01Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-05-12T08:11:11Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:12Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-05-12T08:11:22Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:22Z"
+    },
+    {
+      "message": "Wazuh refresh #27 at 2026-05-12T08:11:32Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:32Z"
+    },
+    {
+      "message": "Wazuh refresh #28 at 2026-05-12T08:11:42Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:43Z"
+    },
+    {
+      "message": "Wazuh refresh #29 at 2026-05-12T08:11:53Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:11:53Z"
+    },
+    {
+      "message": "Wazuh refresh #30 at 2026-05-12T08:12:03Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:12:03Z"
+    },
+    {
+      "message": "Wazuh refresh #31 at 2026-05-12T08:12:05Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-12T08:12:13Z"
+    },
+    {
+      "message": "Completed. Collected 0 alert(s) in the monitoring timeframe.",
+      "timestamp": "2026-05-12T08:12:15Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}

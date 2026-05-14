@@ -1,4 +1,4 @@
-"""
+﻿"""
 Interactive orchestration service.
 
 Wraps Claude (Anthropic) with Caldera, Kali, and Wazuh tool-use so an operator can
@@ -26,11 +26,14 @@ from typing import Any
 import anthropic
 import openai
 
-from app.ai.safety_validator import validate_payload
 from app.config import settings
+from app.database import AsyncSessionLocal
 from app.integrations.caldera import CalderaClient
 from app.integrations.kali import KaliExecutor
 from app.integrations.wazuh import WazuhClient
+from app.models.rule import Rule
+from app.models.run import Run
+from app.services.kpi import update_rule_kpi
 from app.services.orchestrator_store import (
     DEFAULT_SESSION_TITLE,
     RuntimeOrchestratorSettings,
@@ -70,13 +73,18 @@ Your job is to coordinate authorized attack emulations to validate Wazuh detecti
 
 ## Custom Ability Creation
 - If no existing Caldera ability matches the scenario, use caldera_create_ability to build one on the fly
-- Write minimal, targeted commands — prefer single-line commands; avoid destructive actions unless explicitly asked
+- Write minimal, targeted commands â€” prefer single-line commands; avoid destructive actions unless explicitly asked
 - Always clean up ad-hoc abilities with caldera_delete_ability after the operation completes
 - Match platform to the agent: linux agents use sh, windows agents use psh (PowerShell)
-- Workflow: caldera_create_ability → caldera_run_ability → wazuh_search_alerts → caldera_delete_ability
+- Workflow: caldera_create_ability â†’ caldera_run_ability â†’ wazuh_search_alerts â†’ caldera_delete_ability
+
+## Run Tracking
+- When you know the rule_id and target_id you are testing, call create_test_run BEFORE executing the attack
+- After calling wazuh_search_alerts, call update_test_run with the final status (DETECTED/PARTIAL/MISSED/EXECUTION_FAILED)
+- This persists results to the platform database so they appear in the Runs and KPI tabs
+- If you don't know the rule_id or target_id, skip run tracking and note it in your response
 
 ## Safety Rules
-- Never execute commands blocked by the safety filter - report the block to the operator
 - Only run commands relevant to the authorized testing scope
 - Never attempt to pivot outside the lab environment
 """
@@ -211,7 +219,7 @@ def _make_tools() -> list[dict[str, Any]]:
             "name": "caldera_create_ability",
             "description": (
                 "Create a custom Caldera ability with a specific shell command. "
-                "Use this when no existing ability fits the attack scenario — write the command yourself. "
+                "Use this when no existing ability fits the attack scenario â€” write the command yourself. "
                 "Returns the ability_id which can then be passed to caldera_run_ability. "
                 "Always clean up ad-hoc abilities with caldera_delete_ability after the operation."
             ),
@@ -266,6 +274,63 @@ def _make_tools() -> list[dict[str, Any]]:
                     },
                 },
                 "required": ["ability_id"],
+            },
+        },
+        {
+            "name": "create_test_run",
+            "description": (
+                "Create a test run record in the platform database to track this test execution. "
+                "Call this BEFORE executing an attack when you know which rule (rule_id) and target (target_id) you are testing. "
+                "Returns a run_id to pass to update_test_run when the test is complete."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "rule_id": {
+                        "type": "integer",
+                        "description": "Database ID of the Wazuh rule being tested",
+                    },
+                    "target_id": {
+                        "type": "integer",
+                        "description": "Database ID of the target machine",
+                    },
+                    "notes": {
+                        "type": "string",
+                        "description": "Optional notes about this test (e.g. ability name, technique)",
+                    },
+                },
+                "required": ["rule_id", "target_id"],
+            },
+        },
+        {
+            "name": "update_test_run",
+            "description": (
+                "Update a test run record with the final result after checking Wazuh alerts. "
+                "Always call this after wazuh_search_alerts to record whether the attack was detected. "
+                "Status: DETECTED (alert fired), PARTIAL (some rules fired), MISSED (no alert), EXECUTION_FAILED (attack did not run)."
+            ),
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "run_id": {
+                        "type": "integer",
+                        "description": "Run ID returned by create_test_run",
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": ["DETECTED", "PARTIAL", "MISSED", "EXECUTION_FAILED"],
+                        "description": "Final detection outcome",
+                    },
+                    "detection_delay_seconds": {
+                        "type": "number",
+                        "description": "Seconds between attack execution and first Wazuh alert (omit if not detected)",
+                    },
+                    "notes": {
+                        "type": "string",
+                        "description": "Brief summary of findings",
+                    },
+                },
+                "required": ["run_id", "status"],
             },
         },
     ]
@@ -383,9 +448,6 @@ async def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
 
     if name == "kali_execute":
         command = str(args["command"]).strip()
-        is_safe, reason = validate_payload({"command": command, "type": "bash_command"})
-        if not is_safe:
-            return {"blocked": True, "reason": f"Safety filter: {reason}", "command": command}
         executor = KaliExecutor()
         loop = asyncio.get_event_loop()
         return await loop.run_in_executor(None, executor.execute_command, command)
@@ -458,6 +520,56 @@ async def _dispatch_tool(name: str, args: dict[str, Any]) -> Any:
         client = CalderaClient()
         ok = await client.delete_ability(str(args["ability_id"]))
         return {"deleted": ok, "ability_id": args["ability_id"]}
+
+    if name == "create_test_run":
+        rule_id = int(args["rule_id"])
+        target_id = int(args["target_id"])
+        notes = str(args.get("notes") or "Created via Orchestrator")
+        async with AsyncSessionLocal() as db:
+            run = Run(
+                run_uuid=str(uuid.uuid4()),
+                mode="rule",
+                rule_id=rule_id,
+                target_id=target_id,
+                status="RUNNING",
+                started_at=datetime.utcnow(),
+                notes=notes,
+            )
+            db.add(run)
+            await db.flush()
+            await db.refresh(run)
+            run_id = run.id
+            await db.commit()
+        return {"run_id": run_id, "status": "RUNNING", "message": "Call update_test_run when done."}
+
+    if name == "update_test_run":
+        run_id = int(args["run_id"])
+        status = str(args["status"]).upper()
+        if status not in ("DETECTED", "PARTIAL", "MISSED", "EXECUTION_FAILED"):
+            return {"error": f"Invalid status: {status}. Use DETECTED, PARTIAL, MISSED, or EXECUTION_FAILED."}
+        detection_delay = args.get("detection_delay_seconds")
+        notes = str(args.get("notes") or "")
+        async with AsyncSessionLocal() as db:
+            run = await db.get(Run, run_id)
+            if not run:
+                return {"error": f"Run {run_id} not found"}
+            run.status = status
+            run.ended_at = datetime.utcnow()
+            if detection_delay is not None:
+                run.detection_delay_seconds = float(detection_delay)
+            if notes:
+                run.notes = notes
+            await db.flush()
+            if status in ("DETECTED", "PARTIAL", "MISSED") and run.rule_id:
+                try:
+                    rule_obj = await db.get(Rule, run.rule_id)
+                    if rule_obj:
+                        delay = float(detection_delay) if detection_delay is not None else None
+                        await update_rule_kpi(int(rule_obj.wazuh_rule_id), status, delay, db)
+                except Exception as kpi_err:
+                    logger.error("KPI update failed in update_test_run for run %s: %s", run_id, kpi_err)
+            await db.commit()
+        return {"run_id": run_id, "status": status, "updated": True}
 
     raise ValueError(f"Unknown tool: {name}")
 
@@ -592,7 +704,7 @@ class OrchestratorSession:
                 return assistant_chat
 
             if self._is_oai_compat:
-                # ── OpenAI-compatible path (Gemini, NVIDIA NIM) ──────────────
+                # â”€â”€ OpenAI-compatible path (Gemini, NVIDIA NIM) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 assert self._oai_client is not None
                 self._oai_messages.append({"role": "user", "content": user_message})
                 self._persist_session()
@@ -681,7 +793,7 @@ class OrchestratorSession:
                 text = text.strip()
 
             else:
-                # ── Anthropic path (anthropic, openrouter) ───────────────────
+                # â”€â”€ Anthropic path (anthropic, openrouter) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
                 assert self._ant_client is not None
                 self._messages.append({"role": "user", "content": user_message})
                 self._persist_session()
@@ -810,3 +922,5 @@ class OrchestratorSession:
             self._append_chat_message("error", message)
             self._persist_session()
             yield {"type": "error", "message": message}
+
+

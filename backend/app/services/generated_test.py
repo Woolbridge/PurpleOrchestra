@@ -66,6 +66,7 @@ def _serialize_generated_test(
     test: GeneratedTest,
     *,
     rule_title: str | None = None,
+    wazuh_rule_id: str | None = None,
     target_name: str | None = None,
 ) -> dict[str, Any]:
     payload = test.generated_payload_json or {}
@@ -83,6 +84,7 @@ def _serialize_generated_test(
         "reviewed_at": reviewed_at,
         "created_at": test.created_at,
         "rule_title": rule_title,
+        "wazuh_rule_id": wazuh_rule_id,
         "target_name": target_name,
     }
 
@@ -116,7 +118,7 @@ async def list_generated_tests(
     status: str | None = None,
 ) -> list[dict[str, Any]]:
     stmt = (
-        select(GeneratedTest, Rule.title, Target.name)
+        select(GeneratedTest, Rule.title, Rule.wazuh_rule_id, Target.name)
         .outerjoin(Rule, Rule.id == GeneratedTest.rule_id)
         .outerjoin(Target, Target.id == GeneratedTest.target_id)
         .order_by(GeneratedTest.created_at.desc(), GeneratedTest.id.desc())
@@ -127,8 +129,8 @@ async def list_generated_tests(
     result = await db.execute(stmt)
     rows = result.all()
     return [
-        _serialize_generated_test(test, rule_title=rule_title, target_name=target_name)
-        for test, rule_title, target_name in rows
+        _serialize_generated_test(test, rule_title=rule_title, wazuh_rule_id=wazuh_rule_id, target_name=target_name)
+        for test, rule_title, wazuh_rule_id, target_name in rows
     ]
 
 
@@ -137,7 +139,7 @@ async def get_generated_test_by_id(
     db: AsyncSession,
 ) -> dict[str, Any] | None:
     stmt = (
-        select(GeneratedTest, Rule.title, Target.name)
+        select(GeneratedTest, Rule.title, Rule.wazuh_rule_id, Target.name)
         .outerjoin(Rule, Rule.id == GeneratedTest.rule_id)
         .outerjoin(Target, Target.id == GeneratedTest.target_id)
         .where(GeneratedTest.id == generated_test_id)
@@ -147,8 +149,8 @@ async def get_generated_test_by_id(
     if not row:
         return None
 
-    test, rule_title, target_name = row
-    return _serialize_generated_test(test, rule_title=rule_title, target_name=target_name)
+    test, rule_title, wazuh_rule_id, target_name = row
+    return _serialize_generated_test(test, rule_title=rule_title, wazuh_rule_id=wazuh_rule_id, target_name=target_name)
 
 
 async def update_generated_test_status(

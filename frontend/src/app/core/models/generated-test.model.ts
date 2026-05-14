@@ -11,5 +11,6 @@ export interface GeneratedTest {
   reviewed_at: string | null;
   created_at: string;
   rule_title?: string | null;
+  wazuh_rule_id?: string | null;
   target_name?: string | null;
 }

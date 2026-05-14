@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.models.rule import Rule
 from app.schemas.run import RunRead
 from app.services import run as run_service
 
@@ -63,9 +65,27 @@ async def run_rule(
     return run
 
 
+async def _enrich_run(run, db: AsyncSession) -> None:
+    """Set wazuh_rule_id instance attr so RunRead can serialize it."""
+    if run.rule_id:
+        rule_obj = (await db.execute(select(Rule).where(Rule.id == run.rule_id))).scalar_one_or_none()
+        run.wazuh_rule_id = rule_obj.wazuh_rule_id if rule_obj else None
+    else:
+        run.wazuh_rule_id = None
+
+
 @router.get("", response_model=list[RunRead])
 async def list_runs(db: AsyncSession = Depends(get_db)):
-    return await run_service.get_all_runs(db)
+    runs = await run_service.get_all_runs(db)
+    # Batch-fetch rule wazuh_rule_ids
+    rule_ids = {r.rule_id for r in runs if r.rule_id}
+    rule_map: dict[int, str] = {}
+    if rule_ids:
+        rows = await db.execute(select(Rule.id, Rule.wazuh_rule_id).where(Rule.id.in_(rule_ids)))
+        rule_map = {row.id: row.wazuh_rule_id for row in rows}
+    for run in runs:
+        run.wazuh_rule_id = rule_map.get(run.rule_id) if run.rule_id else None
+    return runs
 
 
 @router.get("/{run_id}", response_model=RunRead)
@@ -78,4 +98,5 @@ async def get_run(run_id: str, db: AsyncSession = Depends(get_db)):
         run = await run_service.get_run_by_uuid(run_id, db)
     if not run:
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+    await _enrich_run(run, db)
     return run

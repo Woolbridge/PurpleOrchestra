@@ -1,4 +1,4 @@
-"""
+﻿"""
 Parse and validate JSON responses from the LLM.
 Raises ValueError on malformed or missing required fields.
 """
@@ -7,22 +7,55 @@ import re
 from typing import Any
 
 
+def _find_outermost_json(text: str) -> str:
+    """Find the first complete JSON object/array via brace counting."""
+    for open_ch, close_ch in [('{', '}'), ('[', ']')]:
+        start = text.find(open_ch)
+        if start == -1:
+            continue
+        depth = 0
+        in_string = False
+        escape = False
+        for i, ch in enumerate(text[start:], start):
+            if escape:
+                escape = False
+                continue
+            if ch == '\\' and in_string:
+                escape = True
+                continue
+            if ch == '"':
+                in_string = not in_string
+                continue
+            if not in_string:
+                if ch == open_ch:
+                    depth += 1
+                elif ch == close_ch:
+                    depth -= 1
+                    if depth == 0:
+                        return text[start:i + 1]
+    return text
+
+
+def _repair_json(text: str) -> str:
+    """Fix common LLM JSON mistakes."""
+    # Remove trailing commas before } or ]
+    text = re.sub(r',\s*([}\]])', r'\1', text)
+    # Fix invalid JSON escape sequences like \. \$ \( \{ etc.
+    # Valid JSON escapes: \" \\ \/ \b \f \n \r \t \uXXXX
+    text = re.sub(r'(?<!\\)\\([^"\\/bfnrtu\n\r])', r'\1', text)
+    return text
+
+
 def extract_json_from_text(text: str) -> str:
     """
-    Extract a JSON object or array from a text that may contain
+    Extract a JSON object or array from text that may contain
     surrounding prose or markdown code fences.
     """
-    # Strip markdown fences if present
     fence_match = re.search(r"```(?:json)?\s*([\s\S]*?)```", text, re.IGNORECASE)
     if fence_match:
-        return fence_match.group(1).strip()
-
-    # Try to find the first { ... } or [ ... ] block
-    brace_match = re.search(r"(\{[\s\S]*\}|\[[\s\S]*\])", text)
-    if brace_match:
-        return brace_match.group(1).strip()
-
-    return text.strip()
+        candidate = fence_match.group(1).strip()
+        return _repair_json(_find_outermost_json(candidate))
+    return _repair_json(_find_outermost_json(text))
 
 
 def parse_llm_json(raw: str) -> Any:
@@ -32,7 +65,7 @@ def parse_llm_json(raw: str) -> Any:
     """
     cleaned = extract_json_from_text(raw)
     try:
-        return json.loads(cleaned)
+        return json.loads(cleaned, strict=False)
     except json.JSONDecodeError as exc:
         raise ValueError(
             f"LLM returned invalid JSON. Parser error: {exc}\nRaw text (first 500 chars): {raw[:500]}"
@@ -67,6 +100,8 @@ def parse_rule_generator(raw: str) -> dict:
         raise ValueError(f"Invalid command type: {data['type']!r}")
     if not isinstance(data.get("safety_notes"), list):
         data["safety_notes"] = []
+    # Normalize command: strip whitespace, collapse literal newlines to spaces
+    data["command"] = str(data["command"]).strip().replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
     return data
 
 

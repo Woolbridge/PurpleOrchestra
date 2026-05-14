@@ -5,7 +5,7 @@ import logging
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import select, func, Integer
+from sqlalchemy import select, func, Integer, String, cast, delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.kpi import RuleKPI, TechniqueKPI
@@ -13,6 +13,7 @@ from app.models.run import Run
 from app.models.rule import Rule
 from app.models.scenario import Scenario
 from app.models.campaign import Campaign
+from app.models.target import Target
 
 logger = logging.getLogger(__name__)
 
@@ -105,7 +106,7 @@ async def get_all_rule_kpis(db: AsyncSession) -> list[dict[str, Any]]:
     """Return all rule KPIs enriched with detection_rate."""
     result = await db.execute(
         select(RuleKPI, Rule.title, Rule.wazuh_rule_id)
-        .outerjoin(Rule, Rule.id == RuleKPI.rule_id)
+        .outerjoin(Rule, Rule.wazuh_rule_id == cast(RuleKPI.rule_id, String))
         .order_by(RuleKPI.rule_id)
     )
     rows = result.all()
@@ -287,3 +288,52 @@ async def get_overview_kpis(db: AsyncSession) -> dict[str, Any]:
         "recent_runs": recent_runs,
         "weakest_rules": weakest_rules[:6],
     }
+
+
+async def get_db_state(db: AsyncSession) -> dict[str, Any]:
+    """Return row counts for key tables — used by the diagnostic endpoint."""
+    target_count = (await db.execute(select(func.count(Target.id)))).scalar() or 0
+    rule_count = (await db.execute(select(func.count(Rule.id)))).scalar() or 0
+    run_total = (await db.execute(select(func.count(Run.id)))).scalar() or 0
+    run_status_rows = await db.execute(
+        select(Run.status, func.count(Run.id).label("cnt")).group_by(Run.status)
+    )
+    run_by_status = {row.status: int(row.cnt) for row in run_status_rows}
+    rule_kpi_count = (await db.execute(select(func.count(RuleKPI.id)))).scalar() or 0
+    tech_kpi_count = (await db.execute(select(func.count(TechniqueKPI.id)))).scalar() or 0
+    return {
+        "targets": int(target_count),
+        "rules": int(rule_count),
+        "runs": {"total": int(run_total), **{k: int(v) for k, v in run_by_status.items()}},
+        "rule_kpis": int(rule_kpi_count),
+        "technique_kpis": int(tech_kpi_count),
+    }
+
+
+async def recompute_kpis(db: AsyncSession) -> dict[str, Any]:
+    """Wipe and rebuild RuleKPI + TechniqueKPI from all completed Run records."""
+    await db.execute(delete(RuleKPI))
+    await db.execute(delete(TechniqueKPI))
+    completed = {"DETECTED", "PARTIAL", "MISSED"}
+    runs_result = await db.execute(
+        select(Run, Rule.wazuh_rule_id, Rule.mapped_technique)
+        .join(Rule, Rule.id == Run.rule_id, isouter=True)
+        .where(Run.status.in_(completed), Run.rule_id.is_not(None))
+    )
+    rule_count = 0
+    tech_count = 0
+    for run, wazuh_rid, mapped_technique in runs_result:
+        if wazuh_rid:
+            try:
+                await update_rule_kpi(int(wazuh_rid), run.status, run.detection_delay_seconds, db)
+                rule_count += 1
+            except Exception:
+                pass
+        if mapped_technique:
+            try:
+                await update_technique_kpi(mapped_technique, None, run.status, run.detection_delay_seconds, db)
+                tech_count += 1
+            except Exception:
+                pass
+    await db.commit()
+    return {"recomputed_rule_kpis": rule_count, "recomputed_technique_kpis": tech_count}

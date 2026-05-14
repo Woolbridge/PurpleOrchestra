@@ -44,3 +44,16 @@ async def update_rule(
     await db.flush()
     await db.refresh(rule)
     return rule
+
+
+async def update_rule_by_wazuh_id(
+    wazuh_rule_id: str, data: RuleUpdate, db: AsyncSession
+) -> Rule | None:
+    rule = await get_rule_by_wazuh_id(wazuh_rule_id, db)
+    if not rule:
+        return None
+    for key, value in data.model_dump(exclude_unset=True).items():
+        setattr(rule, key, value)
+    await db.flush()
+    await db.refresh(rule)
+    return rule

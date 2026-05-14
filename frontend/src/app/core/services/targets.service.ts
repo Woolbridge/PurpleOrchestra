@@ -11,6 +11,7 @@ interface TargetApiResponse {
   platform: string;
   wazuh_agent_name: string | null;
   caldera_paw: string | null;
+  revert_script?: string | null;
   features_json?: { features?: string[] } | string[] | Record<string, unknown> | null;
   is_active: boolean;
   last_seen: string | null;
@@ -46,6 +47,7 @@ export class TargetsService {
       platform: target.platform,
       wazuh_agent_name: target.wazuh_agent_name,
       caldera_paw: target.caldera_paw,
+      revert_script: target.revert_script ?? null,
       features: this.extractFeatures(target.features_json),
       is_active: target.is_active,
       last_seen: target.last_seen,
@@ -60,9 +62,14 @@ export class TargetsService {
       platform: target.platform,
       wazuh_agent_name: target.wazuh_agent_name,
       caldera_paw: target.caldera_paw,
+      revert_script: target.revert_script ?? null,
       features_json: { features: target.features ?? [] },
       is_active: target.is_active,
     };
+  }
+
+  revertSnapshot(id: number): Observable<{ ok: boolean; output: string }> {
+    return this.api.post(`/api/targets/${id}/revert`, {});
   }
 
   getAll(): Observable<Target[]> {

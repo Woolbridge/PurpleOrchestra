@@ -21,6 +21,9 @@ export class TargetsListComponent implements OnInit {
   searchTerm = '';
   loading = true;
   error = '';
+  revertingId: number | null = null;
+  revertError: string | null = null;
+  revertSuccess: string | null = null;
 
   ngOnInit(): void {
     this.targets$ = this.targetsService.getAll().pipe(
@@ -60,5 +63,23 @@ export class TargetsListComponent implements OnInit {
     if (score >= 0.8) return 'text-green-400';
     if (score >= 0.5) return 'text-amber-400';
     return 'text-red-400';
+  }
+
+  revertTarget(target: Target): void {
+    if (this.revertingId) return;
+    this.revertingId = target.id;
+    this.revertError = null;
+    this.revertSuccess = null;
+    this.targetsService.revertSnapshot(target.id).subscribe({
+      next: () => {
+        this.revertSuccess = `${target.name} reverted to snapshot.`;
+        this.revertingId = null;
+        setTimeout(() => { this.revertSuccess = null; }, 5000);
+      },
+      error: (e) => {
+        this.revertError = e?.error?.detail || `Revert failed for ${target.name}.`;
+        this.revertingId = null;
+      },
+    });
   }
 }

@@ -111,6 +111,19 @@
               {{ generateError }}
             </div>
 
+            <!-- AI Provider -->
+            <div class="mb-4 flex items-center justify-between rounded-lg bg-gray-700 px-3 py-2">
+              <div class="text-xs text-gray-300">
+                <span class="text-gray-500">Provider:</span>
+                {{ activeProviderLabel }}
+                <span class="mx-1 text-gray-600">·</span>
+                <span class="font-mono text-gray-400">{{ settingsSummary?.model || '—' }}</span>
+              </div>
+              <button (click)="openSettings()" class="text-gray-400 hover:text-white transition-colors" title="Change AI settings">
+                <span class="material-icons text-sm">settings</span>
+              </button>
+            </div>
+
             <ng-container *ngIf="targets$ | async as targets">
               <label class="block text-gray-400 text-sm mb-1.5">Select Target</label>
               <select
@@ -160,4 +173,73 @@
   <ng-template #notFoundTpl>
     <div class="text-center py-12 text-gray-500">Rule not found.</div>
   </ng-template>
+</div>
+
+<!-- AI Settings Modal -->
+<div *ngIf="showSettings" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
+  <div class="w-full max-w-lg rounded-2xl border border-gray-800 bg-gray-900 shadow-2xl">
+    <div class="flex items-center justify-between border-b border-gray-800 px-6 py-4">
+      <div>
+        <h2 class="text-base font-semibold text-white">AI Settings</h2>
+        <p class="text-xs text-gray-500">Shared with the Orchestrator tab.</p>
+      </div>
+      <button (click)="closeSettings()" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition-colors">
+        <span class="material-icons text-lg">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4 px-6 py-5">
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">Provider</span>
+        <select
+          [(ngModel)]="settingsForm.provider"
+          (ngModelChange)="onProviderChange()"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 focus:border-purple-600 focus:outline-none"
+        >
+          <option *ngFor="let opt of settingsSummary?.available_providers || []" [value]="opt.value">{{ opt.label }}</option>
+        </select>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">Model</span>
+        <select
+          *ngIf="modelsForCurrentProvider.length > 0; else modelText"
+          [(ngModel)]="settingsForm.model"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 focus:border-purple-600 focus:outline-none"
+        >
+          <option *ngFor="let m of modelsForCurrentProvider" [value]="m.value">{{ m.label }}</option>
+        </select>
+        <ng-template #modelText>
+          <input [(ngModel)]="settingsForm.model" type="text" placeholder="model-name"
+            class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none" />
+        </ng-template>
+      </label>
+
+      <label class="block">
+        <span class="mb-2 block text-sm font-medium text-gray-200">API Key</span>
+        <input [(ngModel)]="settingsForm.apiKey" type="password" placeholder="Leave blank to keep current key"
+          class="w-full rounded-xl border border-gray-700 bg-gray-950 px-3 py-2.5 text-sm text-gray-100 placeholder-gray-500 focus:border-purple-600 focus:outline-none" />
+      </label>
+
+      <div class="rounded-xl border border-gray-800 bg-gray-950/70 px-4 py-3 text-xs text-gray-400">
+        Current key: {{ settingsSummary?.masked_api_key || 'No key configured yet' }}
+      </div>
+
+      <div *ngIf="settingsError" class="rounded-xl border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-300">
+        {{ settingsError }}
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 border-t border-gray-800 px-6 py-4">
+      <button (click)="closeSettings()" [disabled]="isSavingSettings"
+        class="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:bg-gray-800 disabled:opacity-40 transition-colors">
+        Cancel
+      </button>
+      <button (click)="saveSettings()" [disabled]="isSavingSettings"
+        class="rounded-lg bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-600 disabled:opacity-40 transition-colors flex items-center gap-2">
+        <span *ngIf="isSavingSettings" class="material-icons text-sm animate-spin">refresh</span>
+        {{ isSavingSettings ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </div>
 </div>

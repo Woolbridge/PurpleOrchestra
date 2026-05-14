@@ -145,7 +145,7 @@
             <span class="material-icons text-sm">cancel</span>
             Reject
           </button>
-          <a [routerLink]="['/rules', test.rule_id]" class="text-purple-400 hover:text-purple-300 text-sm">
+          <a [routerLink]="['/rules', test.wazuh_rule_id ?? test.rule_id]" class="text-purple-400 hover:text-purple-300 text-sm">
             View Rule
           </a>
         </div>

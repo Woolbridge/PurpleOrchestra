@@ -15,6 +15,7 @@ class GeneratedTestRead(BaseModel):
     reviewed_at: datetime | None = None
     created_at: datetime
     rule_title: str | None = None
+    wazuh_rule_id: str | None = None
     target_name: str | None = None
 
 

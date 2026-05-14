@@ -22,6 +22,7 @@ import httpx
 from app.config import settings as app_settings
 from app.database import AsyncSessionLocal
 from app.integrations.wazuh import WazuhClient
+from app.models.run import Run
 from app.services import rule_mapper
 from app.services.kpi import update_rule_kpi, update_technique_kpi
 
@@ -370,6 +371,7 @@ def normalize_alerts(payload: Any) -> list[dict]:
             "rule_id": str(rule.get("id", "")),
             "rule_level": str(rule.get("level", "")),
             "rule_description": str(rule.get("description", "")),
+            "rule_groups": rule.get("groups", []),
             "agent_name": str(agent.get("name", "")),
             "agent_id": str(agent.get("id", "")),
             "full_log": str(source.get("full_log", "")),
@@ -1122,10 +1124,11 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
                 f"Detection summary: {detected_count}/{len(rule_detection_summary)} expected rules triggered.",
             )
 
-            # Update KPIs
+            # Update KPIs and Run records
             overall_status = "DETECTED" if all_detected else ("PARTIAL" if any_detected else "MISSED")
             technique_id = launch_config.get("technique_id", "").strip()
             tactic = launch_config.get("tactic", "").strip() or None
+            run_ids: dict[str, int] = launch_config.get("run_ids", {})
 
             try:
                 async with AsyncSessionLocal() as db:
@@ -1134,7 +1137,22 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
                             rid_int = int(item["rule_id"])
                             await update_rule_kpi(rid_int, item["status"], item["detection_delay"], db)
                         except (ValueError, Exception) as kpi_err:
-                            logger.warning("Rule KPI update failed for %s: %s", item["rule_id"], kpi_err)
+                            logger.error("Rule KPI update failed for %s: %s", item["rule_id"], kpi_err)
+
+                        run_id = run_ids.get(str(item["rule_id"]))
+                        if run_id:
+                            try:
+                                run_obj = await db.get(Run, run_id)
+                                if run_obj:
+                                    run_obj.status = item["status"]
+                                    run_obj.ended_at = datetime.utcnow()
+                                    run_obj.detection_delay_seconds = item["detection_delay"]
+                                    run_obj.execution_log = (
+                                        f"Monitor job {job_id} — {item['status']}"
+                                    )
+                                    await db.flush()
+                            except Exception as run_err:
+                                logger.error("Run record update failed for run_id=%s: %s", run_id, run_err)
 
                     if technique_id:
                         overall_delay: float | None = None
@@ -1148,7 +1166,7 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
                         try:
                             await update_technique_kpi(technique_id, tactic, overall_status, overall_delay, db)
                         except Exception as kpi_err:
-                            logger.warning("Technique KPI update failed for %s: %s", technique_id, kpi_err)
+                            logger.error("Technique KPI update failed for %s: %s", technique_id, kpi_err)
 
                     await db.commit()
             except Exception as db_err:

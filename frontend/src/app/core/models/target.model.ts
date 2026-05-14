@@ -5,6 +5,7 @@ export interface Target {
   platform: 'windows' | 'linux' | 'macos' | string;
   wazuh_agent_name: string | null;
   caldera_paw: string | null;
+  revert_script: string | null;
   features: string[];
   is_active: boolean;
   last_seen: string | null;

@@ -86,7 +86,7 @@ def _detect_default_provider() -> OrchestratorProvider:
         return OPENROUTER_PROVIDER
     if _looks_like_openrouter_key(api_key):
         return OPENROUTER_PROVIDER
-    return ANTHROPIC_PROVIDER
+    return NVIDIA_NIM_PROVIDER
 
 
 def _default_api_key() -> str:

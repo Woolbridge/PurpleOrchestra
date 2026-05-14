@@ -1,0 +1,266 @@
+{
+  "alerts": [
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "uQqdFp4B3xYgmCuhIWh7",
+      "full_log": "",
+      "rule_description": "Evidence of new service creation found in registry under HKLM\\\\System\\\\CurrentControlSet\\\\Services\\\\MicrosoftEdgeElevationService\\\\ImagePath binary is: \\\"C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\148.0.3967.54\\\\elevation_service.exe\\\"",
+      "rule_id": "92307",
+      "rule_level": "3",
+      "timestamp": "2026-05-11T10:37:31.583Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "GQqdFp4B3xYgmCuhKWlt",
+      "full_log": "",
+      "rule_description": "Summary event of the report's signatures.",
+      "rule_id": "60608",
+      "rule_level": "4",
+      "timestamp": "2026-05-11T10:37:38.805Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "RwqdFp4B3xYgmCuhLWlE",
+      "full_log": "",
+      "rule_description": "Summary event of the report's signatures.",
+      "rule_id": "60608",
+      "rule_level": "4",
+      "timestamp": "2026-05-11T10:37:38.805Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "nwqdFp4B3xYgmCuhb22u",
+      "full_log": "",
+      "rule_description": "Windows System error event",
+      "rule_id": "61102",
+      "rule_level": "5",
+      "timestamp": "2026-05-11T10:37:56.012Z"
+    },
+    {
+      "agent_id": "069",
+      "agent_name": "AUTOPEN-WIN",
+      "doc_id": "nAqgFp4B3xYgmCuhMIGa",
+      "full_log": "{\"win\":{\"system\":{\"providerName\":\"Microsoft-Windows-Sysmon\",\"providerGuid\":\"{5770385f-c22a-43e0-bf4c-06f5698ffbd9}\",\"eventID\":\"22\",\"version\":\"5\",\"level\":\"4\",\"task\":\"22\",\"opcode\":\"0\",\"keywords\":\"0x8000000000000000\",\"systemTime\":\"2026-05-11T10:39:53.6806989Z\",\"eventRecordID\":\"17573\",\"processID\":\"3228\",\"threadID\":\"3824\",\"channel\":\"Microsoft-Windows-Sysmon/Operational\",\"computer\":\"autopen-win\",\"severityValue\":\"INFORMATION\",\"message\":\"\\\"Dns query:\\r\\nRuleName: -\\r\\nUtcTime: 2026-05-11 10:39:52.422\\r\\nProcessGuid: {be1c9dba-b1ef-6a01-0302-000000000a00}\\r\\nProcessId: 10008\\r\\nQueryName: wpad\\r\\nQueryStatus: 1460\\r\\nQueryResults: -\\r\\nImage: C:\\\\Program Files (x86)\\\\Microsoft\\\\EdgeWebView\\\\Application\\\\148.0.3967.54\\\\msedgewebview2.exe\\r\\nUser: autopen-win\\\\calde\\\"\"},\"eventdata\":{\"utcTime\":\"2026-05-11 10:39:52.422\",\"processGuid\":\"{be1c9dba-b1ef-6a01-0302-000000000a00}\",\"processId\":\"10008\",\"queryName\":\"wpad\",\"queryStatus\":\"1460\",\"image\":\"C:\\\\\\\\Program Files (x86)\\\\\\\\Microsoft\\\\\\\\EdgeWebView\\\\\\\\Application\\\\\\\\148.0.3967.54\\\\\\\\msedgewebview2.exe\",\"user\":\"autopen-win\\\\\\\\calde\"}}}",
+      "rule_description": "DNS Query detected",
+      "rule_id": "100033",
+      "rule_level": "3",
+      "timestamp": "2026-05-11T10:40:56.090Z"
+    }
+  ],
+  "job": {
+    "created_at": "2026-05-11T10:36:22Z",
+    "error": "",
+    "id": "3dff0eb4e3444742ac87e91dee8e4647",
+    "mode": "ability",
+    "state": "completed",
+    "summary": "Completed. Collected 5 alert(s) in the monitoring timeframe.",
+    "title": "ae73a53476995f46b71f11709f525319",
+    "updated_at": "2026-05-11T10:41:32Z"
+  },
+  "launch_config": {
+    "ability_id": "ae73a53476995f46b71f11709f525319",
+    "adversary_id": "",
+    "agent_group": "red",
+    "agent_paw": "rvevzt",
+    "facts": null,
+    "grace_seconds": 10,
+    "index_pattern": "wazuh-alerts-*",
+    "jitter": "2/8",
+    "keywords": [],
+    "mode": "ability",
+    "obfuscator": "plain-text",
+    "planner": "batch",
+    "poll_seconds": 10,
+    "rule_ids": [
+      "100014",
+      "100081",
+      "100211",
+      "91007",
+      "92151",
+      "91837",
+      "100010",
+      "100302",
+      "108901",
+      "200803",
+      "200804",
+      "92023",
+      "92201",
+      "200499"
+    ],
+    "run_ids": {},
+    "source": "basic",
+    "tactic": "multiple",
+    "technique_id": "",
+    "watch_mode": "all",
+    "wazuh_agent_id": "069",
+    "wazuh_agent_name": "AUTOPEN-WIN",
+    "window_seconds": 300
+  },
+  "logs": [
+    {
+      "message": "CALDERA target: http://127.0.0.1:8888",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "Wazuh target: https://wazuh.eyacom.com:443 index=wazuh-alerts-*",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "Running Wazuh preflight.",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "Wazuh preflight passed via dashboard proxy.",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "CALDERA submitted ability ae73a53476995f46b71f11709f525319.",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "complete",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "Monitoring from 2026-05-11T10:36:22Z to 2026-05-11T10:41:22Z with a 10s refresh cadence.",
+      "timestamp": "2026-05-11T10:36:22Z"
+    },
+    {
+      "message": "Wazuh refresh #1 at 2026-05-11T10:36:22Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:36:23Z"
+    },
+    {
+      "message": "Wazuh refresh #2 at 2026-05-11T10:36:33Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:36:33Z"
+    },
+    {
+      "message": "Wazuh refresh #3 at 2026-05-11T10:36:43Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:36:43Z"
+    },
+    {
+      "message": "Wazuh refresh #4 at 2026-05-11T10:36:53Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:36:53Z"
+    },
+    {
+      "message": "Wazuh refresh #5 at 2026-05-11T10:37:03Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:37:04Z"
+    },
+    {
+      "message": "Wazuh refresh #6 at 2026-05-11T10:37:14Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:37:14Z"
+    },
+    {
+      "message": "Wazuh refresh #7 at 2026-05-11T10:37:24Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:37:24Z"
+    },
+    {
+      "message": "Wazuh refresh #8 at 2026-05-11T10:37:34Z: 0 new alert(s), 0 total.",
+      "timestamp": "2026-05-11T10:37:34Z"
+    },
+    {
+      "message": "Wazuh refresh #9 at 2026-05-11T10:37:44Z: 3 new alert(s), 3 total.",
+      "timestamp": "2026-05-11T10:37:45Z"
+    },
+    {
+      "message": "Wazuh refresh #10 at 2026-05-11T10:37:55Z: 0 new alert(s), 3 total.",
+      "timestamp": "2026-05-11T10:37:55Z"
+    },
+    {
+      "message": "Wazuh refresh #11 at 2026-05-11T10:38:05Z: 1 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:06Z"
+    },
+    {
+      "message": "Wazuh refresh #12 at 2026-05-11T10:38:16Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:16Z"
+    },
+    {
+      "message": "Wazuh refresh #13 at 2026-05-11T10:38:26Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:26Z"
+    },
+    {
+      "message": "Wazuh refresh #14 at 2026-05-11T10:38:36Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:36Z"
+    },
+    {
+      "message": "Wazuh refresh #15 at 2026-05-11T10:38:46Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:46Z"
+    },
+    {
+      "message": "Wazuh refresh #16 at 2026-05-11T10:38:57Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:38:57Z"
+    },
+    {
+      "message": "Wazuh refresh #17 at 2026-05-11T10:39:07Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:07Z"
+    },
+    {
+      "message": "Wazuh refresh #18 at 2026-05-11T10:39:17Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:17Z"
+    },
+    {
+      "message": "Wazuh refresh #19 at 2026-05-11T10:39:27Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:27Z"
+    },
+    {
+      "message": "Wazuh refresh #20 at 2026-05-11T10:39:37Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:38Z"
+    },
+    {
+      "message": "Wazuh refresh #21 at 2026-05-11T10:39:48Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:48Z"
+    },
+    {
+      "message": "Wazuh refresh #22 at 2026-05-11T10:39:58Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:39:58Z"
+    },
+    {
+      "message": "Wazuh refresh #23 at 2026-05-11T10:40:08Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:40:08Z"
+    },
+    {
+      "message": "Wazuh refresh #24 at 2026-05-11T10:40:18Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:40:19Z"
+    },
+    {
+      "message": "Wazuh refresh #25 at 2026-05-11T10:40:29Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:40:29Z"
+    },
+    {
+      "message": "Wazuh refresh #26 at 2026-05-11T10:40:39Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:40:39Z"
+    },
+    {
+      "message": "Wazuh refresh #27 at 2026-05-11T10:40:49Z: 0 new alert(s), 4 total.",
+      "timestamp": "2026-05-11T10:40:49Z"
+    },
+    {
+      "message": "Wazuh refresh #28 at 2026-05-11T10:40:59Z: 1 new alert(s), 5 total.",
+      "timestamp": "2026-05-11T10:41:00Z"
+    },
+    {
+      "message": "Wazuh refresh #29 at 2026-05-11T10:41:10Z: 0 new alert(s), 5 total.",
+      "timestamp": "2026-05-11T10:41:10Z"
+    },
+    {
+      "message": "Wazuh refresh #30 at 2026-05-11T10:41:20Z: 0 new alert(s), 5 total.",
+      "timestamp": "2026-05-11T10:41:20Z"
+    },
+    {
+      "message": "Wazuh refresh #31 at 2026-05-11T10:41:22Z: 0 new alert(s), 5 total.",
+      "timestamp": "2026-05-11T10:41:30Z"
+    },
+    {
+      "message": "Completed. Collected 5 alert(s) in the monitoring timeframe.",
+      "timestamp": "2026-05-11T10:41:32Z"
+    }
+  ],
+  "targets": {
+    "caldera": "http://127.0.0.1:8888",
+    "index_pattern": "wazuh-alerts-*",
+    "wazuh": "https://wazuh.eyacom.com:443"
+  }
+}

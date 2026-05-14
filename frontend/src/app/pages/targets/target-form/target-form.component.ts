@@ -35,6 +35,7 @@ export class TargetFormComponent implements OnInit {
       platform: ['windows', Validators.required],
       wazuh_agent_name: [''],
       caldera_paw: [''],
+      revert_script: [''],
       is_active: [true],
       features: this.fb.array([])
     });

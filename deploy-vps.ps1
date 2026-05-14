@@ -7,7 +7,8 @@ param(
     [string]$RemoteAppRoot = '/home/ubuntu/PurpleOrchestrator',
     [string]$RemoteFrontendStaging = '/home/ubuntu/purple-team-build',
     [switch]$SkipBuild,
-    [switch]$RunMigrations
+    [switch]$RunMigrations,
+    [switch]$BackendOnly
 )
 
 Set-StrictMode -Version Latest
@@ -48,10 +49,17 @@ $backendAppPath = Join-Path $backendRoot 'app'
 $envExamplePath = Join-Path $backendRoot '.env.example'
 $requirementsPath = Join-Path $backendRoot 'requirements.txt'
 $monitorMappingsPath = Join-Path $backendRoot 'monitor_mappings.json'
+$alembicIniPath = Join-Path $backendRoot 'alembic.ini'
+$alembicDirPath = Join-Path $backendRoot 'alembic'
+$rulesCsvPath = Join-Path $LocalRoot 'rules.csv'
+$customRulesCsvPath = Join-Path $LocalRoot 'customrules.csv'
+$nginxConfPath = Join-Path $LocalRoot 'deploy/nginx.conf'
 $frontendRoot = Join-Path $LocalRoot 'frontend'
 $frontendBuildPath = Join-Path $frontendRoot 'dist/purple-team-frontend/browser'
 
-foreach ($path in @($backendAppPath, $envExamplePath, $requirementsPath, $monitorMappingsPath, $frontendRoot)) {
+$requiredPaths = @($backendAppPath, $envExamplePath, $requirementsPath, $monitorMappingsPath, $alembicIniPath, $alembicDirPath, $rulesCsvPath)
+if (-not $BackendOnly) { $requiredPaths += @($nginxConfPath, $frontendRoot) }
+foreach ($path in $requiredPaths) {
     if (-not (Test-Path -LiteralPath $path)) {
         throw "Required path was not found: $path"
     }
@@ -61,26 +69,34 @@ $target = "$SshUser@$VpsHost"
 $sshArgs = @('-p', $SshPort)
 $scpArgs = @('-P', $SshPort)
 
-if (-not $SkipBuild) {
-    Write-Host 'Building frontend production bundle...'
-    Push-Location $frontendRoot
-    try {
-        Invoke-Checked -Action { npm run build } -FailureMessage 'Frontend build failed.'
+if (-not $BackendOnly) {
+    if (-not $SkipBuild) {
+        Write-Host 'Building frontend production bundle...'
+        Push-Location $frontendRoot
+        try {
+            Invoke-Checked -Action { npm run build } -FailureMessage 'Frontend build failed.'
+        }
+        finally {
+            Pop-Location
+        }
     }
-    finally {
-        Pop-Location
-    }
-}
 
-if (-not (Test-Path -LiteralPath (Join-Path $frontendBuildPath 'index.html'))) {
-    throw "Frontend build output was not found at $frontendBuildPath. Run the build first or omit -SkipBuild."
+    if (-not (Test-Path -LiteralPath (Join-Path $frontendBuildPath 'index.html'))) {
+        throw "Frontend build output was not found at $frontendBuildPath. Run the build first or omit -SkipBuild."
+    }
 }
 
 $backendAppScpPath = "$(Get-ScpPath $backendAppPath)/."
 $envExampleScpPath = Get-ScpPath $envExamplePath
 $requirementsScpPath = Get-ScpPath $requirementsPath
 $monitorMappingsScpPath = Get-ScpPath $monitorMappingsPath
-$frontendBuildScpPath = "$(Get-ScpPath $frontendBuildPath)/."
+$alembicIniScpPath = Get-ScpPath $alembicIniPath
+$alembicDirScpPath = "$(Get-ScpPath $alembicDirPath)/."
+$rulesCsvScpPath = Get-ScpPath $rulesCsvPath
+if (-not $BackendOnly) {
+    $nginxConfScpPath = Get-ScpPath $nginxConfPath
+    $frontendBuildScpPath = "$(Get-ScpPath $frontendBuildPath)/."
+}
 
 Write-Host "Preparing remote directories on $target..."
 Invoke-Checked -Action {
@@ -107,10 +123,43 @@ Invoke-Checked -Action {
     scp @scpArgs $monitorMappingsScpPath "${target}:${RemoteAppRoot}/backend/monitor_mappings.json"
 } -FailureMessage 'Failed to upload monitor mappings.'
 
-Write-Host 'Uploading frontend build...'
+Write-Host 'Uploading alembic config and migrations...'
 Invoke-Checked -Action {
-    scp @scpArgs -r $frontendBuildScpPath "${target}:${RemoteFrontendStaging}/"
-} -FailureMessage 'Failed to upload frontend build.'
+    ssh @sshArgs $target "mkdir -p '${RemoteAppRoot}/backend/alembic/versions'"
+} -FailureMessage 'Failed to create alembic directories.'
+Invoke-Checked -Action {
+    scp @scpArgs $alembicIniScpPath "${target}:${RemoteAppRoot}/backend/alembic.ini"
+} -FailureMessage 'Failed to upload alembic.ini.'
+Invoke-Checked -Action {
+    scp @scpArgs -r $alembicDirScpPath "${target}:${RemoteAppRoot}/backend/alembic/"
+} -FailureMessage 'Failed to upload alembic migrations.'
+
+Write-Host 'Uploading rules CSV...'
+Invoke-Checked -Action {
+    scp @scpArgs $rulesCsvScpPath "${target}:${RemoteAppRoot}/rules.csv"
+} -FailureMessage 'Failed to upload rules.csv.'
+
+if (Test-Path -LiteralPath $customRulesCsvPath) {
+    Write-Host 'Uploading custom rules CSV...'
+    $customRulesCsvScpPath = Get-ScpPath $customRulesCsvPath
+    Invoke-Checked -Action {
+        scp @scpArgs $customRulesCsvScpPath "${target}:${RemoteAppRoot}/customrules.csv"
+    } -FailureMessage 'Failed to upload customrules.csv.'
+} else {
+    Write-Host 'customrules.csv not found locally -- skipping (optional).'
+}
+
+if (-not $BackendOnly) {
+    Write-Host 'Uploading nginx config...'
+    Invoke-Checked -Action {
+        scp @scpArgs $nginxConfScpPath "${target}:${RemoteAppRoot}/nginx.conf"
+    } -FailureMessage 'Failed to upload nginx config.'
+
+    Write-Host 'Uploading frontend build...'
+    Invoke-Checked -Action {
+        scp @scpArgs -r $frontendBuildScpPath "${target}:${RemoteFrontendStaging}/"
+    } -FailureMessage 'Failed to upload frontend build.'
+}
 
 $migrationCommand = if ($RunMigrations) { 'alembic upgrade head' } else { '# alembic upgrade head' }
 $remoteScript = @'
@@ -119,11 +168,11 @@ set -euo pipefail
 APP_ROOT="__APP_ROOT__"
 BACKEND_ROOT="$APP_ROOT/backend"
 FRONTEND_STAGING="__FRONTEND_STAGING__"
-GUNICORN_PATTERN="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
-GUNICORN_CMD="$APP_ROOT/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
+GUNICORN_PATTERN="$APP_ROOT/backend/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
+GUNICORN_CMD="$APP_ROOT/backend/.venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8002 app.main:app"
 
 cd "$BACKEND_ROOT"
-source "$APP_ROOT/.venv/bin/activate"
+source "$APP_ROOT/backend/.venv/bin/activate"
 pip install -r requirements.txt
 __MIGRATION_COMMAND__
 
@@ -156,15 +205,21 @@ for attempt in $(seq 1 10); do
 done
 
 curl -fsS http://127.0.0.1:8002/health >/dev/null
-sudo rsync -a --delete "$FRONTEND_STAGING"/ /var/www/purple-team/
-sudo nginx -t
-sudo systemctl reload nginx
+if [ "__BACKEND_ONLY__" = "false" ]; then
+    sudo rsync -a --delete "$FRONTEND_STAGING"/ /var/www/purple-team/
+    sudo cp "$APP_ROOT/nginx.conf" /etc/nginx/sites-available/purple-team
+    sudo ln -sf /etc/nginx/sites-available/purple-team /etc/nginx/sites-enabled/purple-team
+    sudo rm -f /etc/nginx/sites-enabled/default
+    sudo nginx -t
+    sudo systemctl reload nginx
+fi
 echo "Deploy finished successfully."
 '@
 
 $remoteScript = $remoteScript.Replace('__APP_ROOT__', $RemoteAppRoot)
 $remoteScript = $remoteScript.Replace('__FRONTEND_STAGING__', $RemoteFrontendStaging)
 $remoteScript = $remoteScript.Replace('__MIGRATION_COMMAND__', $migrationCommand)
+$remoteScript = $remoteScript.Replace('__BACKEND_ONLY__', ($BackendOnly.IsPresent).ToString().ToLower())
 
 Write-Host 'Restarting backend and publishing frontend on the VPS...'
 $remoteScript | ssh @sshArgs $target 'bash -s'

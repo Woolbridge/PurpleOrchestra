@@ -1,13 +1,19 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
-import { Observable, of } from 'rxjs';
+import { Observable, of, firstValueFrom } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
 import { AiService } from '../../../core/services/ai.service';
 import { RulesService } from '../../../core/services/rules.service';
 import { KpisService } from '../../../core/services/kpis.service';
 import { TargetsService } from '../../../core/services/targets.service';
 import { RunsService } from '../../../core/services/runs.service';
+import {
+  OrchestratorService,
+  OrchestratorSettingsRead,
+  OrchestratorProvider,
+  ModelOption,
+} from '../../../core/services/orchestrator.service';
 import { Rule } from '../../../core/models/rule.model';
 import { RuleKpi } from '../../../core/models/kpi.model';
 import { Target } from '../../../core/models/target.model';
@@ -25,6 +31,7 @@ export class RuleDetailComponent implements OnInit {
   private kpisService = inject(KpisService);
   private targetsService = inject(TargetsService);
   private runsService = inject(RunsService);
+  private orchestratorService = inject(OrchestratorService);
   private route = inject(ActivatedRoute);
 
   rule$!: Observable<Rule | null>;
@@ -39,18 +46,43 @@ export class RuleDetailComponent implements OnInit {
   generating = false;
   generateResult = '';
   generateError = '';
-  ruleId = 0;
+  wazuhRuleId = '';
+
+  settingsSummary: OrchestratorSettingsRead | null = null;
+  showSettings = false;
+  isSavingSettings = false;
+  settingsError = '';
+  settingsForm: { provider: OrchestratorProvider; model: string; apiKey: string } = {
+    provider: 'nvidia_nim',
+    model: 'meta/llama-3.3-70b-instruct',
+    apiKey: '',
+  };
+
+  get modelsForCurrentProvider(): ModelOption[] {
+    return this.settingsSummary?.available_models?.[this.settingsForm.provider] ?? [];
+  }
+
+  get activeProviderLabel(): string {
+    return this.settingsSummary?.available_providers.find(p => p.value === this.settingsSummary?.provider)?.label
+      ?? this.settingsSummary?.provider ?? '—';
+  }
 
   ngOnInit(): void {
-    this.ruleId = Number(this.route.snapshot.paramMap.get('id'));
+    this.wazuhRuleId = this.route.snapshot.paramMap.get('id') ?? '';
+    this.orchestratorService.getSettings().pipe(catchError(() => of(null))).subscribe(s => {
+      this.settingsSummary = s;
+      if (s) {
+        this.settingsForm = { provider: s.provider, model: s.model, apiKey: '' };
+      }
+    });
 
-    this.rule$ = this.rulesService.getById(this.ruleId).pipe(
+    this.rule$ = this.rulesService.getById(this.wazuhRuleId).pipe(
       tap(rule => { this.currentRule = rule; }),
       catchError(() => of(null))
     );
 
     this.kpi$ = this.kpisService.getRuleKpis().pipe(
-      map(kpis => kpis.find(k => k.rule_id === this.ruleId) ?? null),
+      map(kpis => kpis.find(k => k.wazuh_rule_id === this.wazuhRuleId) ?? null),
       catchError(() => of(null))
     );
 
@@ -65,7 +97,7 @@ export class RuleDetailComponent implements OnInit {
     this.launching = true;
     this.launchError = '';
     this.launchResult = '';
-    this.runsService.runRule(this.ruleId, this.selectedTargetId).subscribe({
+    this.runsService.runRule(this.currentRule!.id, this.selectedTargetId).subscribe({
       next: (run) => {
         this.launchResult = `Run #${run.id} started (${run.status})`;
         this.launching = false;
@@ -129,6 +161,43 @@ export class RuleDetailComponent implements OnInit {
   getDetectionRate(kpi: RuleKpi): number {
     if (!kpi.total_runs) return 0;
     return (kpi.detected_runs / kpi.total_runs) * 100;
+  }
+
+  openSettings(): void {
+    if (this.settingsSummary) {
+      this.settingsForm = { provider: this.settingsSummary.provider, model: this.settingsSummary.model, apiKey: '' };
+    }
+    this.settingsError = '';
+    this.showSettings = true;
+  }
+
+  closeSettings(): void { this.showSettings = false; }
+
+  onProviderChange(): void {
+    const models = this.modelsForCurrentProvider;
+    if (models.length > 0) this.settingsForm.model = models[0].value;
+  }
+
+  async saveSettings(): Promise<void> {
+    if (!this.settingsForm.model.trim()) {
+      this.settingsError = 'Model is required.';
+      return;
+    }
+    this.isSavingSettings = true;
+    this.settingsError = '';
+    try {
+      const updated = await firstValueFrom(this.orchestratorService.updateSettings({
+        provider: this.settingsForm.provider,
+        model: this.settingsForm.model.trim(),
+        api_key: this.settingsForm.apiKey.trim() || undefined,
+      }));
+      this.settingsSummary = updated;
+      this.showSettings = false;
+    } catch (e: any) {
+      this.settingsError = e?.error?.detail || 'Failed to save settings.';
+    } finally {
+      this.isSavingSettings = false;
+    }
   }
 
   getLevelBadgeColor(level: number | null): string {

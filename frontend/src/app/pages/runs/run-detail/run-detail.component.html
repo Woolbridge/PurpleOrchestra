@@ -33,7 +33,7 @@
           </div>
           <div *ngIf="run.rule_id">
             <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Rule</div>
-            <a [routerLink]="['/rules', run.rule_id]" class="text-purple-400 hover:underline">#{{ run.rule_id }}</a>
+            <a [routerLink]="['/rules', run.wazuh_rule_id ?? run.rule_id]" class="text-purple-400 hover:underline">{{ run.wazuh_rule_id || '#' + run.rule_id }}</a>
           </div>
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Duration</div>

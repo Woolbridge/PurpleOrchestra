@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.23)  23 APR 2026 22:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.23)  9 MAY 2026 23:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -1001,11 +1001,11 @@ Package: lscape 2020/05/28 v3.02 Landscape Pages (DPC)
 )
 Package pdflscape Info: Auto-detected driver: pdftex on input line 81.
 ))
-<images/logo_tekup.png, id=758, 401.5pt x 150.5625pt>
+<images/logo_tekup.png, id=758, 1377.948pt x 482.0409pt>
 File: images/logo_tekup.png Graphic file (type png)
 <use images/logo_tekup.png>
 Package pdftex.def Info: images/logo_tekup.png  used on input line 129.
-(pdftex.def)             Requested size: 109.2601pt x 40.97174pt.
+(pdftex.def)             Requested size: 109.2601pt x 38.21835pt.
 LaTeX Font Info:    Trying to load font information for OT1+lmr on input line 1
 30.
 
@@ -1036,16 +1036,16 @@ LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <8> on input line 130.
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <6> on input line 130.
-<images/logo_entreprise.png, id=759, 401.5pt x 150.5625pt>
+<images/logo_entreprise.png, id=760, 172.4844pt x 70.1019pt>
 File: images/logo_entreprise.png Graphic file (type png)
 <use images/logo_entreprise.png>
 Package pdftex.def Info: images/logo_entreprise.png  used on input line 134.
-(pdftex.def)             Requested size: 109.2601pt x 40.97174pt.
+(pdftex.def)             Requested size: 109.2601pt x 44.40723pt.
  [1
 
 {C:/Users/DELL/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Program Fil
-es/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc} <./images/logo_tekup.png (PNG copy)> <.
-/images/logo_entreprise.png (PNG copy)>]
+es/MiKTeX/fonts/enc/dvips/lm/lm-ec.enc} <./images/logo_tekup.png> <./images/log
+o_entreprise.png>]
 
 Package fancyhdr Warning: \headheight is too small (12.0pt): 
 (fancyhdr)                Make it at least 14.49998pt, for example:
@@ -1171,8 +1171,8 @@ Chapter 1.
 File: images/logo_entreprise.png Graphic file (type png)
 <use images/logo_entreprise.png>
 Package pdftex.def Info: images/logo_entreprise.png  used on input line 15.
-(pdftex.def)             Requested size: 159.33821pt x 59.75296pt.
-<images/architecture_reseau_entreprise.png, id=1160, 803.0pt x 501.875pt>
+(pdftex.def)             Requested size: 159.33821pt x 64.76407pt.
+<images/architecture_reseau_entreprise.png, id=1163, 803.0pt x 501.875pt>
 File: images/architecture_reseau_entreprise.png Graphic file (type png)
 <use images/architecture_reseau_entreprise.png>
 Package pdftex.def Info: images/architecture_reseau_entreprise.png  used on inp
@@ -1213,7 +1213,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [8]
-<images/solution_envisagee.png, id=1190, 803.0pt x 501.875pt>
+<images/solution_envisagee.png, id=1193, 803.0pt x 501.875pt>
 File: images/solution_envisagee.png Graphic file (type png)
 <use images/solution_envisagee.png>
 Package pdftex.def Info: images/solution_envisagee.png  used on input line 117.
@@ -1237,7 +1237,7 @@ Underfull \hbox (badness 4048) in paragraph at lines 160--160
 []|\T1/lmr/m/n/12 Framework open-source d'émulation
  []
 
-<images/methodologie_agile.png, id=1198, 702.625pt x 401.5pt>
+<images/methodologie_agile.png, id=1201, 702.625pt x 401.5pt>
 File: images/methodologie_agile.png Graphic file (type png)
 <use images/methodologie_agile.png>
 Package pdftex.def Info: images/methodologie_agile.png  used on input line 169.
@@ -1251,7 +1251,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [10]
-<images/diagramme_gantt.png, id=1203, 903.375pt x 401.5pt>
+<images/diagramme_gantt.png, id=1206, 903.375pt x 401.5pt>
 File: images/diagramme_gantt.png Graphic file (type png)
 <use images/diagramme_gantt.png>
 Package pdftex.def Info: images/diagramme_gantt.png  used on input line 182.
@@ -1288,7 +1288,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [13]
 Chapter 2.
-<images/hids_vs_nids.png, id=1223, 702.625pt x 401.5pt>
+<images/hids_vs_nids.png, id=1226, 702.625pt x 401.5pt>
 File: images/hids_vs_nids.png Graphic file (type png)
 <use images/hids_vs_nids.png>
 Package pdftex.def Info: images/hids_vs_nids.png  used on input line 17.
@@ -1378,7 +1378,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [15]
-<images/logo_wazuh.png, id=1233, 301.125pt x 120.45pt>
+<images/logo_wazuh.png, id=1236, 301.125pt x 120.45pt>
 File: images/logo_wazuh.png Graphic file (type png)
 <use images/logo_wazuh.png>
 Package pdftex.def Info: images/logo_wazuh.png  used on input line 61.
@@ -1392,7 +1392,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [16 <./images/logo_wazuh.png (PNG copy)>]
-<images/architecture_siem.png, id=1238, 803.0pt x 501.875pt>
+<images/architecture_siem.png, id=1241, 803.0pt x 501.875pt>
 File: images/architecture_siem.png Graphic file (type png)
 <use images/architecture_siem.png>
 Package pdftex.def Info: images/architecture_siem.png  used on input line 80.
@@ -1440,7 +1440,7 @@ Underfull \hbox (badness 10000) in paragraph at lines 109--109
 \T1/lmr/m/n/12 au-toma-ti-sa-tion
  []
 
-<images/mitre_attack_matrix.png, id=1244, 903.375pt x 501.875pt>
+<images/mitre_attack_matrix.png, id=1247, 903.375pt x 501.875pt>
 File: images/mitre_attack_matrix.png Graphic file (type png)
 <use images/mitre_attack_matrix.png>
 Package pdftex.def Info: images/mitre_attack_matrix.png  used on input line 122
@@ -1462,12 +1462,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [19 <./images/mitre_attack_matrix.png (PNG copy)>]
-<images/logo_caldera.png, id=1253, 301.125pt x 120.45pt>
+<images/logo_caldera.png, id=1256, 301.125pt x 120.45pt>
 File: images/logo_caldera.png Graphic file (type png)
 <use images/logo_caldera.png>
 Package pdftex.def Info: images/logo_caldera.png  used on input line 145.
 (pdftex.def)             Requested size: 136.57462pt x 54.63206pt.
-<images/caldera_architecture.png, id=1254, 803.0pt x 451.6875pt>
+<images/caldera_architecture.png, id=1257, 803.0pt x 451.6875pt>
 File: images/caldera_architecture.png Graphic file (type png)
 <use images/caldera_architecture.png>
 Package pdftex.def Info: images/caldera_architecture.png  used on input line 15
@@ -1483,7 +1483,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [20 <./images/logo_caldera.png (PNG copy)> <./images/caldera_architecture.png (
 PNG copy)>]
-<images/logo_kali.png, id=1259, 301.125pt x 120.45pt>
+<images/logo_kali.png, id=1262, 301.125pt x 120.45pt>
 File: images/logo_kali.png Graphic file (type png)
 <use images/logo_kali.png>
 Package pdftex.def Info: images/logo_kali.png  used on input line 165.
@@ -1517,7 +1517,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [21 <./images/logo_kali.png (PNG copy)>]
-<images/purple_team_cycle.png, id=1264, 702.625pt x 451.6875pt>
+<images/purple_team_cycle.png, id=1267, 702.625pt x 451.6875pt>
 File: images/purple_team_cycle.png Graphic file (type png)
 <use images/purple_team_cycle.png>
 Package pdftex.def Info: images/purple_team_cycle.png  used on input line 209.
@@ -1566,7 +1566,7 @@ Chapter 3.
 [26
 
 ]
-<images/architecture_globale.png, id=1290, 903.375pt x 602.25pt>
+<images/architecture_globale.png, id=1293, 903.375pt x 602.25pt>
 File: images/architecture_globale.png Graphic file (type png)
 <use images/architecture_globale.png>
 Package pdftex.def Info: images/architecture_globale.png  used on input line 43
@@ -1837,12 +1837,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [30]
-<images/infrastructure_lab.png, id=1314, 803.0pt x 501.875pt>
+<images/infrastructure_lab.png, id=1317, 803.0pt x 501.875pt>
 File: images/infrastructure_lab.png Graphic file (type png)
 <use images/infrastructure_lab.png>
 Package pdftex.def Info: images/infrastructure_lab.png  used on input line 87.
 (pdftex.def)             Requested size: 386.96027pt x 241.8545pt.
-<images/diagramme_deploiement.png, id=1315, 803.0pt x 501.875pt>
+<images/diagramme_deploiement.png, id=1318, 803.0pt x 501.875pt>
 File: images/diagramme_deploiement.png Graphic file (type png)
 <use images/diagramme_deploiement.png>
 Package pdftex.def Info: images/diagramme_deploiement.png  used on input line 9
@@ -1863,7 +1863,7 @@ Overfull \hbox (85.09824pt too wide) in paragraph at lines 115--116
 FETY_FILTER,
  []
 
-<images/diagramme_er.png, id=1320, 903.375pt x 602.25pt>
+<images/diagramme_er.png, id=1323, 903.375pt x 602.25pt>
 File: images/diagramme_er.png Graphic file (type png)
 <use images/diagramme_er.png>
 Package pdftex.def Info: images/diagramme_er.png  used on input line 127.
@@ -1926,7 +1926,7 @@ Overfull \hbox (11.07458pt too wide) in paragraph at lines 185--186
 ilities, caldera_run_ability,
  []
 
-<images/architecture_ai_module.png, id=1334, 803.0pt x 501.875pt>
+<images/architecture_ai_module.png, id=1337, 803.0pt x 501.875pt>
 File: images/architecture_ai_module.png Graphic file (type png)
 <use images/architecture_ai_module.png>
 Package pdftex.def Info: images/architecture_ai_module.png  used on input line 
@@ -1940,7 +1940,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [35 <./images/architecture_ai_module.png (PNG copy)>]
-<images/diagramme_sequence_scenario.png, id=1343, 803.0pt x 602.25pt>
+<images/diagramme_sequence_scenario.png, id=1346, 803.0pt x 602.25pt>
 File: images/diagramme_sequence_scenario.png Graphic file (type png)
 <use images/diagramme_sequence_scenario.png>
 Package pdftex.def Info: images/diagramme_sequence_scenario.png  used on input 
@@ -1955,7 +1955,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [36 <./images/diagramme_sequence_scenario.png (PNG copy)>]
-<images/diagramme_sequence_rule.png, id=1350, 803.0pt x 602.25pt>
+<images/diagramme_sequence_rule.png, id=1353, 803.0pt x 602.25pt>
 File: images/diagramme_sequence_rule.png Graphic file (type png)
 <use images/diagramme_sequence_rule.png>
 Package pdftex.def Info: images/diagramme_sequence_rule.png  used on input line
@@ -1972,17 +1972,17 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [37 <./images/diagramme_sequence_rule.png (PNG copy)>]
 Chapter 4.
-<images/logo_fastapi.png, id=1355, 301.125pt x 120.45pt>
+<images/logo_fastapi.png, id=1358, 301.125pt x 120.45pt>
 File: images/logo_fastapi.png Graphic file (type png)
 <use images/logo_fastapi.png>
 Package pdftex.def Info: images/logo_fastapi.png  used on input line 15.
 (pdftex.def)             Requested size: 127.46779pt x 50.98747pt.
-<images/logo_mysql.png, id=1356, 250.9375pt x 120.45pt>
+<images/logo_mysql.png, id=1359, 250.9375pt x 120.45pt>
 File: images/logo_mysql.png Graphic file (type png)
 <use images/logo_mysql.png>
 Package pdftex.def Info: images/logo_mysql.png  used on input line 17.
 (pdftex.def)             Requested size: 100.15425pt x 48.07437pt.
-<images/logo_angular.png, id=1357, 200.75pt x 120.45pt>
+<images/logo_angular.png, id=1360, 200.75pt x 120.45pt>
 File: images/logo_angular.png Graphic file (type png)
 <use images/logo_angular.png>
 Package pdftex.def Info: images/logo_angular.png  used on input line 19.
@@ -2075,7 +2075,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [46]
-<images/screenshot_dashboard.png, id=1628, 903.375pt x 552.0625pt>
+<images/screenshot_dashboard.png, id=1631, 903.375pt x 552.0625pt>
 File: images/screenshot_dashboard.png Graphic file (type png)
 <use images/screenshot_dashboard.png>
 Package pdftex.def Info: images/screenshot_dashboard.png  used on input line 36
@@ -2090,13 +2090,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [47]
-<images/screenshot_targets.png, id=1661, 903.375pt x 552.0625pt>
+<images/screenshot_targets.png, id=1664, 903.375pt x 552.0625pt>
 File: images/screenshot_targets.png Graphic file (type png)
 <use images/screenshot_targets.png>
 Package pdftex.def Info: images/screenshot_targets.png  used on input line 369.
 
 (pdftex.def)             Requested size: 432.48051pt x 264.29623pt.
-<images/screenshot_scenarios.png, id=1662, 903.375pt x 552.0625pt>
+<images/screenshot_scenarios.png, id=1665, 903.375pt x 552.0625pt>
 File: images/screenshot_scenarios.png Graphic file (type png)
 <use images/screenshot_scenarios.png>
 Package pdftex.def Info: images/screenshot_scenarios.png  used on input line 37
@@ -2112,12 +2112,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [48 <./images/screenshot_dashboard.png (PNG copy)> <./images/screenshot_targets
 .png (PNG copy)>]
-<images/screenshot_rules.png, id=1667, 903.375pt x 552.0625pt>
+<images/screenshot_rules.png, id=1670, 903.375pt x 552.0625pt>
 File: images/screenshot_rules.png Graphic file (type png)
 <use images/screenshot_rules.png>
 Package pdftex.def Info: images/screenshot_rules.png  used on input line 383.
 (pdftex.def)             Requested size: 432.48051pt x 264.29623pt.
-<images/screenshot_runs.png, id=1668, 903.375pt x 552.0625pt>
+<images/screenshot_runs.png, id=1671, 903.375pt x 552.0625pt>
 File: images/screenshot_runs.png Graphic file (type png)
 <use images/screenshot_runs.png>
 Package pdftex.def Info: images/screenshot_runs.png  used on input line 390.
@@ -2132,12 +2132,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [49 <./images/screenshot_scenarios.png (PNG copy)> <./images/screenshot_rules.p
 ng (PNG copy)>]
-<images/screenshot_kpis.png, id=1673, 903.375pt x 552.0625pt>
+<images/screenshot_kpis.png, id=1676, 903.375pt x 552.0625pt>
 File: images/screenshot_kpis.png Graphic file (type png)
 <use images/screenshot_kpis.png>
 Package pdftex.def Info: images/screenshot_kpis.png  used on input line 397.
 (pdftex.def)             Requested size: 432.48051pt x 264.29623pt.
-<images/screenshot_coverage.png, id=1674, 903.375pt x 552.0625pt>
+<images/screenshot_coverage.png, id=1677, 903.375pt x 552.0625pt>
 File: images/screenshot_coverage.png Graphic file (type png)
 <use images/screenshot_coverage.png>
 Package pdftex.def Info: images/screenshot_coverage.png  used on input line 404
@@ -2153,13 +2153,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [50 <./images/screenshot_runs.png (PNG copy)> <./images/screenshot_kpis.png (PN
 G copy)>]
-<images/screenshot_campaign_builder.png, id=1679, 903.375pt x 552.0625pt>
+<images/screenshot_campaign_builder.png, id=1682, 903.375pt x 552.0625pt>
 File: images/screenshot_campaign_builder.png Graphic file (type png)
 <use images/screenshot_campaign_builder.png>
 Package pdftex.def Info: images/screenshot_campaign_builder.png  used on input 
 line 411.
 (pdftex.def)             Requested size: 432.48051pt x 264.29623pt.
-<images/screenshot_orchestrator.png, id=1680, 903.375pt x 552.0625pt>
+<images/screenshot_orchestrator.png, id=1683, 903.375pt x 552.0625pt>
 File: images/screenshot_orchestrator.png Graphic file (type png)
 <use images/screenshot_orchestrator.png>
 Package pdftex.def Info: images/screenshot_orchestrator.png  used on input line
@@ -2175,13 +2175,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [51 <./images/screenshot_coverage.png (PNG copy)> <./images/screenshot_campaign
 _builder.png (PNG copy)>]
-<images/screenshot_review_queue.png, id=1685, 903.375pt x 552.0625pt>
+<images/screenshot_review_queue.png, id=1688, 903.375pt x 552.0625pt>
 File: images/screenshot_review_queue.png Graphic file (type png)
 <use images/screenshot_review_queue.png>
 Package pdftex.def Info: images/screenshot_review_queue.png  used on input line
  425.
 (pdftex.def)             Requested size: 432.48051pt x 264.29623pt.
-<images/screenshot_swagger.png, id=1686, 903.375pt x 552.0625pt>
+<images/screenshot_swagger.png, id=1689, 903.375pt x 552.0625pt>
 File: images/screenshot_swagger.png Graphic file (type png)
 <use images/screenshot_swagger.png>
 Package pdftex.def Info: images/screenshot_swagger.png  used on input line 432.
@@ -2264,7 +2264,7 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 (C:\Program Files\MiKTeX\tex/latex/listings\lstlang1.sty
 File: lstlang1.sty 2025/11/14 1.11b listings language file
 )
-<images/scenario_powershell_exec.png, id=1701, 903.375pt x 501.875pt>
+<images/scenario_powershell_exec.png, id=1704, 903.375pt x 501.875pt>
 File: images/scenario_powershell_exec.png Graphic file (type png)
 <use images/scenario_powershell_exec.png>
 Package pdftex.def Info: images/scenario_powershell_exec.png  used on input lin
@@ -2284,7 +2284,7 @@ Overfull \hbox (35.36143pt too wide) in paragraph at lines 77--78
  doivent dé-tecter l'utilisation du flag \T1/lmtt/m/n/12 -EncodedCommand
  []
 
-<images/scenario_lolbin_exec.png, id=1710, 903.375pt x 501.875pt>
+<images/scenario_lolbin_exec.png, id=1713, 903.375pt x 501.875pt>
 File: images/scenario_lolbin_exec.png Graphic file (type png)
 <use images/scenario_lolbin_exec.png>
 Package pdftex.def Info: images/scenario_lolbin_exec.png  used on input line 89
@@ -2314,13 +2314,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [58]
-<images/scenario_nmap_exec.png, id=1738, 903.375pt x 501.875pt>
+<images/scenario_nmap_exec.png, id=1741, 903.375pt x 501.875pt>
 File: images/scenario_nmap_exec.png Graphic file (type png)
 <use images/scenario_nmap_exec.png>
 Package pdftex.def Info: images/scenario_nmap_exec.png  used on input line 145.
 
 (pdftex.def)             Requested size: 432.48051pt x 240.2693pt.
-<images/scenario_nuclei_exec.png, id=1739, 903.375pt x 501.875pt>
+<images/scenario_nuclei_exec.png, id=1742, 903.375pt x 501.875pt>
 File: images/scenario_nuclei_exec.png Graphic file (type png)
 <use images/scenario_nuclei_exec.png>
 Package pdftex.def Info: images/scenario_nuclei_exec.png  used on input line 16
@@ -2340,7 +2340,7 @@ Overfull \hbox (5.89543pt too wide) in paragraph at lines 179--180
 con-nais-sance in-ten-sive de Net-tacker doit dé-clencher
  []
 
-<images/caldera_operation_running.png, id=1750, 903.375pt x 501.875pt>
+<images/caldera_operation_running.png, id=1753, 903.375pt x 501.875pt>
 File: images/caldera_operation_running.png Graphic file (type png)
 <use images/caldera_operation_running.png>
 Package pdftex.def Info: images/caldera_operation_running.png  used on input li
@@ -2354,7 +2354,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [60 <./images/scenario_nuclei_exec.png (PNG copy)>]
-<images/kali_ssh_execution.png, id=1758, 903.375pt x 501.875pt>
+<images/kali_ssh_execution.png, id=1761, 903.375pt x 501.875pt>
 File: images/kali_ssh_execution.png Graphic file (type png)
 <use images/kali_ssh_execution.png>
 Package pdftex.def Info: images/kali_ssh_execution.png  used on input line 194.
@@ -2412,7 +2412,7 @@ Overfull \hbox (1.38951pt too wide) in paragraph at lines 7--8
 . Nous dé-tail-lons l'architecture
  []
 
-<images/wazuh_dashboard_alerts.png, id=1772, 903.375pt x 552.0625pt>
+<images/wazuh_dashboard_alerts.png, id=1775, 903.375pt x 552.0625pt>
 File: images/wazuh_dashboard_alerts.png Graphic file (type png)
 <use images/wazuh_dashboard_alerts.png>
 Package pdftex.def Info: images/wazuh_dashboard_alerts.png  used on input line 
@@ -2435,7 +2435,7 @@ File: lstlang1.sty 2025/11/14 1.11b listings language file
 (C:\Program Files\MiKTeX\tex/latex/listings\lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
 )
-<images/wazuh_agent_windows.png, id=1782, 903.375pt x 501.875pt>
+<images/wazuh_agent_windows.png, id=1785, 903.375pt x 501.875pt>
 File: images/wazuh_agent_windows.png Graphic file (type png)
 <use images/wazuh_agent_windows.png>
 Package pdftex.def Info: images/wazuh_agent_windows.png  used on input line 58.
@@ -2450,12 +2450,12 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [66]
-<images/sysmon_event_log.png, id=1805, 903.375pt x 501.875pt>
+<images/sysmon_event_log.png, id=1808, 903.375pt x 501.875pt>
 File: images/sysmon_event_log.png Graphic file (type png)
 <use images/sysmon_event_log.png>
 Package pdftex.def Info: images/sysmon_event_log.png  used on input line 65.
 (pdftex.def)             Requested size: 432.48051pt x 240.2693pt.
-<images/wazuh_agent_linux.png, id=1806, 903.375pt x 501.875pt>
+<images/wazuh_agent_linux.png, id=1809, 903.375pt x 501.875pt>
 File: images/wazuh_agent_linux.png Graphic file (type png)
 <use images/wazuh_agent_linux.png>
 Package pdftex.def Info: images/wazuh_agent_linux.png  used on input line 76.
@@ -2478,7 +2478,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [68 <./images/wazuh_agent_linux.png (PNG copy)>]
-<images/wazuh_rule_detection.png, id=1829, 903.375pt x 501.875pt>
+<images/wazuh_rule_detection.png, id=1832, 903.375pt x 501.875pt>
 File: images/wazuh_rule_detection.png Graphic file (type png)
 <use images/wazuh_rule_detection.png>
 Package pdftex.def Info: images/wazuh_rule_detection.png  used on input line 12
@@ -2493,13 +2493,13 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [69]
-<images/wazuh_alert_detail.png, id=1846, 903.375pt x 501.875pt>
+<images/wazuh_alert_detail.png, id=1849, 903.375pt x 501.875pt>
 File: images/wazuh_alert_detail.png Graphic file (type png)
 <use images/wazuh_alert_detail.png>
 Package pdftex.def Info: images/wazuh_alert_detail.png  used on input line 132.
 
 (pdftex.def)             Requested size: 432.48051pt x 240.2693pt.
-<images/opensearch_query.png, id=1847, 903.375pt x 501.875pt>
+<images/opensearch_query.png, id=1850, 903.375pt x 501.875pt>
 File: images/opensearch_query.png Graphic file (type png)
 <use images/opensearch_query.png>
 Package pdftex.def Info: images/opensearch_query.png  used on input line 139.
@@ -2553,7 +2553,7 @@ Chapter 7.
 [74
 
 ]
-<images/graph_detection_rate.png, id=1877, 803.0pt x 501.875pt>
+<images/graph_detection_rate.png, id=1880, 803.0pt x 501.875pt>
 File: images/graph_detection_rate.png Graphic file (type png)
 <use images/graph_detection_rate.png>
 Package pdftex.def Info: images/graph_detection_rate.png  used on input line 46
@@ -2573,7 +2573,7 @@ Overfull \hbox (9.30693pt too wide) in paragraph at lines 95--96
 yage Nmap est sys-té-ma-tique-ment dé-tecté (100%),
  []
 
-<images/graph_detection_by_tactic.png, id=1882, 803.0pt x 501.875pt>
+<images/graph_detection_by_tactic.png, id=1885, 803.0pt x 501.875pt>
 File: images/graph_detection_by_tactic.png Graphic file (type png)
 <use images/graph_detection_by_tactic.png>
 Package pdftex.def Info: images/graph_detection_by_tactic.png  used on input li
@@ -2587,7 +2587,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [76]
-<images/graph_detection_delay.png, id=1887, 803.0pt x 451.6875pt>
+<images/graph_detection_delay.png, id=1890, 803.0pt x 451.6875pt>
 File: images/graph_detection_delay.png Graphic file (type png)
 <use images/graph_detection_delay.png>
 Package pdftex.def Info: images/graph_detection_delay.png  used on input line 1
@@ -2603,7 +2603,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 
 [77 <./images/graph_detection_by_tactic.png (PNG copy)> <./images/graph_detecti
 on_delay.png (PNG copy)>]
-<images/graph_coverage_heatmap.png, id=1893, 903.375pt x 602.25pt>
+<images/graph_coverage_heatmap.png, id=1896, 903.375pt x 602.25pt>
 File: images/graph_coverage_heatmap.png Graphic file (type png)
 <use images/graph_coverage_heatmap.png>
 Package pdftex.def Info: images/graph_coverage_heatmap.png  used on input line 
@@ -2618,7 +2618,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [78 <./images/graph_coverage_heatmap.png (PNG copy)>]
-<images/graph_ai_payload_success.png, id=1898, 803.0pt x 451.6875pt>
+<images/graph_ai_payload_success.png, id=1901, 803.0pt x 451.6875pt>
 File: images/graph_ai_payload_success.png Graphic file (type png)
 <use images/graph_ai_payload_success.png>
 Package pdftex.def Info: images/graph_ai_payload_success.png  used on input lin
@@ -2633,7 +2633,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [79 <./images/graph_ai_payload_success.png (PNG copy)>]
-<images/graph_kpi_evolution.png, id=1903, 803.0pt x 451.6875pt>
+<images/graph_kpi_evolution.png, id=1906, 803.0pt x 451.6875pt>
 File: images/graph_kpi_evolution.png Graphic file (type png)
 <use images/graph_kpi_evolution.png>
 Package pdftex.def Info: images/graph_kpi_evolution.png  used on input line 176
@@ -2676,7 +2676,7 @@ Package fancyhdr Warning: \headheight is too small (12.0pt):
 (fancyhdr)                \addtolength{\topmargin}{-3.35403pt}.
 
 [84]
-<images/roadmap_evolution.png, id=1925, 903.375pt x 401.5pt>
+<images/roadmap_evolution.png, id=1928, 903.375pt x 401.5pt>
 File: images/roadmap_evolution.png Graphic file (type png)
 <use images/roadmap_evolution.png>
 Package pdftex.def Info: images/roadmap_evolution.png  used on input line 75.
@@ -2752,7 +2752,7 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 Here is how much of TeX's memory you used:
  30789 strings out of 467691
  564539 string characters out of 5425057
- 1216886 words of memory out of 5000000
+ 1216891 words of memory out of 5000000
  58531 multiletter control sequences out of 15000+600000
  686823 words of font info for 70 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
@@ -2766,9 +2766,9 @@ mr8.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmri12.pfb><C:/Program F
 iles/MiKTeX/fonts/type1/public/lm/lmsy10.pfb><C:/Program Files/MiKTeX/fonts/typ
 e1/public/lm/lmtk10.pfb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmtt10.p
 fb><C:/Program Files/MiKTeX/fonts/type1/public/lm/lmtt12.pfb>
-Output written on main.pdf (107 pages, 1412468 bytes).
+Output written on main.pdf (107 pages, 1684356 bytes).
 PDF statistics:
- 2230 PDF objects out of 2487 (max. 8388607)
+ 2233 PDF objects out of 2487 (max. 8388607)
  779 named destinations out of 1000 (max. 500000)
  1792 words of extra memory for PDF output out of 10000 (max. 10000000)
 

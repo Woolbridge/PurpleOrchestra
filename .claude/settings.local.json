@@ -50,7 +50,11 @@
       "Bash(git show *)",
       "Bash(python3 *)",
       "Bash(git log *)",
-      "Bash(xargs grep *)"
+      "Bash(xargs grep *)",
+      "mcp__plugin_claude-mem_mcp-search__timeline",
+      "Bash(Get-ChildItem -Path \"D:\\\\PFE-FULL\" -Directory)",
+      "Bash(Select-Object Name)",
+      "PowerShell(Get-Content \"D:\\\\PFE-FULL\\\\backend\\\\app\\\\services\\\\orchestrator.py\" | Select-Object -Index \\(440..470\\))"
     ]
   }
 }

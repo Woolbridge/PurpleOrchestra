@@ -1,5 +1,5 @@
-"""
-Rule mapper service — inline rule suggestion for Live Monitor.
+﻿"""
+Rule mapper service â€” inline rule suggestion for Live Monitor.
 
 Ports keyword + MITRE scoring from map_abilities_to_rules.py into
 a callable module usable at request time without subprocess or file I/O
@@ -16,9 +16,10 @@ from pathlib import Path
 from typing import Any
 
 RULES_CSV = Path(__file__).resolve().parents[3] / "rules.csv"
+CUSTOM_RULES_CSV = Path(__file__).resolve().parents[3] / "customrules.csv"
 
 SCORE_THRESHOLD = 8       # used by batch map script (map_abilities_to_rules.py)
-SUGGESTION_THRESHOLD = 8  # same base — precision comes from generic-tool dampening
+SUGGESTION_THRESHOLD = 8  # same base â€” precision comes from generic-tool dampening
 SUGGESTION_TOP_N = 20     # max rules returned by suggest_rules_for_ability
 SUGGESTION_MIN_LEVEL = 3  # skip template/generic rules (levels 0-2)
 MITRE_FALLBACK_MIN_LEVEL = 3  # same floor as keyword pass
@@ -31,7 +32,7 @@ W_FRAG_IN_DETAILS = 7
 W_FRAG_IN_DESC    = 4
 W_WORD_IN_DETAILS = 2
 
-# Generic tools appear in hundreds of rules — dampen so they need a secondary
+# Generic tools appear in hundreds of rules â€” dampen so they need a secondary
 # signal (frag, word, or another exe) to reach SUGGESTION_THRESHOLD.
 W_GENERIC_EXE_IN_DETAILS = 4   # half of W_EXE_IN_DETAILS
 W_GENERIC_EXE_IN_DESC    = 2   # half of W_EXE_IN_DESC
@@ -183,11 +184,9 @@ def _parse_list_cell(cell: str) -> list[str]:
     return [s.strip() for s in cell.split(",") if s.strip()]
 
 
-@lru_cache(maxsize=1)
-def load_rules(csv_path: str | None = None, min_level: int = MIN_RULE_LEVEL) -> list[dict]:
-    """Load and cache rules from rules.csv."""
-    path = Path(csv_path) if csv_path else RULES_CSV
-    rules = []
+def _load_csv_rules(path: Path, min_level: int) -> dict[str, dict]:
+    """Parse a rules CSV file into a dict keyed by rule id."""
+    rules: dict[str, dict] = {}
     with path.open(encoding="utf-8", newline="") as f:
         reader = csv.reader(f)
         header = next(reader)
@@ -207,19 +206,31 @@ def load_rules(csv_path: str | None = None, min_level: int = MIN_RULE_LEVEL) -> 
                 level = 0
             if level < min_level:
                 continue
-            rules.append({
-                "id":              row[id_col].strip(),
+            rule_id = row[id_col].strip()
+            rules[rule_id] = {
+                "id":              rule_id,
                 "level":           level,
                 "description":     row[desc_col].strip().lower(),
                 "groups":          [g.lower() for g in _parse_list_cell(row[groups_col])],
                 "details_strings": _extract_detail_strings(row[details_col]),
                 "mitre":           [t.upper() for t in _parse_list_cell(row[mitre_col])],
-            })
+            }
     return rules
 
 
+@lru_cache(maxsize=1)
+def load_rules(csv_path: str | None = None, min_level: int = MIN_RULE_LEVEL) -> list[dict]:
+    """Load and cache rules from rules.csv, merged with customrules.csv (custom wins on id conflict)."""
+    path = Path(csv_path) if csv_path else RULES_CSV
+    rules_by_id = _load_csv_rules(path, min_level)
+    if CUSTOM_RULES_CSV.exists():
+        custom = _load_csv_rules(CUSTOM_RULES_CSV, min_level)
+        rules_by_id.update(custom)
+    return list(rules_by_id.values())
+
+
 def score_rule_match(rule: dict, kws: dict[str, set[str]]) -> int:
-    """Original scorer — used by map_abilities_to_rules.py batch script."""
+    """Original scorer â€” used by map_abilities_to_rules.py batch script."""
     exe_names = kws["exe_names"]
     cmd_frags = kws["cmd_frags"]
     words = kws["words"]
@@ -254,10 +265,10 @@ def score_rule_precise(rule: dict, kws: dict[str, set[str]]) -> int:
     """
     Precision scorer for real-time suggestions.
 
-    Generic tools (powershell, cmd, bash…) use half-weights so they cannot
-    pass SUGGESTION_THRESHOLD alone — they need a secondary signal (command
+    Generic tools (powershell, cmd, bashâ€¦) use half-weights so they cannot
+    pass SUGGESTION_THRESHOLD alone â€” they need a secondary signal (command
     fragment, descriptive word, or a second specific tool).  Specific tools
-    (regsvr32, whoami, mimikatz…) keep full weights and can pass alone.
+    (regsvr32, whoami, mimikatzâ€¦) keep full weights and can pass alone.
     """
     exe_names = kws["exe_names"]
     cmd_frags = kws["cmd_frags"]
@@ -415,7 +426,7 @@ def suggest_rules_for_abilities(
     """
     Merge precision suggestions across multiple abilities (adversary mode).
 
-    Rules that appear across multiple abilities are boosted — a rule relevant
+    Rules that appear across multiple abilities are boosted â€” a rule relevant
     to 3 abilities ranks higher than one relevant to 1.  Final list is capped
     at top_n * 2 to account for the breadth of adversary campaigns.
     """
@@ -466,3 +477,34 @@ def suggest_rules_for_abilities(
     ]
 
     return {"rule_ids": all_ids, "rule_details": rule_details, "method": merged_method}
+
+
+@lru_cache(maxsize=1)
+def _load_rule_raw_details() -> dict[str, Any]:
+    """Return {wazuh_rule_id: raw_details_dict} from rules.csv + customrules.csv."""
+    result: dict[str, Any] = {}
+    for path in [RULES_CSV, CUSTOM_RULES_CSV]:
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8", newline="") as f:
+            reader = csv.reader(f)
+            header = next(reader)
+            id_col      = header.index("ID")
+            details_col = header.index("Details")
+            for row in reader:
+                if len(row) <= details_col:
+                    continue
+                rule_id = row[id_col].strip()
+                raw = row[details_col].strip()
+                if not raw:
+                    continue
+                try:
+                    result[rule_id] = json.loads(raw)
+                except json.JSONDecodeError:
+                    result[rule_id] = raw
+    return result
+
+
+def get_rule_raw_details(wazuh_rule_id: str) -> Any:
+    """Return the parsed Details dict for a rule id, or None if not found."""
+    return _load_rule_raw_details().get(str(wazuh_rule_id))

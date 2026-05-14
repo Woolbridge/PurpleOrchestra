@@ -10,6 +10,7 @@ class TargetBase(BaseModel):
     wazuh_agent_name: str | None = None
     caldera_paw: str | None = None
     features_json: dict[str, Any] | None = None
+    revert_script: str | None = None
     is_active: bool = True
 
 
@@ -24,6 +25,7 @@ class TargetUpdate(BaseModel):
     wazuh_agent_name: str | None = None
     caldera_paw: str | None = None
     features_json: dict[str, Any] | None = None
+    revert_script: str | None = None
     is_active: bool | None = None
     last_seen: datetime | None = None
 

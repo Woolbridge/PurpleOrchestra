@@ -15,6 +15,7 @@ class Target(Base):
     wazuh_agent_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     caldera_paw: Mapped[str | None] = mapped_column(String(255), nullable=True)
     features_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    revert_script: Mapped[str | None] = mapped_column(String(512), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     last_seen: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(

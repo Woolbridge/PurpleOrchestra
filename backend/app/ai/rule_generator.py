@@ -1,14 +1,14 @@
-"""
-Rule-to-payload generator — asks Claude to create a safe emulation command
-that would trigger a specific Wazuh rule.
+﻿"""
+Rule-to-payload generator â€” uses the same runtime AI settings as the orchestrator
+(provider / model / API key configured via /api/orchestrator/settings).
 """
 import json
 import logging
 from typing import Any
 
 import anthropic
+import openai
 
-from app.config import settings
 from app.ai.prompts import (
     RULE_GENERATOR_SYSTEM,
     RULE_GENERATOR_PROMPT,
@@ -18,21 +18,58 @@ from app.ai.prompts import (
     NON_AUTOMATABLE_CLASSIFIER_PROMPT,
 )
 from app.ai.response_parser import parse_rule_generator, parse_testability_classification
+from app.services.orchestrator_store import (
+    load_runtime_settings,
+    OPENROUTER_PROVIDER,
+    NVIDIA_NIM_PROVIDER,
+    GEMINI_PROVIDER,
+)
 
 logger = logging.getLogger(__name__)
 
-
-def _get_client() -> anthropic.AsyncAnthropic:
-    return anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY)
+_OPENROUTER_BASE = "https://openrouter.ai/api/v1"
+_GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai/"
+_NVIDIA_NIM_BASE = "https://integrate.api.nvidia.com/v1"
+_OPENAI_COMPAT_PROVIDERS = {NVIDIA_NIM_PROVIDER, GEMINI_PROVIDER}
 
 
 async def _generate(system: str, user_prompt: str) -> str:
-    client = _get_client()
+    """Call the configured AI provider with a system + user message pair."""
+    runtime = load_runtime_settings()
+    api_key = str(runtime.api_key or "").strip()
+    model = str(runtime.model or "meta/llama-3.3-70b-instruct").strip()
+
+    if runtime.provider in _OPENAI_COMPAT_PROVIDERS:
+        base_url = _NVIDIA_NIM_BASE if runtime.provider == NVIDIA_NIM_PROVIDER else _GEMINI_BASE
+        client = openai.AsyncOpenAI(api_key=api_key, base_url=base_url)
+        response = await client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_prompt},
+            ],
+            max_tokens=2048,
+            temperature=0.2,
+        )
+        return response.choices[0].message.content or ""
+
+    if runtime.provider == OPENROUTER_PROVIDER:
+        client = anthropic.AsyncAnthropic(
+            api_key=api_key,
+            base_url=_OPENROUTER_BASE,
+            default_headers={
+                "HTTP-Referer": "http://localhost:4200",
+                "X-Title": "Purple Team Platform",
+            },
+        )
+    else:
+        client = anthropic.AsyncAnthropic(api_key=api_key)
+
     response = await client.messages.create(
-        model=settings.ANTHROPIC_MODEL,
+        model=model,
         system=system,
         messages=[{"role": "user", "content": user_prompt}],
-        max_tokens=1024,
+        max_tokens=2048,
         temperature=0.2,
     )
     return response.content[0].text
@@ -62,7 +99,7 @@ async def generate_rule_test(
         raw_text = await _generate(RULE_GENERATOR_SYSTEM, user_prompt)
         return parse_rule_generator(raw_text)
     except Exception as exc:
-        logger.error("Claude API error in generate_rule_test: %s", exc)
+        logger.error("AI payload generation failed: %s", exc)
         raise RuntimeError(f"AI payload generation failed: {exc}") from exc
 
 
@@ -90,7 +127,7 @@ async def generate_retry_variation(
 
 async def classify_rule_testability(rule: dict[str, Any]) -> dict[str, Any]:
     """
-    Ask Claude to classify whether a Wazuh rule can be automatically tested.
+    Ask the AI to classify whether a Wazuh rule can be automatically tested.
 
     Returns:
         {testability_status, confidence, reason, suggested_approach}
@@ -110,3 +147,4 @@ async def classify_rule_testability(rule: dict[str, Any]) -> dict[str, Any]:
             "reason": f"Classification failed: {exc}",
             "suggested_approach": "Manual review required.",
         }
+

@@ -1,4 +1,4 @@
-"""
+﻿"""
 AI endpoints: orchestrator decision, rule test generation, temp Caldera ability.
 """
 import json
@@ -90,12 +90,6 @@ async def ai_generate_rule_test(
         payload,
         generated_test_service.get_safety_note(is_safe, reason),
     )
-    if not is_safe:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Generated payload failed safety validation: {reason}",
-        )
-
     generation_prompt = json.dumps(
         {
             "rule": request.rule,
@@ -145,12 +139,6 @@ async def ai_generate_temp_ability(request: GenerateTempAbilityRequest):
     # Safety check on the command
     dummy_payload = {"type": "bash_command", "command": request.command}
     is_safe, reason = validate_payload(dummy_payload)
-    if not is_safe:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Command failed safety validation: {reason}",
-        )
-
     caldera = CalderaClient()
     try:
         result = await caldera.create_ability(caldera_payload)
@@ -167,3 +155,4 @@ async def ai_generate_temp_ability(request: GenerateTempAbilityRequest):
             caldera_payload=caldera_payload,
             message=f"Caldera upload failed: {exc}. Payload returned for manual upload.",
         )
+

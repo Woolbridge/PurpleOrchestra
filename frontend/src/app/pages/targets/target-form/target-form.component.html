@@ -73,6 +73,18 @@
       />
     </div>
 
+    <!-- Revert Script -->
+    <div>
+      <label class="block text-gray-300 text-sm font-medium mb-1.5">Revert Script Path</label>
+      <input
+        formControlName="revert_script"
+        type="text"
+        placeholder="e.g. /usr/local/bin/revert-winserver.sh"
+        class="w-full bg-gray-800 border border-gray-700 rounded-lg px-4 py-2.5 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm font-mono"
+      />
+      <p class="text-gray-500 text-xs mt-1">Script path on the VPS to revert this target to its last snapshot. Leave empty to disable.</p>
+    </div>
+
     <!-- Features -->
     <div>
       <label class="block text-gray-300 text-sm font-medium mb-2">Features</label>

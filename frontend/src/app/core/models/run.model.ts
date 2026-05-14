@@ -15,6 +15,7 @@ export interface Run {
   mode: 'scenario' | 'rule';
   scenario_id: number | null;
   rule_id: number | null;
+  wazuh_rule_id: string | null;
   target_id: number;
   started_at: string;
   ended_at: string | null;

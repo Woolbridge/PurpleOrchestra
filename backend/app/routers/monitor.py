@@ -4,10 +4,19 @@ Live Monitor router — interactive CALDERA + Wazuh detection validation.
 import asyncio
 import json
 import logging
+import uuid
+from datetime import datetime
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.models.rule import Rule
+from app.models.run import Run
+from app.models.target import Target
 
 from app.schemas.monitor import (
     AgentLookupRequest,
@@ -161,7 +170,7 @@ async def save_mapping_endpoint(body: MappingSaveRequest):
 
 
 @router.post("/launch", response_model=LaunchResponse)
-async def launch_monitor(body: LaunchRequest):
+async def launch_monitor(body: LaunchRequest, db: AsyncSession = Depends(get_db)):
     """Launch a CALDERA action and start monitoring Wazuh alerts."""
     # Validate
     errors: list[str] = []
@@ -231,6 +240,64 @@ async def launch_monitor(body: LaunchRequest):
     ms = _build_monitor_settings()
     title = object_id or launch_config["wazuh_agent_id"] or launch_config["wazuh_agent_name"] or "manual-monitor"
     job_id = await job_registry.create(body.mode, title)
+
+    # Create Run records for each rule — auto-create Target/Rule if missing
+    run_ids: dict[str, int] = {}
+    if rule_ids and launch_config["wazuh_agent_name"]:
+        try:
+            target_result = await db.execute(
+                select(Target).where(Target.wazuh_agent_name == launch_config["wazuh_agent_name"])
+            )
+            target = target_result.scalar_one_or_none()
+            if not target:
+                name_result = await db.execute(
+                    select(Target).where(Target.name == launch_config["wazuh_agent_name"])
+                )
+                target = name_result.scalar_one_or_none()
+            if not target:
+                target = Target(
+                    name=launch_config["wazuh_agent_name"],
+                    ip="0.0.0.0",
+                    platform="unknown",
+                    wazuh_agent_name=launch_config["wazuh_agent_name"],
+                )
+                db.add(target)
+                await db.flush()
+                await db.refresh(target)
+                logger.info("Auto-created Target for agent %r", launch_config["wazuh_agent_name"])
+            for rid in rule_ids:
+                try:
+                    rule_result = await db.execute(
+                        select(Rule).where(Rule.wazuh_rule_id == str(rid))
+                    )
+                    rule_obj = rule_result.scalar_one_or_none()
+                    if not rule_obj:
+                        rule_obj = Rule(
+                            wazuh_rule_id=str(rid),
+                            title=f"Auto-imported rule {rid}",
+                        )
+                        db.add(rule_obj)
+                        await db.flush()
+                        await db.refresh(rule_obj)
+                        logger.info("Auto-created Rule for wazuh_rule_id=%s", rid)
+                    run = Run(
+                        run_uuid=str(uuid.uuid4()),
+                        mode="rule",
+                        rule_id=rule_obj.id,
+                        target_id=target.id,
+                        status="RUNNING",
+                        started_at=datetime.utcnow(),
+                        notes=f"Launched via Live Monitor (job: {job_id})",
+                    )
+                    db.add(run)
+                    await db.flush()
+                    await db.refresh(run)
+                    run_ids[str(rid)] = run.id
+                except Exception as exc:
+                    logger.error("Could not create Run record for rule %s: %s", rid, exc)
+        except Exception as exc:
+            logger.error("Run record creation failed: %s", exc)
+    launch_config["run_ids"] = run_ids
 
     # Fire and forget
     asyncio.create_task(run_monitor_job(job_id, ms, launch_config))

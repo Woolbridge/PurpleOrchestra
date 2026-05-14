@@ -10,6 +10,7 @@ class RunRead(BaseModel):
     mode: str
     scenario_id: int | None = None
     rule_id: int | None = None
+    wazuh_rule_id: str | None = None
     target_id: int
     started_at: datetime
     ended_at: datetime | None = None

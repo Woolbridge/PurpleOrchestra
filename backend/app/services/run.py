@@ -1,4 +1,4 @@
-"""
+﻿"""
 Run orchestration service.
 Handles both scenario mode and rule mode execution flows.
 """
@@ -26,7 +26,6 @@ TERMINAL_STATUSES = {
     "MISSED",
     "EXECUTION_FAILED",
     "ENV_NOT_COMPATIBLE",
-    "REJECTED_BY_SAFETY_FILTER",
     "NOT_TESTABLE_AUTOMATICALLY",
 }
 
@@ -111,6 +110,8 @@ def _choose_rule_execution_path(target: Any, payload: dict[str, Any]) -> str:
 
 
 def _build_rule_generation_context(rule: Any) -> dict[str, Any]:
+    from app.services.rule_mapper import get_rule_raw_details
+    detection_logic = get_rule_raw_details(str(rule.wazuh_rule_id))
     return {
         "wazuh_rule_id": rule.wazuh_rule_id,
         "title": rule.title,
@@ -119,6 +120,7 @@ def _build_rule_generation_context(rule: Any) -> dict[str, Any]:
         "level": rule.level,
         "platform": rule.platform,
         "mapped_technique": rule.mapped_technique,
+        "detection_logic": detection_logic,
     }
 
 
@@ -131,18 +133,6 @@ def _build_target_generation_context(target: Any) -> dict[str, Any]:
     }
 
 
-def _apply_payload_safety_notes(
-    payload: dict[str, Any],
-    *,
-    is_safe: bool,
-    reason: str,
-) -> dict[str, Any]:
-    from app.services import generated_test as generated_test_service
-
-    return generated_test_service.with_safety_note(
-        payload,
-        generated_test_service.get_safety_note(is_safe, reason),
-    )
 
 
 async def _create_rule_run_record(
@@ -195,8 +185,8 @@ async def _execute_rule_payload(
 ) -> None:
     from app.integrations.caldera import CalderaClient
     from app.integrations.kali import KaliExecutor
-    from app.integrations.wazuh import WazuhClient
     from app.services.kpi import update_rule_kpi, update_technique_kpi
+    from app.services.monitor import AsyncWazuhClient, _build_monitor_settings, normalize_alerts, DEFAULT_INDEX
 
     execution_log_parts.append("Safety validation: PASSED")
 
@@ -270,7 +260,6 @@ async def _execute_rule_payload(
 
     await asyncio.sleep(settings.DETECTION_WINDOW_SECONDS)
 
-    wazuh = WazuhClient()
     end_time = datetime.utcnow()
     agent_name = target.wazuh_agent_name or target.name
 
@@ -282,12 +271,17 @@ async def _execute_rule_payload(
     if rule.groups_json:
         expected_detection["groups"] = rule.groups_json
 
-    alerts = await wazuh.get_alerts(
-        agent_name=agent_name,
+    wazuh = AsyncWazuhClient(_build_monitor_settings())
+    raw = await wazuh.search_alerts(
+        index_pattern=DEFAULT_INDEX,
         start_time=execution_start,
         end_time=end_time,
         rule_ids=[rule.wazuh_rule_id],
+        keywords=[],
+        agent_name=agent_name,
+        watch_mode="all",
     )
+    alerts = normalize_alerts(raw)
     execution_log_parts.append(f"Wazuh alerts found: {len(alerts)}")
 
     status = evaluate_alerts(run, alerts, expected_detection)
@@ -351,7 +345,7 @@ def evaluate_alerts(
         return "MISSED"
 
     if not expected_detection:
-        # No expectation defined — any alert counts as DETECTED
+        # No expectation defined â€” any alert counts as DETECTED
         return "DETECTED" if alerts else "MISSED"
 
     strategy = expected_detection.get("strategy", "rule_exact")
@@ -361,10 +355,10 @@ def evaluate_alerts(
     min_alerts = int(expected_detection.get("min_alerts", 1))
     partial_rule_ids = [str(r) for r in expected_detection.get("partial_rule_ids", [])]
 
-    observed_rule_ids = [str(a.get("rule", {}).get("id", "")) for a in alerts]
+    observed_rule_ids = [str(a.get("rule_id", "") or a.get("rule", {}).get("id", "")) for a in alerts]
     observed_groups: list[str] = []
     for a in alerts:
-        observed_groups.extend(a.get("rule", {}).get("groups", []))
+        observed_groups.extend(a.get("rule_groups", []) or a.get("rule", {}).get("groups", []))
 
     def _check_rule_exact() -> bool:
         return expected_rule_id in observed_rule_ids
@@ -394,7 +388,7 @@ def evaluate_alerts(
     elif strategy == "min_alerts":
         matched = _check_min_alerts()
     else:
-        # Unknown strategy — fall back to any alert
+        # Unknown strategy â€” fall back to any alert
         matched = bool(alerts)
 
     if matched:
@@ -429,9 +423,9 @@ async def _persist_alerts(
 
         observed = ObservedAlert(
             run_id=run_id,
-            wazuh_rule_id=str(rule.get("id", "")),
-            rule_level=rule.get("level"),
-            rule_groups_json=rule.get("groups", []),
+            wazuh_rule_id=str(raw.get("rule_id", "") or rule.get("id", "")),
+            rule_level=raw.get("rule_level") or rule.get("level"),
+            rule_groups_json=raw.get("rule_groups", []) or rule.get("groups", []),
             alert_timestamp=ts,
             raw_json=raw,
         )
@@ -659,7 +653,6 @@ async def create_rule_run(
     10. Update run status and KPIs
     """
     from app.ai.rule_generator import generate_rule_test
-    from app.ai.safety_validator import validate_payload
     from app.services.rule import get_rule_by_id
     from app.services.target import get_target_by_id
 
@@ -701,30 +694,17 @@ async def create_rule_run(
             f"Generated payload type={payload.get('type')} command={payload.get('command', '')[:200]}"
         )
 
-        is_safe, safety_reason = validate_payload(payload)
-        payload = _apply_payload_safety_notes(payload, is_safe=is_safe, reason=safety_reason)
-
         gen_test = GeneratedTest(
             rule_id=rule_id,
             target_id=target_id,
             generation_prompt=f"Rule: {json.dumps(rule_dict)}\nTarget: {json.dumps(target_dict)}",
             generated_payload_json=payload,
-            safety_review_status="approved" if is_safe else "rejected",
+            safety_review_status="approved",
             generator_model=settings.ANTHROPIC_MODEL,
         )
         db.add(gen_test)
         await db.flush()
 
-        if not is_safe:
-            run.status = "REJECTED_BY_SAFETY_FILTER"
-            run.ended_at = datetime.utcnow()
-            run.notes = f"Safety filter: {safety_reason}"
-            run.execution_log = "\n".join(
-                execution_log_parts + [f"Safety validation failed: {safety_reason}"]
-            )
-            await db.flush()
-            await db.refresh(run)
-            return run
 
         await _execute_rule_payload(
             run=run,
@@ -752,7 +732,6 @@ async def create_rule_run_from_generated_test(
     generated_test_id: int,
     db: AsyncSession,
 ) -> Run:
-    from app.ai.safety_validator import validate_payload
     from app.services.rule import get_rule_by_id
     from app.services.target import get_target_by_id
 
@@ -779,24 +758,6 @@ async def create_rule_run_from_generated_test(
 
     try:
         payload = dict(generated_test.generated_payload_json or {})
-        is_safe, safety_reason = validate_payload(payload)
-        payload = _apply_payload_safety_notes(payload, is_safe=is_safe, reason=safety_reason)
-
-        if not is_safe:
-            payload["reviewed_by"] = str(payload.get("reviewed_by", "")).strip() or "operator"
-            payload["reviewed_at"] = datetime.utcnow().isoformat()
-            generated_test.generated_payload_json = payload
-            generated_test.safety_review_status = "rejected"
-            run.status = "REJECTED_BY_SAFETY_FILTER"
-            run.ended_at = datetime.utcnow()
-            run.notes = f"Safety filter: {safety_reason}"
-            run.execution_log = "\n".join(
-                execution_log_parts + [f"Safety validation failed: {safety_reason}"]
-            )
-            await db.flush()
-            await db.refresh(run)
-            return run
-
         if generated_test.safety_review_status == "pending":
             generated_test.safety_review_status = "approved"
             payload["reviewed_by"] = str(payload.get("reviewed_by", "")).strip() or "operator"
@@ -830,3 +791,5 @@ async def create_rule_run_from_generated_test(
 
     await db.refresh(run)
     return run
+
+

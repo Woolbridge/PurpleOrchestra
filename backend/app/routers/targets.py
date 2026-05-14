@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,3 +42,28 @@ async def update_target(
     if not target:
         raise HTTPException(status_code=404, detail=f"Target {target_id} not found.")
     return target
+
+
+@router.post("/{target_id}/revert")
+async def revert_target_snapshot(target_id: int, db: AsyncSession = Depends(get_db)):
+    target = await target_service.get_target_by_id(target_id, db)
+    if not target:
+        raise HTTPException(status_code=404, detail=f"Target {target_id} not found.")
+    if not target.revert_script:
+        raise HTTPException(status_code=400, detail="No revert script configured for this target.")
+
+    script = target.revert_script.strip()
+    proc = await asyncio.create_subprocess_exec(
+        "bash", script,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.PIPE,
+    )
+    stdout, stderr = await proc.communicate()
+
+    if proc.returncode != 0:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Revert failed (rc={proc.returncode}): {stderr.decode()[:500]}",
+        )
+
+    return {"ok": True, "output": stdout.decode()[:1000]}

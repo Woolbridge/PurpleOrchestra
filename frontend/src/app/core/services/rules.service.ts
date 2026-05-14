@@ -55,8 +55,8 @@ export class RulesService {
     );
   }
 
-  getById(id: number): Observable<Rule> {
-    return this.api.get<RuleApiResponse>(`/api/rules/${id}`).pipe(
+  getById(wazuhRuleId: string): Observable<Rule> {
+    return this.api.get<RuleApiResponse>(`/api/rules/${wazuhRuleId}`).pipe(
       map(rule => this.fromApi(rule))
     );
   }
@@ -67,9 +67,13 @@ export class RulesService {
     );
   }
 
-  update(id: number, rule: Partial<Rule>): Observable<Rule> {
-    return this.api.put<RuleApiResponse>(`/api/rules/${id}`, this.toApi(rule)).pipe(
+  update(wazuhRuleId: string, rule: Partial<Rule>): Observable<Rule> {
+    return this.api.put<RuleApiResponse>(`/api/rules/${wazuhRuleId}`, this.toApi(rule)).pipe(
       map(updated => this.fromApi(updated))
     );
+  }
+
+  importFromCsv(): Observable<{ inserted: number; updated: number; total: number }> {
+    return this.api.post('/api/rules/csv/import', {});
   }
 }

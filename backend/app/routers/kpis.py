@@ -23,3 +23,15 @@ async def get_rule_kpis(db: AsyncSession = Depends(get_db)):
 async def get_technique_kpis(db: AsyncSession = Depends(get_db)):
     """Return per-ATT&CK-technique KPIs with detection rates."""
     return await kpi_service.get_all_technique_kpis(db)
+
+
+@router.get("/db-state")
+async def get_db_state(db: AsyncSession = Depends(get_db)):
+    """Diagnostic: return row counts for key tables."""
+    return await kpi_service.get_db_state(db)
+
+
+@router.post("/recompute")
+async def recompute_kpis(db: AsyncSession = Depends(get_db)):
+    """Rebuild RuleKPI and TechniqueKPI tables from all completed Run records."""
+    return await kpi_service.recompute_kpis(db)

@@ -22,6 +22,10 @@ export class RunsListComponent implements OnInit {
   filterMode: 'scenario' | 'rule' | '' = '';
 
   ngOnInit(): void {
+    this.refresh();
+  }
+
+  refresh(): void {
     this.runs$ = this.runsService.getAll().pipe(
       catchError(() => of([]))
     );
