@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     LIBVIRT_REVERT_ENABLED: bool = False
     LIBVIRT_URI: str = "qemu:///system"
-    LIBVIRT_DOMAIN_NAME: str = ""
+    LIBVIRT_DOMAIN_NAME: str | None = None
     LIBVIRT_SNAPSHOT_NAME: str = ""
     LIBVIRT_DOMAIN_TIMEOUT_SECONDS: int = 120
     LIBVIRT_AGENT_TIMEOUT_SECONDS: int = 420
@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     DETECTION_WINDOW_SECONDS: int = 30
     # How long to wait after the detection window before giving up
     WAZUH_POLL_INTERVAL_SECONDS: int = 5
+
+    KEYCLOAK_URL: str = "http://localhost:8080"
+    KEYCLOAK_REALM: str = "purple-orchestra"
+    KEYCLOAK_CLIENT_ID: str = "purple-orchestra-app"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 

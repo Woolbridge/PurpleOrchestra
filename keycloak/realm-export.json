@@ -1,0 +1,45 @@
+{
+  "realm": "purple-orchestra",
+  "enabled": true,
+  "displayName": "Purple Orchestra",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "bruteForceProtected": false,
+  "accessTokenLifespan": 900,
+  "ssoSessionIdleTimeout": 3600,
+  "ssoSessionMaxLifespan": 36000,
+  "clients": [
+    {
+      "clientId": "purple-orchestra-app",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"],
+      "attributes": {
+        "post.logout.redirect.uris": "*"
+      }
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "User",
+      "email": "admin@purple-orchestra.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Eyacom502205",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["default-roles-purple-orchestra"]
+    }
+  ]
+}

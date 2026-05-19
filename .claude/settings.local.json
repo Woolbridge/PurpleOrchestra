@@ -54,7 +54,14 @@
       "mcp__plugin_claude-mem_mcp-search__timeline",
       "Bash(Get-ChildItem -Path \"D:\\\\PFE-FULL\" -Directory)",
       "Bash(Select-Object Name)",
-      "PowerShell(Get-Content \"D:\\\\PFE-FULL\\\\backend\\\\app\\\\services\\\\orchestrator.py\" | Select-Object -Index \\(440..470\\))"
+      "PowerShell(Get-Content \"D:\\\\PFE-FULL\\\\backend\\\\app\\\\services\\\\orchestrator.py\" | Select-Object -Index \\(440..470\\))",
+      "PowerShell(Set-Content *)",
+      "Bash(Get-Content \"D:\\\\PFE-FULL\\\\temp-react\\\\purple-team\\\\types.ts\")",
+      "Bash(Select-Object -Skip 125 -First 90)",
+      "Bash(cd /d \"D:\\\\PFE-FULL\\\\backend\")",
+      "Bash(findstr /R \"GENERATOR_SYSTEM\\\\|VARIATION_SYSTEM\\\\|CLASSIFIER_SYSTEM\\\\|_SYSTEM_PROMPT\" app\\\\ai\\\\prompts.py app\\\\services\\\\orchestrator.py)",
+      "PowerShell(Select-String *)",
+      "PowerShell(Get-Content \"D:\\\\PFE-FULL\\\\backend\\\\requirements.txt\" -Raw; Write-Host \"---\"; \\(Get-ChildItem \"D:\\\\PFE-FULL\\\\frontend\\\\src\\\\app\\\\pages\\\\dashboard\" -Recurse\\).Name)"
     ]
   }
 }

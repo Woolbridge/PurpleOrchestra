@@ -1,11 +1,14 @@
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.rule import Rule
+from app.models.target import Target
+from app.models.alert import ObservedAlert
 from app.schemas.run import RunRead
 from app.services import run as run_service
+from app.utils.pdf_report import generate_run_pdf
 
 router = APIRouter(prefix="/api/runs", tags=["Runs"])
 
@@ -86,6 +89,39 @@ async def list_runs(db: AsyncSession = Depends(get_db)):
     for run in runs:
         run.wazuh_rule_id = rule_map.get(run.rule_id) if run.rule_id else None
     return runs
+
+
+@router.get("/{run_id}/report")
+async def generate_run_report(run_id: str, db: AsyncSession = Depends(get_db)):
+    run = None
+    if run_id.isdigit():
+        run = await run_service.get_run_by_id(int(run_id), db)
+    if not run:
+        run = await run_service.get_run_by_uuid(run_id, db)
+    if not run:
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+
+    rule_obj = None
+    if run.rule_id:
+        rule_obj = (await db.execute(
+            select(Rule).where(Rule.id == run.rule_id)
+        )).scalar_one_or_none()
+        run.wazuh_rule_id = rule_obj.wazuh_rule_id if rule_obj else None
+
+    target_obj = (await db.execute(
+        select(Target).where(Target.id == run.target_id)
+    )).scalar_one_or_none()
+
+    alerts = (await db.execute(
+        select(ObservedAlert).where(ObservedAlert.run_id == run.id)
+    )).scalars().all()
+
+    pdf_bytes = generate_run_pdf(run, rule_obj, target_obj, alerts)
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="run_{run.id}_report.pdf"'},
+    )
 
 
 @router.get("/{run_id}", response_model=RunRead)

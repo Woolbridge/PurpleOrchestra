@@ -22,4 +22,8 @@ export class RunsService {
   runRule(ruleId: number, targetId: number): Observable<Run> {
     return this.api.post<Run>(`/api/runs/rule/${ruleId}/target/${targetId}`, {});
   }
+
+  generateReport(id: number): Observable<Blob> {
+    return this.api.getBlob(`/api/runs/${id}/report`);
+  }
 }

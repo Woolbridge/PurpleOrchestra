@@ -48,9 +48,8 @@
           class="flex items-center justify-between bg-gray-750 border border-gray-700 rounded-lg px-4 py-2.5"
         >
           <div class="text-sm text-gray-300">
-            <span *ngIf="item.get('scenario_id')?.value" class="text-blue-300">Scenario #{{ item.get('scenario_id')?.value }}</span>
-            <span *ngIf="item.get('rule_id')?.value" class="text-purple-300">Rule #{{ item.get('rule_id')?.value }}</span>
-            <span class="text-gray-500 ml-2">→ Target #{{ item.get('target_id')?.value }}</span>
+            <span class="text-purple-300">{{ getRuleTitle(item.get('rule_id')?.value) }}</span>
+            <span class="text-gray-500 ml-2">&#8594; Target #{{ item.get('target_id')?.value }}</span>
           </div>
           <button type="button" (click)="removeItem(i)" class="text-red-400 hover:text-red-300">
             <span class="material-icons text-lg">delete</span>
@@ -60,71 +59,56 @@
 
       <!-- Add Item -->
       <div class="bg-gray-750 border border-gray-600 rounded-lg p-4 space-y-3">
-        <h4 class="text-gray-400 text-xs font-medium uppercase tracking-wide">Add Item</h4>
-        <div class="flex gap-2">
-          <button
-            type="button"
-            (click)="addItemType = 'scenario'"
-            [class.bg-purple-700]="addItemType === 'scenario'"
-            [class.bg-gray-700]="addItemType !== 'scenario'"
-            class="px-3 py-1.5 rounded text-sm text-white"
-          >Scenario</button>
-          <button
-            type="button"
-            (click)="addItemType = 'rule'"
-            [class.bg-purple-700]="addItemType === 'rule'"
-            [class.bg-gray-700]="addItemType !== 'rule'"
-            class="px-3 py-1.5 rounded text-sm text-white"
-          >Rule</button>
-        </div>
+        <h4 class="text-gray-400 text-xs font-medium uppercase tracking-wide">Add Rule</h4>
 
-        <ng-container *ngIf="scenarios$ | async as scenarios">
-          <ng-container *ngIf="rules$ | async as rules">
-            <ng-container *ngIf="targets$ | async as targets">
-              <div class="grid grid-cols-2 gap-3">
-                <div>
-                  <label class="block text-gray-400 text-xs mb-1">{{ addItemType === 'scenario' ? 'Scenario' : 'Rule' }}</label>
-                  <select
-                    *ngIf="addItemType === 'scenario'"
-                    [(ngModel)]="addScenarioId"
-                    [ngModelOptions]="{standalone: true}"
-                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
-                  >
-                    <option [ngValue]="null">-- Select Scenario --</option>
-                    <option *ngFor="let s of scenarios" [ngValue]="s.id">{{ s.name }}</option>
-                  </select>
-                  <select
-                    *ngIf="addItemType === 'rule'"
-                    [(ngModel)]="addRuleId"
-                    [ngModelOptions]="{standalone: true}"
-                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
-                  >
-                    <option [ngValue]="null">-- Select Rule --</option>
-                    <option *ngFor="let r of rules" [ngValue]="r.id">{{ r.title }}</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-gray-400 text-xs mb-1">Target</label>
-                  <select
-                    [(ngModel)]="addTargetId"
-                    [ngModelOptions]="{standalone: true}"
-                    class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
-                  >
-                    <option [ngValue]="null">-- Select Target --</option>
-                    <option *ngFor="let t of targets" [ngValue]="t.id">{{ t.name }}</option>
-                  </select>
+        <ng-container *ngIf="targets$ | async as targets">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Rule</label>
+              <div class="relative">
+                <input
+                  type="text"
+                  [(ngModel)]="ruleSearch"
+                  [ngModelOptions]="{standalone: true}"
+                  (focus)="showRuleDropdown = true"
+                  (blur)="hideDropdown()"
+                  (input)="addRuleId = null; selectedRule = null"
+                  placeholder="Search rules..."
+                  class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 text-sm"
+                />
+                <div
+                  *ngIf="showRuleDropdown && filteredRules.length > 0"
+                  class="absolute z-10 w-full bg-gray-800 border border-gray-600 rounded-lg mt-1 max-h-48 overflow-y-auto shadow-lg"
+                >
+                  <div
+                    *ngFor="let r of filteredRules"
+                    (mousedown)="selectRule(r)"
+                    class="px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 cursor-pointer"
+                  >{{ r.title }}</div>
                 </div>
               </div>
-              <button
-                type="button"
-                (click)="addItem()"
-                class="flex items-center gap-1 text-purple-400 hover:text-purple-300 text-sm mt-1"
+            </div>
+            <div>
+              <label class="block text-gray-400 text-xs mb-1">Target</label>
+              <select
+                [(ngModel)]="addTargetId"
+                [ngModelOptions]="{standalone: true}"
+                class="w-full bg-gray-800 border border-gray-600 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-purple-500 text-sm"
               >
-                <span class="material-icons text-sm">add_circle</span>
-                Add to Campaign
-              </button>
-            </ng-container>
-          </ng-container>
+                <option [ngValue]="null">-- Select Target --</option>
+                <option *ngFor="let t of targets" [ngValue]="t.id">{{ t.name }}</option>
+              </select>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="addItem()"
+            [disabled]="!addRuleId || !addTargetId"
+            class="flex items-center gap-1 text-purple-400 hover:text-purple-300 disabled:opacity-40 disabled:cursor-not-allowed text-sm mt-1"
+          >
+            <span class="material-icons text-sm">add_circle</span>
+            Add to Campaign
+          </button>
         </ng-container>
       </div>
     </div>

@@ -98,8 +98,6 @@ def parse_rule_generator(raw: str) -> dict:
     valid_types = {"command", "powershell_command", "bash_command", "caldera_ability"}
     if data["type"] not in valid_types:
         raise ValueError(f"Invalid command type: {data['type']!r}")
-    if not isinstance(data.get("safety_notes"), list):
-        data["safety_notes"] = []
     # Normalize command: strip whitespace, collapse literal newlines to spaces
     data["command"] = str(data["command"]).strip().replace("\r\n", " ").replace("\n", " ").replace("\r", " ")
     return data

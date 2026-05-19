@@ -5,10 +5,8 @@ import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { CampaignsService } from '../../../core/services/campaigns.service';
-import { ScenariosService } from '../../../core/services/scenarios.service';
 import { RulesService } from '../../../core/services/rules.service';
 import { TargetsService } from '../../../core/services/targets.service';
-import { Scenario } from '../../../core/models/scenario.model';
 import { Rule } from '../../../core/models/rule.model';
 import { Target } from '../../../core/models/target.model';
 import { Campaign } from '../../../core/models/campaign.model';
@@ -22,15 +20,13 @@ import { Campaign } from '../../../core/models/campaign.model';
 export class CampaignBuilderComponent implements OnInit {
   private fb = inject(FormBuilder);
   private campaignsService = inject(CampaignsService);
-  private scenariosService = inject(ScenariosService);
   private rulesService = inject(RulesService);
   private targetsService = inject(TargetsService);
   private router = inject(Router);
   private route = inject(ActivatedRoute);
 
   form!: FormGroup;
-  scenarios$!: Observable<Scenario[]>;
-  rules$!: Observable<Rule[]>;
+  allRules: Rule[] = [];
   targets$!: Observable<Target[]>;
   campaign: Campaign | null = null;
   isEdit = false;
@@ -39,11 +35,17 @@ export class CampaignBuilderComponent implements OnInit {
   success = '';
   launching = false;
 
-  // For adding items
-  addItemType: 'scenario' | 'rule' = 'scenario';
-  addScenarioId: number | null = null;
   addRuleId: number | null = null;
   addTargetId: number | null = null;
+  ruleSearch = '';
+  selectedRule: Rule | null = null;
+  showRuleDropdown = false;
+
+  get filteredRules(): Rule[] {
+    if (!this.ruleSearch) return this.allRules.slice(0, 20);
+    const q = this.ruleSearch.toLowerCase();
+    return this.allRules.filter(r => r.title.toLowerCase().includes(q)).slice(0, 20);
+  }
 
   ngOnInit(): void {
     this.form = this.fb.group({
@@ -52,8 +54,9 @@ export class CampaignBuilderComponent implements OnInit {
       items: this.fb.array([])
     });
 
-    this.scenarios$ = this.scenariosService.getAll().pipe(catchError(() => of([])));
-    this.rules$ = this.rulesService.getAll().pipe(catchError(() => of([])));
+    this.rulesService.getAll().pipe(catchError(() => of([]))).subscribe(rules => {
+      this.allRules = rules;
+    });
     this.targets$ = this.targetsService.getAll().pipe(catchError(() => of([])));
 
     const id = this.route.snapshot.paramMap.get('id');
@@ -74,19 +77,31 @@ export class CampaignBuilderComponent implements OnInit {
     }
   }
 
+  selectRule(rule: Rule): void {
+    this.selectedRule = rule;
+    this.addRuleId = rule.id;
+    this.ruleSearch = rule.title;
+    this.showRuleDropdown = false;
+  }
+
+  hideDropdown(): void {
+    setTimeout(() => { this.showRuleDropdown = false; }, 150);
+  }
+
+  getRuleTitle(ruleId: number): string {
+    return this.allRules.find(r => r.id === ruleId)?.title || `Rule #${ruleId}`;
+  }
+
   get items(): FormArray {
     return this.form.get('items') as FormArray;
   }
 
   addItem(): void {
-    if (!this.addTargetId) return;
-    const item: Record<string, number | null> = { target_id: this.addTargetId };
-    if (this.addItemType === 'scenario' && this.addScenarioId) {
-      item['scenario_id'] = this.addScenarioId;
-    } else if (this.addItemType === 'rule' && this.addRuleId) {
-      item['rule_id'] = this.addRuleId;
-    } else return;
-    this.items.push(this.fb.group(item));
+    if (!this.addTargetId || !this.addRuleId) return;
+    this.items.push(this.fb.group({ rule_id: this.addRuleId, target_id: this.addTargetId }));
+    this.addRuleId = null;
+    this.selectedRule = null;
+    this.ruleSearch = '';
   }
 
   removeItem(index: number): void {

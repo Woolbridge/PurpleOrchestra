@@ -18,6 +18,7 @@ export class RunDetailComponent implements OnInit {
   private route = inject(ActivatedRoute);
 
   run$!: Observable<Run | null>;
+  downloading = false;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -37,5 +38,23 @@ export class RunDetailComponent implements OnInit {
   getLogLines(run: Run): string[] {
     if (!run.execution_log) return [];
     return run.execution_log.split('\n');
+  }
+
+  downloadReport(run: Run): void {
+    this.downloading = true;
+    this.runsService.generateReport(run.id).subscribe({
+      next: (blob) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `run_${run.id}_report.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        this.downloading = false;
+      },
+      error: () => { this.downloading = false; }
+    });
   }
 }

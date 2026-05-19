@@ -20,8 +20,7 @@ export class NavComponent {
   navItems: NavItem[] = [
     { label: 'Dashboard', route: '/dashboard', icon: 'dashboard' },
     { label: 'Targets', route: '/targets', icon: 'computer' },
-    { label: 'Scenarios', route: '/scenarios', icon: 'science' },
-    { label: 'Rules', route: '/rules', icon: 'rule' },
+{ label: 'Rules', route: '/rules', icon: 'rule' },
     { label: 'Runs', route: '/runs', icon: 'play_circle' },
     { label: 'Campaigns', route: '/campaigns', icon: 'campaign' },
     { label: 'KPI Analytics', route: '/kpis', icon: 'bar_chart' },

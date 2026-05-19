@@ -1,8 +1,9 @@
 import logging
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.auth import verify_token
 from app.routers import targets, scenarios, rules, runs, campaigns, kpis, ai, monitor, generated_tests, orchestrator
 
 logging.basicConfig(
@@ -31,17 +32,18 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Register all routers
-app.include_router(targets.router)
-app.include_router(scenarios.router)
-app.include_router(rules.router)
-app.include_router(runs.router)
-app.include_router(campaigns.router)
-app.include_router(kpis.router)
-app.include_router(ai.router)
-app.include_router(monitor.router)
-app.include_router(generated_tests.router)
-app.include_router(orchestrator.router)
+# Register all routers — all API routes require a valid Keycloak Bearer token
+_auth = [Depends(verify_token)]
+app.include_router(targets.router,        dependencies=_auth)
+app.include_router(scenarios.router,      dependencies=_auth)
+app.include_router(rules.router,          dependencies=_auth)
+app.include_router(runs.router,           dependencies=_auth)
+app.include_router(campaigns.router,      dependencies=_auth)
+app.include_router(kpis.router,           dependencies=_auth)
+app.include_router(ai.router,             dependencies=_auth)
+app.include_router(monitor.router,        dependencies=_auth)
+app.include_router(generated_tests.router,dependencies=_auth)
+app.include_router(orchestrator.router,   dependencies=_auth)
 
 
 @app.on_event("startup")

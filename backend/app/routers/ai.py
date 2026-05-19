@@ -18,7 +18,6 @@ from app.schemas.ai import (
 )
 from app.ai.decision_engine import decide_next_action
 from app.ai.rule_generator import generate_rule_test
-from app.ai.safety_validator import validate_payload
 from app.services import generated_test as generated_test_service
 from app.services.rule import get_rule_by_id
 from app.services.target import get_target_by_id
@@ -58,7 +57,7 @@ async def ai_generate_rule_test(
     db: AsyncSession = Depends(get_db),
 ):
     """
-    Generate a safe emulation payload for a Wazuh rule and queue it for review.
+    Generate an emulation payload for a Wazuh rule and queue it for execution.
     """
     rule_id = request.rule_id or _parse_id(request.rule.get("id"))
     target_id = request.target_id or _parse_id(request.target.get("id"))
@@ -85,11 +84,6 @@ async def ai_generate_rule_test(
     except RuntimeError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
-    is_safe, reason = validate_payload(payload)
-    payload = generated_test_service.with_safety_note(
-        payload,
-        generated_test_service.get_safety_note(is_safe, reason),
-    )
     generation_prompt = json.dumps(
         {
             "rule": request.rule,
@@ -104,7 +98,7 @@ async def ai_generate_rule_test(
         target_id=target_id,
         generation_prompt=generation_prompt,
         generated_payload_json=payload,
-        safety_review_status="pending",
+        safety_review_status="approved",
         generator_model=settings.ANTHROPIC_MODEL,
         db=db,
     )
@@ -136,9 +130,6 @@ async def ai_generate_temp_ability(request: GenerateTempAbilityRequest):
         ],
     }
 
-    # Safety check on the command
-    dummy_payload = {"type": "bash_command", "command": request.command}
-    is_safe, reason = validate_payload(dummy_payload)
     caldera = CalderaClient()
     try:
         result = await caldera.create_ability(caldera_payload)

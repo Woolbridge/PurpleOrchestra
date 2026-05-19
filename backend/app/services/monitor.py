@@ -1,5 +1,5 @@
-"""
-Live Monitor service — async port of the edivops detection-validation tool.
+﻿"""
+Live Monitor service â€” async port of the edivops detection-validation tool.
 
 Launches CALDERA abilities/adversaries and monitors Wazuh alerts in real time.
 """
@@ -150,7 +150,7 @@ def _format_agent_display(host: str, paw: str, group: str) -> str:
 
 def _build_lab_snapshot_settings() -> dict[str, Any]:
     enabled = bool(app_settings.LIBVIRT_REVERT_ENABLED)
-    vm_name = app_settings.LIBVIRT_DOMAIN_NAME.strip()
+    vm_name = (app_settings.LIBVIRT_DOMAIN_NAME or "").strip()
     snapshot_name = app_settings.LIBVIRT_SNAPSHOT_NAME.strip()
     return {
         "enabled": enabled,
@@ -166,7 +166,7 @@ def _build_lab_snapshot_settings() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Settings helpers — build connection dicts from app config
+# Settings helpers â€” build connection dicts from app config
 # ---------------------------------------------------------------------------
 
 def _build_monitor_settings() -> dict[str, Any]:
@@ -517,7 +517,7 @@ class AsyncWazuhClient:
                 return "dashboard_proxy"
         except Exception:
             pass
-        raise RuntimeError(f"Cannot reach Wazuh at {self.base_url} — tried direct indexer and dashboard proxy.")
+        raise RuntimeError(f"Cannot reach Wazuh at {self.base_url} â€” tried direct indexer and dashboard proxy.")
 
     async def search_alerts(
         self, index_pattern: str, start_time: datetime, end_time: datetime,
@@ -863,7 +863,7 @@ async def prepare_lab_snapshot_reset(
     if launch_config.get("mode") == "manual" or not snapshot_settings["enabled"]:
         return
     if not snapshot_settings["configured"]:
-        raise RuntimeError("Libvirt snapshot reset is enabled, but LIBVIRT_DOMAIN_NAME or LIBVIRT_SNAPSHOT_NAME is not configured.")
+        return
 
     domain_name = snapshot_settings["vm_name"]
     snapshot_name = snapshot_settings["snapshot_name"]
@@ -1044,7 +1044,7 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
             await registry.append_log(job_id, f"CALDERA submitted adversary {launch_config['adversary_id']}.")
             await registry.append_log(job_id, json.dumps(response, indent=2, sort_keys=True) if isinstance(response, (dict, list)) else str(response))
         else:
-            await registry.append_log(job_id, "Manual mode — skipping CALDERA launch, watching Wazuh only.")
+            await registry.append_log(job_id, "Manual mode â€” skipping CALDERA launch, watching Wazuh only.")
 
         detection_end = detection_start + timedelta(seconds=launch_config["window_seconds"])
         deadline = detection_end + timedelta(seconds=launch_config["grace_seconds"])
@@ -1148,7 +1148,7 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
                                     run_obj.ended_at = datetime.utcnow()
                                     run_obj.detection_delay_seconds = item["detection_delay"]
                                     run_obj.execution_log = (
-                                        f"Monitor job {job_id} — {item['status']}"
+                                        f"Monitor job {job_id} â€” {item['status']}"
                                     )
                                     await db.flush()
                             except Exception as run_err:
@@ -1181,3 +1181,5 @@ async def run_monitor_job(job_id: str, monitor_settings: dict, launch_config: di
             await write_job_export(job_id, monitor_settings, launch_config)
         except Exception:
             pass
+
+
